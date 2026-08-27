@@ -1,1 +1,88 @@
-# CSI-5328-Final-Project
+# Unnamed *(working title — a real name is pending)*
+
+Semantic case-law analysis and retrieval engine for legal research.
+CSI-5328 final project.
+
+> **This is a research prototype. Nothing it produces is legal advice.**
+> Every citation must be verified against the primary source before any reliance.
+
+## What it does
+
+Ingests U.S. court opinions, embeds them, and exposes three capabilities:
+
+1. **Grounded Q&A (RAG)** — answers legal questions using only retrieved opinions, with inline
+   citations and a refusal gate when retrieval is weak.
+2. **Doctrinal clustering** — unsupervised grouping of cases by subject matter (k-means and
+   GMM-EM), with cluster labeling and a 2-D projection.
+3. **Citation graph + conflict analysis** — directed citation graph with influence metrics, plus
+   candidate precedent conflicts *for human review*.
+
+A logistic-regression / SVM classification baseline benchmarks embedding quality.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph Sources["Data Sources"]
+        CL["CourtListener API"]
+        CAP["Case Law Access Project<br/>bulk data"]
+    end
+
+    subgraph Ingest["1 — Ingest Layer"]
+        FETCH["Fetcher<br/>rate-limited, resumable"]
+        PARSE["Parser<br/>extract metadata + body"]
+        CLEAN["Cleaner<br/>normalize, dedupe, strip boilerplate"]
+        CITE["Citation Extractor<br/>regex + eyecite"]
+    end
+
+    subgraph Store["2 — Storage Layer"]
+        DB[("SQLite<br/>cases, chunks, citations")]
+        MAN[("Build Manifest<br/>content hashes")]
+        VEC[("FAISS Index<br/>vectors + id map")]
+    end
+
+    subgraph Embed["3 — Embedding Layer"]
+        CHUNK["Chunker<br/>section-aware splitting"]
+        EMB["Embedder<br/>sentence-transformers"]
+        IDX["Index Builder<br/>FAISS HNSW/IVF"]
+    end
+
+    subgraph Analyze["4 — Analysis Layer"]
+        CLUST["Clustering<br/>k-means / GMM-EM"]
+        GRAPH["Citation Graph<br/>networkx"]
+        CONF["Conflict Detection"]
+        CLS["Classifier<br/>LogReg / SVM"]
+    end
+
+    subgraph Serve["5 — Application Layer"]
+        RET["Retriever<br/>dense + BM25 hybrid"]
+        GEN["Generator<br/>small instruct LLM"]
+        CLI["CLI"]
+        UI["Streamlit UI"]
+    end
+
+    CL --> FETCH
+    CAP --> FETCH
+    FETCH --> PARSE --> CLEAN --> DB
+    CLEAN --> CITE --> DB
+
+    DB --> CHUNK --> EMB --> IDX --> VEC
+    EMB -.writes.-> MAN
+    MAN -.skip unchanged.-> EMB
+
+    VEC --> CLUST
+    VEC --> CLS
+    DB --> GRAPH --> CONF
+
+    VEC --> RET
+    DB --> RET
+    RET --> GEN
+
+    CLUST --> CLI
+    GRAPH --> CLI
+    CONF --> CLI
+    CLS --> CLI
+    GEN --> CLI
+    CLI --> UI
+```
+
