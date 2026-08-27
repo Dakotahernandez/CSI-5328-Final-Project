@@ -54,9 +54,21 @@ flowchart TB
         CLS["Classifier<br/>LogReg / SVM"]
     end
 
-    subgraph Serve["5 — Application Layer"]
+    subgraph Serve["5 — Retrieval + Generation"]
         RET["Retriever<br/>dense + BM25 hybrid"]
-        GEN["Generator<br/>small instruct LLM"]
+        RR["Reranker<br/>cross-encoder · 22M"]
+        GATE{"Refusal gate<br/>top score ≥ threshold?"}
+        GEN["Generator<br/>Qwen2.5-3B-Instruct"]
+        REF["Refusal<br/>no answer generated"]
+    end
+
+    subgraph Verify["6 — Verification Layer"]
+        CVAL["Citation Validator<br/>markers ∈ context · deterministic"]
+        NLI["NLI Fact-Checker<br/>MiniCheck-Flan-T5 · 780M<br/>or DeBERTa-MNLI · 184M"]
+        JUDGE["LLM Judge<br/>sampled · report only"]
+    end
+
+    subgraph Iface["7 — Interface"]
         CLI["CLI"]
         UI["Streamlit UI"]
     end
@@ -76,13 +88,22 @@ flowchart TB
 
     VEC --> RET
     DB --> RET
-    RET --> GEN
+    RET --> RR --> GATE
+    GATE -->|below| REF
+    GATE -->|pass| GEN
+
+    GEN --> CVAL --> NLI
+    NLI -.sampled.-> JUDGE
+    NLI -.shared model.-> CONF
+
+    NLI --> CLI
+    REF --> CLI
+    JUDGE -.-> CLI
 
     CLUST --> CLI
     GRAPH --> CLI
     CONF --> CLI
     CLS --> CLI
-    GEN --> CLI
     CLI --> UI
 ```
 
