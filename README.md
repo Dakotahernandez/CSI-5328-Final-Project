@@ -25,7 +25,7 @@ A logistic-regression / SVM classification baseline benchmarks embedding quality
 flowchart TB
     subgraph Sources["Data Sources"]
         CL["CourtListener API"]
-        CAP["Case Law Access Project<br/>bulk data"]
+        BULK["CourtListener bulk export<br/>+ bundled seed corpus"]
     end
 
     subgraph Ingest["1 — Ingest Layer"]
@@ -74,7 +74,7 @@ flowchart TB
     end
 
     CL --> FETCH
-    CAP --> FETCH
+    BULK --> FETCH
     FETCH --> PARSE --> CLEAN --> DB
     CLEAN --> CITE --> DB
 
@@ -111,10 +111,12 @@ flowchart TB
 
 **Data sources**
 - **CourtListener API** — live REST API for U.S. court opinions. The primary source.
-- **Case Law Access Project** — bulk opinion archive. Fallback when the API rate-limits.
+- **CourtListener bulk export** — quarterly bulk files; fallback when the API rate-limits.
+- **Seed corpus** — ~1,000 bundled opinions so everything below runs with zero network access.
 
 **1 — Ingest Layer** *(P1)*
-- **Fetcher** — pulls opinions, respects rate limits, resumes where it left off.
+- **Fetcher** — pulls opinions once, caches the raw response, and on later runs asks the
+  API only for what is new.
 - **Parser** — extracts metadata and the opinion body from raw HTML/JSON.
 - **Cleaner** — normalizes text, strips boilerplate, drops near-duplicates.
 - **Citation Extractor** — finds citations in the text and links them to cases in the corpus.
@@ -155,3 +157,34 @@ flowchart TB
 - **Solid** — the normal data path.
 - **Dotted** — side channels: manifest writes and skips, sampled judging, a model shared across layers.
 
+### Three things the picture is saying
+
+**Nothing reaches the user unverified.** Layer 6 is a cascade ordered by cost — free
+deterministic checks first, a small classifier second, an LLM judge only on a sample.
+Keeping faithfulness in a classifier rather than an LLM judge is what makes the
+reported numbers reproducible.
+
+**Refusing is a feature.** The gate in layer 5 has its own path to the user. A system
+that always answers is not better than one that admits when the corpus does not cover
+the question.
+
+**Two granularities.** Retrieval works on **chunks**; clustering and classification work
+on **cases**. See [docs/VECTORIZATION.md](docs/VECTORIZATION.md) for how case vectors
+are derived, and [docs/MODELS.md](docs/MODELS.md) for every model named above.
+
+**The API is touched once, never at query time.** Notice that no arrow runs from the data
+sources into layers 4–7. The corpus is fetched, cached to disk, stored in SQLite, and
+embedded once; everything after that reads local state. Three independent layers of
+skipping enforce it:
+
+| Layer | Mechanism | Effect on a re-run |
+|---|---|---|
+| Fetch | `ingest_state` watermark per (source, court) | Asks the API only for opinions newer than the last run |
+| Cache | raw JSON under `data/raw/`, never mutated | A cached case is never re-fetched, even in `mode: full` |
+| Embed | content-addressed manifest (`chunk_hash`) | Unchanged text embeds zero chunks |
+
+Court opinions are immutable once published, so the raw cache never expires. Running
+`unnamed ingest` twice in a row should make **no API calls at all** beyond the first
+page needed to confirm nothing is new.
+
+#
