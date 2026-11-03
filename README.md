@@ -76,8 +76,8 @@ artifacts/
 
 ## Status
 
-Built: `init`, `doctor`, `config`, `eval split-gold`, `serve`, and the GUI shell. The GUI can't
-answer questions until the models are in place. The other commands exit with a "not
+Built: `init`, `doctor`, `config`, `eval split-gold`, `serve`, the GUI shell, the search result
+format, and whole-case lookup. The GUI can't search or answer until the models are in place. The other commands exit with a "not
 implemented yet" notice until they are written.
 
 ## Setup

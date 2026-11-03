@@ -1,17 +1,29 @@
 export type Health = { status: string; version: string; disclaimer: string };
 
-export async function getHealth(): Promise<Health> {
-  const response = await fetch("/api/health");
-  if (!response.ok) throw new Error(`Backend returned ${response.status}`);
-  return response.json();
-}
+export type CaseSummary = {
+  case_id: string;
+  case_name: string | null;
+  reporter_cite: string | null;
+  court: string | null;
+  decision_date: string | null;
+};
 
-export async function ask(question: string): Promise<unknown> {
-  const response = await fetch("/api/ask", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
+export type CaseDetail = CaseSummary & { full_text: string };
+
+export type SearchResult = {
+  rank: number;
+  score: number;
+  passage_id: string;
+  text: string;
+  char_start: number;
+  char_end: number;
+  case: CaseSummary;
+};
+
+export type SearchResponse = { question: string; results: SearchResult[] };
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init);
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     const detail = typeof body?.detail === "string" ? body.detail : null;
@@ -19,3 +31,17 @@ export async function ask(question: string): Promise<unknown> {
   }
   return body;
 }
+
+function postQuestion<T>(path: string, question: string): Promise<T> {
+  return request<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+}
+
+export const getHealth = () => request<Health>("/api/health");
+export const ask = (question: string) => postQuestion<unknown>("/api/ask", question);
+export const search = (question: string) => postQuestion<SearchResponse>("/api/search", question);
+export const getCase = (caseId: string) =>
+  request<CaseDetail>(`/api/cases/${encodeURIComponent(caseId)}`);
