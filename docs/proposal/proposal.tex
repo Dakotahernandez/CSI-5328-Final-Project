@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\titleformat{\section}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+
+\begin{document}
+
+{\large\bfseries LexCore --- Final Project Proposal}\\
+Dakota Hernandez and [teammate name] $\cdot$ CSI 5328
+
+\section{Background \& Motivation}
+Legal AI tools can invent citations that look real. In \emph{Mata v.\ Avianca} (2023), attorneys were sanctioned for filing fake cases from ChatGPT [4], and even commercial legal tools hallucinated on 17--33\% of queries [3].
+
+Searching for sources before answering (RAG) reduces this, but the model can still make things up when the sources don't support an answer.
+
+We propose a legal question-answering system that finds real passages, answers only from them, and refuses when the evidence is missing.
+
+\textbf{Contributions.}
+\begin{enumerate}[nosep,leftmargin=1.5em,label=(\arabic*)]
+\item A retriever and a Gemma 4 model trained on legal citation data.
+\item Automatic checks that block invented citations and quotes.
+\item A comparison of hallucination rates with and without these steps.
+\end{enumerate}
+
+\section{Proposed Method}
+\begin{center}
+\includegraphics[width=0.92\textwidth]{workflow.png}
+\end{center}
+We train two models. A retriever learns to find the passage a judge cited. Gemma 4 [6] learns to answer from passages, and to refuse when the right passage is missing, following RAFT [5]. Before an answer is shown, a check rejects any citation or quote not in the retrieved text. We assume court writing is a reasonable training example for legal answers. Unlike standard RAG, the model itself learns to refuse, and fake citations are blocked outright.
+
+\section{Planned Validation}
+\textbf{Datasets.} LePaRD [1], judges' citations to precedent, trains the retriever. CLERC [2], federal cases and legal analysis, trains Gemma. Our own set of 50 plain-language legal questions, some unanswerable, tests the full system.
+
+\textbf{Baselines.} Gemma with no retrieval, standard Gemma with retrieval (RAG), and BM25 keyword search.
+
+\textbf{Metrics.} Fake-citation rate, wrong-claim rate, refusal rate, and Recall@10 for search. We will also test the system with and without training and checks.
+
+\textbf{Expected results.} Checks should eliminate fake citations, and training should reduce wrong claims, though the model may refuse more often. If wrong claims do not fall, training did not help.
+
+\section{Timeline}
+\textbf{Days 1--3:} data and baselines. \textbf{Days 4--6:} train retriever, build checks. \textbf{Days 7--9:} train Gemma. \textbf{Days 10--11:} experiments and demo. \textbf{Days 12--14:} report and presentation.
+
+\newpage
+\section{References}
+\begin{enumerate}[nosep,leftmargin=1.5em,label={[\arabic*]}]
+\item R. Mahari, D. Stammbach, E. Ash, A. Pentland. \href{https://aclanthology.org/2024.acl-long.532/}{LePaRD: A Large-Scale Dataset of Judicial Citations to Precedent}. ACL 2024.
+\item A. B. Hou et al. \href{https://arxiv.org/abs/2406.17186}{CLERC: A Large Long-Context Dataset for Retrieval and Reasoning}. Findings of NAACL 2025.
+\item V. Magesh, F. Surani, M. Dahl, M. Suzgun, C. D. Manning, D. E. Ho. \href{https://law.stanford.edu/publications/hallucination-free-assessing-the-reliability-of-leading-ai-legal-research-tools}{Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools}. J. Empirical Legal Studies 22 (2025).
+\item \emph{Mata v.\ Avianca, Inc.}, No. 22-cv-1461 (S.D.N.Y. June 22, 2023) (sanctions order).
+\item T. Zhang et al. \href{https://arxiv.org/abs/2403.10131}{RAFT: Adapting Language Model to Domain Specific RAG}. 2024.
+\item Google DeepMind. Gemma 4 open models, Apache 2.0, April 2026 (\href{https://the-decoder.com/googles-gemma-4-is-now-available-with-apache-2-0-licensing-for-the-first-time/}{coverage}).
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,100 @@
+# Pipeline configuration -- single source of truth for all pipeline parameters.
+#
+# Modules read values from here via unnamed.config.load_config(); they never
+# hardcode constants. Experiment configs (with and without training and checks)
+# are sparse overlays merged on top of this file via --experiment.
+
+# Global RNG seed. Every split and sampling step derives from this so results
+# in the report are reproducible.
+seed: 42
+
+paths:
+  data_raw: data/raw
+  data_processed: data/processed
+  database: data/unnamed.db
+  artifacts: artifacts
+  vectors: artifacts/vectors
+  manifest: artifacts/manifest.json
+  models: artifacts/models
+  runs: artifacts/runs
+
+# ---------------------------------------------------------------------------
+# Embedding
+# ---------------------------------------------------------------------------
+chunking:
+  # Bump `version` whenever the chunker's behaviour changes: it is folded into
+  # chunk_hash, so a bump correctly invalidates the manifest.
+  version: 1
+  target_tokens: 512
+  overlap_tokens: 80
+  min_tokens: 64
+  max_tokens: 640
+  prefer_paragraph_boundaries: true
+
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  dim: 384
+  batch_size: 64
+  device: auto                 # auto | cpu | cuda | mps
+  normalize: true
+  pooling: mean
+  max_seq_length: 512
+
+index:
+  type: hnsw                   # hnsw | ivf
+  metric: inner_product        # vectors are L2-normalized, so this is cosine
+  hnsw:
+    m: 32
+    ef_construction: 200
+    ef_search: 128
+  ivf:
+    nlist: 1024
+    nprobe: 16
+    auto_switch_threshold: 100000
+
+# ---------------------------------------------------------------------------
+# Retrieval / generation
+# ---------------------------------------------------------------------------
+retrieval:
+  mode: dense                  # dense | bm25 (bm25 is the keyword baseline)
+  top_k: 10
+
+generation:
+  model: Qwen/Qwen2.5-3B-Instruct
+  max_new_tokens: 768
+  temperature: 0.2
+  top_p: 0.9
+  # 4-bit quantization goes through bitsandbytes, which is CUDA-only.
+  # `unnamed doctor` errors if this is true on a non-CUDA device.
+  quantize_4bit: false
+  disclaimer: >-
+    This tool is a research prototype. This is not legal advice. Every citation
+    must be verified against the primary source before any reliance.
+
+# ---------------------------------------------------------------------------
+# Verification: deterministic check that every citation in an answer is in the
+# retrieved text. Fake-citation rate is reported before and after this check.
+# ---------------------------------------------------------------------------
+verify:
+  citation_markers:
+    enabled: true
+    pattern: '\[([A-Za-z0-9._:-]+)\]'
+    # `strip` removes a marker not in context and flags the sentence; `keep`
+    # only annotates.
+    on_invalid: strip
+
+# ---------------------------------------------------------------------------
+# Evaluation
+# ---------------------------------------------------------------------------
+eval:
+  questions_path: data/eval/questions.jsonl
+  # Dev fraction for `eval split-gold`; stratified over answerability, derived
+  # from the global seed. The split is written into the JSONL once.
+  split_seed_fraction: 0.4
+  recall_at_k: [1, 5, 10]
+  generation_sample: 50
+
+logging:
+  level: INFO
+  format: rich
+  file: artifacts/unnamed.log

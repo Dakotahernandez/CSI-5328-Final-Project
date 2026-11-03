@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Environment
+.env
+
+# Data and artifacts -- regenerable, and the corpus is too large to track.
+# data/eval/ is tracked: our test questions are written by hand.
+data/raw/
+data/processed/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+artifacts/vectors/
+artifacts/models/
+artifacts/manifest.json
+artifacts/*.log
+
+# Run records are kept: the report is written from them.
+!artifacts/runs/
+
+# OS
+.DS_Store
