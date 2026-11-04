@@ -85,10 +85,10 @@ def test_citation_pattern_must_compile():
         Config(**deep_merge(_base_dict(), {"verify": {"citation_markers": {"pattern": "[("}}}))
 
 
-def test_default_citation_pattern_extracts_case_ids():
+def test_default_citation_pattern_extracts_passage_ids():
     import re
 
     cfg = load_config()
     pattern = re.compile(cfg.verify.citation_markers.pattern)
-    answer = "The court held X [ca5-2019-001] and distinguished Y [ca5-2004.17]."
-    assert pattern.findall(answer) == ["ca5-2019-001", "ca5-2004.17"]
+    answer = "It held X [9437695_0] and Y [12]. Under [t]he rule, the [employee] may appeal."
+    assert pattern.findall(answer) == ["9437695_0", "12"]

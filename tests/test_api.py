@@ -6,8 +6,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from unnamed import db
-from unnamed.api.app import app, config, mount_frontend
+from unnamed.api.app import app, config, generator, mount_frontend
 from unnamed.config import load_config
+from unnamed.rag.generate import GeneratorError
 
 client = TestClient(app)
 
@@ -19,10 +20,10 @@ def test_health_carries_the_disclaimer():
     assert "not legal advice" in response.json()["disclaimer"]
 
 
-def test_ask_reports_not_built_instead_of_inventing_an_answer():
+def test_ask_without_a_model_says_so_instead_of_inventing_an_answer():
     response = client.post("/api/ask", json={"question": "What is hearsay?"})
-    assert response.status_code == 501
-    assert "not built" in response.json()["detail"]
+    assert response.status_code == 503
+    assert "No answering model" in response.json()["detail"]
 
 
 def test_ask_rejects_an_empty_question():
@@ -57,9 +58,9 @@ def _seeded_database(tmp_path):
             "INSERT INTO chunks (chunk_id, case_id, chunk_profile, chunk_index, text, chunk_hash) "
             "VALUES (?, 'c1', 'p', ?, ?, ?)",
             [
-                ("c1_0", 0, "Hearsay is an out of court statement.", "h0"),
-                ("c1_1", 1, "The contract was signed in March.", "h1"),
-                ("c1_2", 2, "Damages were limited by the statute.", "h2"),
+                ("10_0", 0, "Hearsay is an out of court statement.", "h0"),
+                ("10_1", 1, "The contract was signed in March.", "h1"),
+                ("10_2", 2, "Damages were limited by the statute.", "h2"),
             ],
         )
     return path
@@ -73,7 +74,7 @@ def test_search_returns_ranked_passages_with_their_case(tmp_path):
         app.dependency_overrides.clear()
     assert response.status_code == 200
     results = response.json()["results"]
-    assert [r["passage_id"] for r in results] == ["c1_0"]
+    assert [r["passage_id"] for r in results] == ["10_0"]
     assert results[0]["rank"] == 1
     assert results[0]["case"]["court_label"] == "5th Cir."
 
@@ -88,13 +89,47 @@ def test_search_with_no_matching_words_returns_nothing(tmp_path):
     assert response.json()["results"] == []
 
 
-def test_dense_search_reports_not_built(tmp_path):
-    _use_database(_seeded_database(tmp_path), mode="dense")
+class _Model:
+    def __init__(self, reply):
+        self.reply = reply
+
+    def generate(self, prompt):
+        if isinstance(self.reply, Exception):
+            raise self.reply
+        return self.reply
+
+
+def _ask_with(tmp_path, reply):
+    _use_database(_seeded_database(tmp_path))
+    app.dependency_overrides[generator] = lambda: _Model(reply)
     try:
-        response = client.post("/api/search", json={"question": "hearsay"})
+        return client.post("/api/ask", json={"question": "What is hearsay?"})
     finally:
         app.dependency_overrides.clear()
-    assert response.status_code == 501
+
+
+def test_supported_answer_comes_back_with_its_sources(tmp_path):
+    response = _ask_with(tmp_path, "It is an out of court statement [10_0].")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "answered"
+    assert body["sources"][0]["passage_id"] == "10_0"
+
+
+def test_rejected_answer_text_never_leaves_the_server(tmp_path):
+    response = _ask_with(tmp_path, "See Smith v. Jones, 123 F.3d 456 [10_0].")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "blocked"
+    assert body["answer"] is None
+    assert "raw_answer" not in body
+    assert body["problems"]
+
+
+def test_model_failure_is_reported(tmp_path):
+    response = _ask_with(tmp_path, GeneratorError("server down"))
+    assert response.status_code == 502
+    assert "server down" in response.json()["detail"]
 
 
 def test_search_without_a_database_says_so(tmp_path):

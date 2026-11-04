@@ -1,0 +1,4 @@
+# Answer from inside the container, with a model server on the host machine.
+generation:
+  backend: server
+  server_url: http://host.docker.internal:8081

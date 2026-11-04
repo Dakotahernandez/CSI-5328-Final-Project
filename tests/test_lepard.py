@@ -126,3 +126,15 @@ def test_bm25_is_empty_for_unknown_words_and_empty_index():
     assert index.search("zebra", 5) == []
     assert index.search("???", 5) == []
     assert Bm25Index([]).search("hearsay", 5) == []
+
+
+def test_stopwords_do_not_decide_the_ranking():
+    passages = [
+        ("hearsay", "hearsay is an out of court statement"),
+        ("what1", "what it means and what it says is what it means"),
+        ("what2", "what the statute says is what it means"),
+        ("other", "the appeal was dismissed as moot"),
+    ]
+    index = Bm25Index(passages, stopwords={"what", "is"})
+    assert [hit for hit, _ in index.search("What is hearsay?", 5)] == ["hearsay"]
+    assert index.search("What is", 5) == []

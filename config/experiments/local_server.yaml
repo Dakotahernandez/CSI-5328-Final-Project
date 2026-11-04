@@ -1,0 +1,5 @@
+# Answer with a model server on this machine, such as llama-server. Change the URL
+# to use a remote machine.
+generation:
+  backend: server
+  server_url: http://127.0.0.1:8081

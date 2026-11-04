@@ -7,4 +7,9 @@ services:
       - ./data:/app/data
       - ./artifacts:/app/artifacts
       - ./config:/app/config:ro
+    environment:
+      # For example config/experiments/docker_server.yaml, to answer questions.
+      - UNNAMED_OVERLAY=${UNNAMED_OVERLAY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped

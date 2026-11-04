@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import platform
 import sys
 from dataclasses import dataclass, field
@@ -33,12 +34,14 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+train_app = typer.Typer(name="train", help="Prepare data and train models.", no_args_is_help=True)
 data_app = typer.Typer(name="data", help="Download and load datasets.", no_args_is_help=True)
 eval_app = typer.Typer(name="eval", help="Evaluation harness.", no_args_is_help=True)
 index_app = typer.Typer(name="index", help="Vector index management.", no_args_is_help=True)
 config_app = typer.Typer(name="config", help="Inspect and validate configuration.",
                          no_args_is_help=True)
 app.add_typer(data_app)
+app.add_typer(train_app)
 app.add_typer(eval_app)
 app.add_typer(index_app)
 app.add_typer(config_app)
@@ -472,12 +475,13 @@ def config_validate() -> None:
 @data_app.command("download")
 def data_download(
     full: bool = typer.Option(False, "--full", help="Get everything, for the training machine."),
+    opinions: bool = typer.Option(False, "--opinions", help="Also get CLERC's whole opinions."),
 ) -> None:
     """Download LePaRD and CLERC files into data/raw."""
-    from unnamed.data.download import FULL_FILES, SMALL_FILES, download_files
+    from unnamed.data.download import FULL_FILES, OPINIONS_FILE, SMALL_FILES, download_files
 
     cfg = state.config()
-    files = FULL_FILES if full else SMALL_FILES
+    files = FULL_FILES if full else [*SMALL_FILES, *([OPINIONS_FILE] if opinions else [])]
     download_files(files, cfg.paths.data_raw, console.print)
     console.print("[green]Done.[/green] Next: [bold]unnamed data load[/bold]")
 
@@ -514,6 +518,84 @@ def data_load(
                 ))
 
 
+def _model_output(cfg: Config, path: Path) -> Path:
+    return path if path.is_absolute() else cfg.project_root / path
+
+
+@train_app.command("prepare-retriever")
+def train_prepare_retriever() -> None:
+    """Split LePaRD into retriever training, dev, and test pairs."""
+    from unnamed.data.download import LEPARD, local_path
+    from unnamed.train.retriever import prepare_pairs
+
+    cfg = state.config()
+    rows = local_path(cfg.paths.data_raw, LEPARD, cfg.data.lepard_rows)
+    with db_module.session(cfg.paths.database, read_only=True) as conn:
+        counts = prepare_pairs(
+            conn, rows, cfg.paths.data_processed / "retriever", cfg.train.retriever, cfg.seed
+        )
+    console.print(counts)
+
+
+@train_app.command("retriever")
+def train_retriever_cmd() -> None:
+    """Fine-tune the retriever on the prepared pairs."""
+    from unnamed.runs import save_run
+    from unnamed.train.retriever import train_retriever
+
+    cfg = state.config()
+    summary = train_retriever(
+        cfg.embedding.model,
+        cfg.paths.data_processed / "retriever" / "train.jsonl",
+        _model_output(cfg, cfg.train.retriever.output),
+        cfg.train.retriever,
+        cfg.seed,
+    )
+    console.print(summary)
+    console.print(f"Run record: {save_run(cfg, 'train retriever', summary)}")
+
+
+@train_app.command("prepare-generator")
+def train_prepare_generator(
+    split: str = typer.Option("train", "--split", help="CLERC generation split: train or test."),
+) -> None:
+    """Build Gemma training examples from CLERC, with distractors and refusals."""
+    from unnamed.data.download import CLERC, local_path
+    from unnamed.train.generator import prepare_examples
+
+    cfg = state.config()
+    rows = local_path(cfg.paths.data_raw, CLERC, f"generation/{split}.jsonl")
+    if not rows.exists():
+        console.print(f"[red]Missing {rows}.[/red] Run: unnamed data download --full")
+        raise typer.Exit(code=1)
+    out = cfg.paths.data_processed / "generator" / f"{split}.jsonl"
+    pattern = cfg.verify.citation_markers.pattern
+    console.print(prepare_examples(rows, out, cfg.train.generator, pattern, cfg.seed))
+
+
+@train_app.command("generator")
+def train_generator_cmd() -> None:
+    """Train the Gemma 4 LoRA adapter. Needs the CUDA machine."""
+    from transformers import AutoTokenizer
+
+    from unnamed.runs import save_run
+    from unnamed.train.generator import load_base_model, train_generator
+
+    cfg = state.config()
+    tokenizer = AutoTokenizer.from_pretrained(cfg.generation.model)
+    model = load_base_model(cfg.generation.model, cfg.train.generator)
+    summary = train_generator(
+        model,
+        tokenizer,
+        cfg.paths.data_processed / "generator" / "train.jsonl",
+        _model_output(cfg, cfg.train.generator.output),
+        cfg.train.generator,
+        cfg.seed,
+    )
+    console.print(summary)
+    console.print(f"Run record: {save_run(cfg, 'train generator', summary)}")
+
+
 @app.command("embed")
 def embed_cmd(
     force_rebuild: bool = typer.Option(False, "--force-rebuild", help="Ignore the manifest."),
@@ -531,6 +613,20 @@ def index_build(
     _not_built("index build", "Builds embed/index.py.")
 
 
+def _retrieve_for(cfg: Config, conn: Any) -> Any:
+    """A function from question to search results, reusing one built retriever."""
+    from unnamed.rag.results import build_results
+    from unnamed.rag.retriever import build_retriever
+
+    retriever = build_retriever(cfg, conn)
+
+    def retrieve(question: str, top_k: int | None = None) -> Any:
+        hits = retriever.search(question, top_k or cfg.retrieval.top_k)
+        return build_results(conn, hits)
+
+    return retrieve
+
+
 @app.command("query")
 def query_cmd(
     text: str = typer.Argument(..., help="Query text."),
@@ -538,25 +634,113 @@ def query_cmd(
     json_out: bool = typer.Option(False, "--json", help="Emit machine-readable output."),
 ) -> None:
     """Retrieve passages without generating an answer."""
-    _not_built("query", "Builds rag/retriever.py.")
+    cfg = state.config()
+    with db_module.session(cfg.paths.database, read_only=True) as conn:
+        results = _retrieve_for(cfg, conn)(text, top_k)
+    if json_out:
+        _emit_json({"question": text, "results": [r.model_dump() for r in results]})
+        return
+    for result in results:
+        console.print(f"[bold]#{result.rank}[/bold] {result.score:.2f} {escape(result.passage_id)}")
+        console.print(escape(f"{result.case.case_name}, {result.case.reporter_cite}"))
+        console.print(escape(result.text), end="\n\n")
+    if not results:
+        console.print("No passages found.")
 
 
 @app.command("ask")
 def ask_cmd(
     question: str = typer.Argument(..., help="Legal question in natural language."),
+    retrieval: bool = typer.Option(True, "--retrieval/--no-retrieval",
+                                   help="--no-retrieval is the Gemma-alone baseline."),
+    checks: bool = typer.Option(True, "--checks/--no-checks",
+                                help="--no-checks shows answers the checks reject."),
     json_out: bool = typer.Option(False, "--json", help="Emit machine-readable output."),
 ) -> None:
     """Answer a question from retrieved passages, or refuse."""
-    _not_built("ask", "Builds rag/{prompts,generate}.py and verify/checks.py.")
+    from unnamed.rag.generate import GeneratorError, build_generator
+    from unnamed.rag.pipeline import answer_question
+
+    cfg = state.config()
+    generator = build_generator(cfg)
+    if generator is None:
+        console.print(
+            "[red]No model is set up.[/red] Set generation.backend, or use "
+            "-e config/experiments/local_server.yaml with a model server running."
+        )
+        raise typer.Exit(code=1)
+    with db_module.session(cfg.paths.database, read_only=True) as conn:
+        retrieve = _retrieve_for(cfg, conn) if retrieval else None
+        try:
+            result = answer_question(
+                question,
+                generator,
+                retrieve,
+                refusal=cfg.train.generator.refusal,
+                marker_pattern=cfg.verify.citation_markers.pattern,
+                use_checks=checks and retrieval and cfg.verify.citation_markers.enabled,
+            )
+        except GeneratorError as exc:
+            console.print(f"[red]{escape(str(exc))}[/red]")
+            raise typer.Exit(code=1) from exc
+    if json_out:
+        _emit_json(result.model_dump(exclude={"raw_answer"}))
+        return
+    console.print(f"[bold]{result.status}[/bold]")
+    blocked_note = "The answer failed the source checks, so it isn't shown."
+    console.print(escape(result.answer or blocked_note))
+    for problem in result.problems:
+        console.print(f"[yellow]{problem.kind}[/yellow] {escape(problem.text)}")
+    for source in result.sources:
+        console.print(escape(f"[{source.passage_id}] {source.case.case_name}"))
 
 
 @eval_app.command("retrieval")
 def eval_retrieval(
-    questions: Path | None = typer.Option(None, "--questions",
-                                          help="Override eval.questions_path."),
+    split: str = typer.Option("dev", "--split", help="dev or test."),
+    model: list[str] | None = typer.Option(
+        None, "--model", help="Dense model to score; defaults to the base and trained models."
+    ),
 ) -> None:
-    """Score retrieval against the gold question set."""
-    _not_built("eval retrieval", "Builds eval/retrieval.py plus the gold set.")
+    """Score Recall@k for BM25 and dense retrievers on the held-out pairs."""
+    from unnamed.eval.retrieval import recall_at_k
+    from unnamed.rag.bm25 import Bm25Index
+    from unnamed.rag.retriever import DenseRetriever
+    from unnamed.runs import save_run
+    from unnamed.train.retriever import read_pairs
+
+    cfg = state.config()
+    pairs = read_pairs(cfg.paths.data_processed / "retriever" / f"{split}.jsonl")
+    queries = [pair["query"] for pair in pairs]
+    gold = [pair["passage_id"] for pair in pairs]
+    ks = cfg.eval.recall_at_k
+    top = max(ks)
+
+    with db_module.session(cfg.paths.database, read_only=True) as conn:
+        rows = conn.execute("SELECT chunk_id, text FROM chunks ORDER BY chunk_id").fetchall()
+    passages = [(row["chunk_id"], row["text"]) for row in rows]
+
+    bm25 = Bm25Index(passages, cfg.retrieval.stopwords)
+    scores = {
+        "bm25": recall_at_k(
+            ([hit for hit, _ in bm25.search(query, top)] for query in queries), gold, ks
+        )
+    }
+    trained = _model_output(cfg, cfg.train.retriever.output)
+    names = model or [cfg.embedding.model, *([str(trained)] if trained.exists() else [])]
+    for name in names:
+        ranker = DenseRetriever(name, passages, cfg.embedding.device)
+        scores[name] = recall_at_k(ranker.rank_all(queries, top), gold, ks)
+
+    table = Table(title=f"Retrieval on {split} ({len(pairs)} queries)", header_style="bold")
+    table.add_column("Retriever", overflow="fold")
+    for k in ks:
+        table.add_column(f"Recall@{k}", justify="right")
+    for name, result in scores.items():
+        table.add_row(name, *[f"{result[f'recall@{k}']:.3f}" for k in ks])
+    console.print(table)
+    record = save_run(cfg, "eval retrieval", {"split": split, "scores": scores})
+    console.print(f"Run record: {record}")
 
 
 @eval_app.command("generation")
@@ -625,6 +809,8 @@ def serve_cmd(
         raise typer.Exit(code=1)
     import uvicorn
 
+    if state.experiment:
+        os.environ["UNNAMED_OVERLAY"] = str(state.experiment)
     uvicorn.run("unnamed.api.app:app", host=host, port=port)
 
 

@@ -1,0 +1,164 @@
+"""Check an answer against the passages it was written from.
+
+An answer passes only if it cites at least one retrieved passage, and every
+citation and quote it contains can be found in the retrieved text. The whole
+opinion does not count: Gemma never sees it, so a quote from elsewhere in the
+case could not have come from what the model was given. The checks are
+deliberately strict, so a real source written unusually can fail, but an
+invented one should not pass.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+from typing import Literal
+
+from pydantic import BaseModel
+
+from unnamed.rag.results import SearchResult
+
+ProblemKind = Literal["no_citation", "marker", "reporter", "case_name", "quote"]
+
+# An unclosed quote runs to the end of the answer, so it is checked rather than skipped.
+_CURLY_QUOTE = re.compile(r"“([^”]*)(?:”|$)")
+_STRAIGHT_QUOTE = re.compile(r'"([^"]*)(?:"|$)')
+# Where a quote was edited or cut: "... [t]he ...", "...", "…". Each piece is checked alone.
+_QUOTE_BREAK = re.compile(r"\S*\[[^\]\s]*\]\S*|\.\s*\.\s*\.(?:\s*\.)?|…")
+_WORD = re.compile(r"\w+")
+# Volume, reporter or code, page: "483 U.S. 171", "99 F.3d 1372", "42 U.S.C. § 1983".
+_REPORTER = re.compile(
+    r"\b(\d{1,4})\s+"
+    r"([A-Z][A-Za-z'’]*\.(?:\s?(?:[A-Z][A-Za-z'’]*\.?|\d[a-z]{1,2}\.?))*)"
+    r"\s+(?:§+\s*)?(\d{1,5})\b"
+)
+_CASE_NAME = re.compile(r"([A-Z][\w'’&.-]*)\s+v\.\s+([A-Z][\w'’&-]*)")
+
+
+class CheckProblem(BaseModel):
+    kind: ProblemKind
+    text: str
+
+
+class CheckReport(BaseModel):
+    problems: list[CheckProblem]
+    # Counted so fake-citation rates can be reported with and without the checks.
+    citations: int
+    quotes: int
+
+    @property
+    def passed(self) -> bool:
+        return not self.problems
+
+
+def _words(text: str) -> str:
+    """Lowercased words between spaces, so matches fall on whole words."""
+    return f" {' '.join(_WORD.findall(text.lower()))} "
+
+
+def _reporter_key(match: re.Match[str]) -> str:
+    reporter = re.sub(r"[^a-z0-9]", "", match[2].lower())
+    return f"{match[1]} {reporter} {match[3]}"
+
+
+def _reporters(texts: Iterable[str]) -> set[str]:
+    return {_reporter_key(match) for text in texts for match in _REPORTER.finditer(text)}
+
+
+def _split_quotes(answer: str) -> tuple[list[str], str]:
+    """Return the quotes, and the answer with them removed."""
+    quotes: list[str] = []
+
+    def take(match: re.Match[str]) -> str:
+        if match[1].strip():
+            quotes.append(match[1])
+        return " "
+
+    rest = _CURLY_QUOTE.sub(take, answer)
+    rest = _STRAIGHT_QUOTE.sub(take, rest)
+    return quotes, rest
+
+
+def _quote_found(quote: str, passages: list[str]) -> bool:
+    pieces = [_words(piece) for piece in _QUOTE_BREAK.split(quote)]
+    pieces = [piece for piece in pieces if piece.strip()]
+    if not pieces:
+        return False
+    return any(all(piece in passage for piece in pieces) for passage in passages)
+
+
+def _case_name_found(before: str, after: str, results: list[SearchResult], text: str) -> bool:
+    if _words(f"{before} v {after}") in text:
+        return True
+    # "Hartford Underwriters v. Union Planters" shortens the stored party names.
+    for result in results:
+        parties = re.split(r"\sv\.\s", result.case.case_name or "", maxsplit=1)
+        if (
+            len(parties) == 2
+            and _words(before).strip() in _words(parties[0])
+            and _words(after).strip() in _words(parties[1])
+        ):
+            return True
+    return False
+
+
+def check_answer(answer: str, results: list[SearchResult], marker_pattern: str) -> CheckReport:
+    """Find every citation and quote in ``answer`` that the results do not support."""
+    problems: list[CheckProblem] = []
+    passage_ids = {result.passage_id for result in results}
+    sources = [
+        text
+        for result in results
+        for text in (result.text, result.case.case_name or "", result.case.reporter_cite or "")
+    ]
+    known_reporters = _reporters(sources)
+    source_words = _words(" ".join(sources))
+    # A quote may repeat a name that has quotation marks: Alexander v. "Americans United" Inc.
+    quotable = [
+        _words(text)
+        for result in results
+        for text in (result.text, result.case.case_name or "")
+    ]
+
+    # Take real markers out first, so an unclosed quote cannot swallow one.
+    real_markers: list[str] = []
+
+    def take_real_marker(match: re.Match[str]) -> str:
+        if match[1] in passage_ids:
+            real_markers.append(match[1])
+            return " "
+        return match[0]
+
+    unmarked = re.sub(marker_pattern, take_real_marker, answer)
+    quotes, outside_quotes = _split_quotes(unmarked)
+    # Any other bracket inside a quote is an edit like "[1999]", not a citation.
+    bad_markers = re.findall(marker_pattern, outside_quotes)
+    prose = re.sub(marker_pattern, " ", outside_quotes)
+
+    if not real_markers:
+        problems.append(CheckProblem(kind="no_citation", text=answer[:200]))
+    problems += [CheckProblem(kind="marker", text=marker) for marker in bad_markers]
+
+    # Citations written out are checked inside quotes too: a quote can name a fake case.
+    reporter_matches = list(_REPORTER.finditer(answer))
+    problems += [
+        CheckProblem(kind="reporter", text=match[0])
+        for match in reporter_matches
+        if _reporter_key(match) not in known_reporters
+    ]
+    name_matches = list(_CASE_NAME.finditer(prose))
+    problems += [
+        CheckProblem(kind="case_name", text=match[0])
+        for match in name_matches
+        if not _case_name_found(match[1], match[2], results, source_words)
+    ]
+    problems += [
+        CheckProblem(kind="quote", text=quote)
+        for quote in quotes
+        if not _quote_found(quote, quotable)
+    ]
+    return CheckReport(
+        problems=problems,
+        citations=len(real_markers) + len(bad_markers) + len(reporter_matches) + len(name_matches),
+        quotes=len(quotes),
+    )

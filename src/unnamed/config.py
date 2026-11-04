@@ -130,10 +130,19 @@ class DataConfig(_Base):
 class RetrievalConfig(_Base):
     mode: Literal["dense", "bm25"] = "bm25"
     top_k: int = Field(10, gt=0)
+    stopwords: list[str] = Field(default_factory=list)
+    # None: the trained retriever if it exists, otherwise embedding.model.
+    dense_model: str | None = None
 
 
 class GenerationConfig(_Base):
-    model: str = "Qwen/Qwen2.5-3B-Instruct"
+    # none: this machine has no model. server: an OpenAI-style server, local or
+    # remote. transformers: run the model and adapter in this process.
+    backend: Literal["none", "server", "transformers"] = "none"
+    server_url: str = "http://127.0.0.1:8081"
+    timeout_seconds: float = Field(600.0, gt=0)
+    adapter: str | None = None
+    model: str = "google/gemma-4-E4B-it"
     max_new_tokens: int = Field(768, gt=0)
     temperature: float = Field(0.2, ge=0.0, le=2.0)
     top_p: float = Field(0.9, gt=0.0, le=1.0)
@@ -146,8 +155,7 @@ class CitationMarkerConfig(_Base):
     """Stage 1: deterministic check that every emitted marker is in context."""
 
     enabled: bool = True
-    pattern: str = r"\[([A-Za-z0-9._:-]+)\]"
-    on_invalid: Literal["strip", "keep"] = "strip"
+    pattern: str = r"(?<!\w)\[(\d+(?:_\d+)?)\](?!\w)"
 
     @model_validator(mode="after")
     def _pattern_compiles(self) -> CitationMarkerConfig:
@@ -158,13 +166,53 @@ class CitationMarkerConfig(_Base):
         if compiled.groups != 1:
             raise ValueError(
                 "verify.citation_markers.pattern must have exactly one capture group "
-                f"(the case_id); found {compiled.groups}"
+                f"(the passage id); found {compiled.groups}"
             )
         return self
 
 
 class VerifyConfig(_Base):
     citation_markers: CitationMarkerConfig = Field(default_factory=CitationMarkerConfig)
+
+
+class RetrieverTrainConfig(_Base):
+    min_query_chars: int = Field(20, ge=0)
+    dev_fraction: float = Field(0.05, gt=0.0, lt=0.5)
+    test_fraction: float = Field(0.05, gt=0.0, lt=0.5)
+    max_train_pairs: int = Field(500000, gt=0)
+    max_dev_pairs: int = Field(5000, gt=0)
+    max_test_pairs: int = Field(5000, gt=0)
+    epochs: float = Field(1.0, gt=0)
+    batch_size: int = Field(64, gt=1)
+    learning_rate: float = Field(2e-5, gt=0)
+    warmup_ratio: float = Field(0.1, ge=0.0, lt=1.0)
+    output: Path = Path("artifacts/models/retriever")
+
+
+class GeneratorTrainConfig(_Base):
+    quantize_4bit: bool = True
+    oracle_fraction: float = Field(0.8, gt=0.0, lt=1.0)
+    sources: int = Field(5, gt=0)
+    source_chars: int = Field(800, gt=0)
+    context_chars: int = Field(1500, gt=0)
+    max_examples: int | None = None
+    refusal: str = "The sources do not support an answer."
+    max_length: int = Field(2560, gt=0)
+    lora_r: int = Field(16, gt=0)
+    lora_alpha: int = Field(32, gt=0)
+    lora_dropout: float = Field(0.05, ge=0.0, lt=1.0)
+    epochs: float = Field(1.0, gt=0)
+    batch_size: int = Field(1, gt=0)
+    gradient_accumulation: int = Field(8, gt=0)
+    learning_rate: float = Field(2e-4, gt=0)
+    warmup_ratio: float = Field(0.05, ge=0.0, lt=1.0)
+    save_steps: int = Field(500, gt=0)
+    output: Path = Path("artifacts/models/generator")
+
+
+class TrainConfig(_Base):
+    retriever: RetrieverTrainConfig = Field(default_factory=RetrieverTrainConfig)
+    generator: GeneratorTrainConfig = Field(default_factory=GeneratorTrainConfig)
 
 
 class EvalConfig(_Base):
@@ -197,6 +245,7 @@ class Config(_Base):
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     generation: GenerationConfig
     verify: VerifyConfig = Field(default_factory=VerifyConfig)
+    train: TrainConfig = Field(default_factory=TrainConfig)
     eval: EvalConfig = Field(default_factory=EvalConfig)
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
 

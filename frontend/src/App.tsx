@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { ask, getHealth, type Health } from "./api";
+import { type AnswerResult, ask, getHealth, type Health } from "./api";
 import SearchTab from "./SearchTab";
 
 const TABS = ["Ask", "Search", "Sources", "Compare", "Results"] as const;
@@ -11,19 +11,27 @@ const EMPTY_NOTES: Record<Exclude<Tab, "Ask" | "Search">, string> = {
   Results: "Charts from the experiments will appear here.",
 };
 
+const STATUS_NOTES: Record<AnswerResult["status"], string> = {
+  answered: "Answer (every citation and quote was found in the sources below):",
+  refused: "No answer:",
+  blocked: "An answer was written but failed the source checks, so it isn't shown.",
+};
+
 function AskTab() {
   const [question, setQuestion] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
+  const [result, setResult] = useState<AnswerResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage(null);
+    setResult(null);
+    setError(null);
     try {
-      setMessage(JSON.stringify(await ask(question.trim()), null, 2));
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Request failed.");
+      setResult(await ask(question.trim()));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Request failed.");
     } finally {
       setBusy(false);
     }
@@ -44,7 +52,39 @@ function AskTab() {
       <button type="submit" disabled={busy || !question.trim()}>
         {busy ? "Asking..." : "Ask"}
       </button>
-      {message && <pre role="status">{message}</pre>}
+      {error && <p role="status">{error}</p>}
+      {result && (
+        <div role="status">
+          <p>
+            <b>{STATUS_NOTES[result.status]}</b>
+          </p>
+          {result.answer && <p style={{ whiteSpace: "pre-wrap" }}>{result.answer}</p>}
+          {result.problems.length > 0 && (
+            <>
+              <p>Problems found:</p>
+              <ul>
+                {result.problems.map((problem) => (
+                  <li key={`${problem.kind}:${problem.text}`}>
+                    {problem.kind}: {problem.text}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {result.sources.length > 0 && (
+            <>
+              <p>Sources searched:</p>
+              <ul>
+                {result.sources.map((source) => (
+                  <li key={source.passage_id}>
+                    [{source.passage_id}] {source.case.case_name}, {source.case.reporter_cite}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
     </form>
   );
 }

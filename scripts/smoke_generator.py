@@ -1,0 +1,84 @@
+"""Run Gemma training end to end on a tiny random model, to catch script errors.
+
+Uses the real Gemma 4 model class and tokenizer but tiny random weights, so it
+needs no GPU and says nothing about answer quality. Run this first on any new
+machine: `python scripts/smoke_generator.py`.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import torch
+from peft import PeftModel
+from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+
+from unnamed.config import load_config
+from unnamed.train.generator import train_generator
+
+
+def tiny_model(model_name: str):
+    config = copy.deepcopy(AutoConfig.from_pretrained(model_name))
+    text = config.text_config
+    text.hidden_size, text.intermediate_size = 32, 64
+    text.num_attention_heads, text.num_key_value_heads, text.head_dim = 2, 1, 16
+    # Keep both layer kinds, and one layer sharing keys and values, as in the real model.
+    text.num_hidden_layers, text.num_kv_shared_layers = 4, 1
+    text.layer_types = ["sliding_attention", "full_attention"] * 2
+    return AutoModelForCausalLM.from_config(config, dtype=torch.float32)
+
+
+def main() -> int:
+    cfg = load_config()
+    train_cfg = cfg.train.generator.model_copy(
+        update={"quantize_4bit": False, "max_length": 128, "batch_size": 1,
+                "gradient_accumulation": 1}
+    )
+    tokenizer = AutoTokenizer.from_pretrained(cfg.generation.model)
+    model = tiny_model(cfg.generation.model)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        examples = root / "examples.jsonl"
+        lines = [
+            {"prompt": "Sources:\n[1234567_8] Hearsay is excluded.\n\nWhat is hearsay?",
+             "completion": "Hearsay is excluded [1234567_8]."},
+            {"prompt": "Sources:\n[1234567_9] Unrelated.\n\nWhat is hearsay?",
+             "completion": train_cfg.refusal},
+        ]
+        examples.write_text("\n".join(json.dumps(line) for line in lines) + "\n")
+        before = {
+            k: v.detach().cpu().clone()
+            for k, v in model.named_parameters()
+            if "language_model" in k
+        }
+        summary = train_generator(
+            model, tokenizer, examples, root / "out", train_cfg, cfg.seed, max_steps=3
+        )
+        print("trained", summary)
+
+        reloaded = PeftModel.from_pretrained(tiny_model(cfg.generation.model), root / "out")
+        trainable = [name for name, p in model.named_parameters() if p.requires_grad]
+        assert trainable and all("lora_" in name and "language_model" in name for name in trainable)
+        assert not any("vision" in name or "audio" in name for name in trainable)
+        frozen_same = all(
+            torch.equal(
+                before[k.replace("base_model.model.", "").replace(".base_layer", "")], v.cpu()
+            )
+            for k, v in model.named_parameters()
+            if "lora_" not in k and "language_model" in k
+        )
+        assert frozen_same, "base weights changed"
+        reloaded.eval()
+        ids = tokenizer("Hello", return_tensors="pt")
+        output = reloaded.generate(**ids, max_new_tokens=3, do_sample=False)
+        assert output.shape[1] > ids["input_ids"].shape[1]
+    print(f"OK: {len(trainable)} LoRA tensors trained, base frozen, adapter reloaded and generates")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

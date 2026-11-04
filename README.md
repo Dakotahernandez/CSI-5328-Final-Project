@@ -77,7 +77,8 @@ artifacts/
 ## Status
 
 Built: `init`, `doctor`, `config`, `eval split-gold`, `serve`, the GUI shell, `data download`, `data load`, BM25 search,
-and whole-case lookup. The GUI can search with BM25 but can't answer until the models are in place. The other commands exit with a "not
+whole-case lookup, the citation and quote checks, the training scripts, and the
+answer pipeline. Answers need a model set up; training hasn't run yet. The other commands exit with a "not
 implemented yet" notice until they are written.
 
 ## Setup
@@ -89,9 +90,37 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e '.[api,rag,dev]'
 .venv/bin/unnamed init
 .venv/bin/unnamed doctor
-.venv/bin/unnamed data download
+.venv/bin/unnamed data download --opinions
 .venv/bin/unnamed data load
 .venv/bin/python -m pytest
+```
+
+## Train
+
+Check the scripts on any machine, in about a minute:
+
+```bash
+.venv/bin/python scripts/smoke_generator.py
+```
+
+Try the retriever at small scale on a Mac:
+
+```bash
+.venv/bin/unnamed -e config/experiments/mac_small.yaml train prepare-retriever
+.venv/bin/unnamed -e config/experiments/mac_small.yaml train retriever
+.venv/bin/unnamed -e config/experiments/mac_small.yaml eval retrieval
+```
+
+On the CUDA machine, install `.[train,api,rag,dev]` and `bitsandbytes`, then:
+
+```bash
+.venv/bin/unnamed data download --full
+.venv/bin/unnamed data load
+.venv/bin/unnamed train prepare-retriever
+.venv/bin/unnamed train retriever
+.venv/bin/unnamed eval retrieval
+.venv/bin/unnamed train prepare-generator
+.venv/bin/unnamed train generator
 ```
 
 ## Run the GUI
@@ -110,6 +139,21 @@ cd frontend && npm install && npm run dev
 
 Then open http://localhost:5173.
 
+## Answer questions
+
+Run compressed Gemma on a Mac (about 5 GB, untrained), then ask from another terminal:
+
+```bash
+llama-server -m artifacts/models/gguf/gemma-4-E4B_q4_0-it.gguf -c 8192 -ngl 99 --port 8081
+```
+
+```bash
+.venv/bin/unnamed -e config/experiments/local_server.yaml ask "What is hearsay?"
+```
+
+For a remote machine, change `server_url` in that file. To answer through the GUI, add the
+same `-e` option to `unnamed serve`. The baselines are `--no-retrieval` and `--no-checks`.
+
 ## Run in a container
 
 Needs Docker running. This builds the GUI and serves it with the backend:
@@ -121,3 +165,9 @@ docker compose up --build
 Then open http://localhost:8000. `data/`, `artifacts/`, and `config/` stay on your machine and
 are shared with the container. The image holds only the GUI and backend, so training still runs
 outside it, on the CUDA machine.
+
+To answer questions from the container, with a model server running on the host:
+
+```bash
+UNNAMED_OVERLAY=config/experiments/docker_server.yaml docker compose up --build
+```

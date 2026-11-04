@@ -3,7 +3,9 @@ import { type CaseDetail, type CaseSummary, getCase, search, type SearchResult }
 
 function caseLine(info: CaseSummary) {
   const year = info.decision_date?.slice(0, 4);
-  const details = [info.court_label, year].filter(Boolean).join(" ");
+  // A U.S. Reports citation already names the Supreme Court: "448 U.S. 56 (1980)".
+  const court = info.reporter_cite?.includes(" U.S. ") ? null : info.court_label;
+  const details = [court, year].filter(Boolean).join(" ");
   const name = [info.case_name ?? "Unknown case", info.reporter_cite].filter(Boolean).join(", ");
   return details ? `${name} (${details})` : name;
 }

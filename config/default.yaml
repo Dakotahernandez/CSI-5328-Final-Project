@@ -63,11 +63,26 @@ index:
 # Retrieval / generation
 # ---------------------------------------------------------------------------
 retrieval:
-  mode: bm25                   # bm25 | dense (the trained retriever, not built yet)
+  mode: bm25                   # bm25 | dense
+  # null: the trained retriever if it exists, otherwise embedding.model.
+  dense_model: null
   top_k: 10
+  # Words BM25 ignores, so "What is hearsay?" searches for hearsay rather than
+  # for "what". Lucene's standard English list plus question words.
+  stopwords: [a, an, and, are, as, at, be, but, by, for, if, in, into, is, it, "no", not, of,
+              "on", or, such, that, the, their, then, there, these, they, this, to, was, will,
+              with, what, who, whom, which, when, where, why, how, do, does, did, can, could,
+              should, would, may, might, must]
 
 generation:
-  model: Qwen/Qwen2.5-3B-Instruct
+  # none: this machine has no model. server: an OpenAI-style server, local or
+  # remote. transformers: run the model and adapter in this process.
+  backend: none
+  server_url: http://127.0.0.1:8081
+  timeout_seconds: 600
+  # Path to a trained LoRA adapter, for the transformers backend.
+  adapter: null
+  model: google/gemma-4-E4B-it
   max_new_tokens: 768
   temperature: 0.2
   top_p: 0.9
@@ -79,16 +94,53 @@ generation:
     must be verified against the primary source before any reliance.
 
 # ---------------------------------------------------------------------------
-# Verification: deterministic check that every citation in an answer is in the
-# retrieved text. Fake-citation rate is reported before and after this check.
+# Verification: every citation and quote in an answer must be in the retrieved
+# text, or the answer is rejected. Rates are reported with and without this check.
 # ---------------------------------------------------------------------------
 verify:
   citation_markers:
     enabled: true
-    pattern: '\[([A-Za-z0-9._:-]+)\]'
-    # `strip` removes a marker not in context and flags the sentence; `keep`
-    # only annotates.
-    on_invalid: strip
+    # A [passage_id] marker or a bare [1]. Not a court's edit like "[t]he" or "[employee]".
+    pattern: '(?<!\w)\[(\d+(?:_\d+)?)\](?!\w)'
+
+# ---------------------------------------------------------------------------
+# Training. Run on the CUDA machine; config/experiments/mac_small.yaml shrinks
+# the retriever run for a laptop.
+# ---------------------------------------------------------------------------
+train:
+  retriever:
+    min_query_chars: 20
+    dev_fraction: 0.05
+    test_fraction: 0.05
+    max_train_pairs: 500000
+    max_dev_pairs: 5000
+    max_test_pairs: 5000
+    epochs: 1.0
+    batch_size: 64
+    learning_rate: 0.00002
+    warmup_ratio: 0.1
+    output: artifacts/models/retriever
+  generator:
+    # E4B needs about 17 GB at 16-bit, more than a 16 GB card, so training uses 4-bit.
+    quantize_4bit: true
+    # The rest get only distractors and a refusal as the target (RAFT).
+    oracle_fraction: 0.8
+    sources: 5
+    source_chars: 800
+    context_chars: 1500
+    max_examples: null
+    refusal: The sources do not support an answer.
+    max_length: 2560
+    lora_r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    epochs: 1.0
+    batch_size: 1
+    gradient_accumulation: 8
+    learning_rate: 0.0002
+    warmup_ratio: 0.05
+    save_steps: 500
+    output: artifacts/models/generator
 
 # ---------------------------------------------------------------------------
 # Evaluation

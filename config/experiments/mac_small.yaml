@@ -1,0 +1,8 @@
+# A retriever run small enough for a 16 GB Mac. Not for reported results.
+train:
+  retriever:
+    max_train_pairs: 5000
+    max_dev_pairs: 500
+    max_test_pairs: 500
+    batch_size: 16
+    output: artifacts/models/retriever_small

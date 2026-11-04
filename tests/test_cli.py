@@ -65,9 +65,6 @@ def test_doctor_json_is_parseable():
     [
         ["embed"],
         ["index", "build"],
-        ["query", "test"],
-        ["ask", "test"],
-        ["eval", "retrieval"],
         ["eval", "generation"],
     ],
 )
@@ -87,6 +84,12 @@ def test_serve_starts_the_api_on_the_requested_port(monkeypatch):
     result = runner.invoke(app, ["serve", "--port", "8123"])
     assert result.exit_code == 0, result.stdout
     assert calls == [(("unnamed.api.app:app",), {"host": "127.0.0.1", "port": 8123})]
+
+
+def test_ask_without_a_model_says_so():
+    result = runner.invoke(app, ["ask", "What is hearsay?"])
+    assert result.exit_code == 1
+    assert "No model is set up" in result.stdout
 
 
 def test_missing_group_hint_keeps_extras_marker():

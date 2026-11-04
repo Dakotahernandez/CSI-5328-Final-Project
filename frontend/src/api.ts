@@ -23,6 +23,14 @@ export type SearchResult = {
 
 export type SearchResponse = { question: string; results: SearchResult[] };
 
+export type AnswerResult = {
+  question: string;
+  status: "answered" | "refused" | "blocked";
+  answer: string | null;
+  sources: SearchResult[];
+  problems: { kind: string; text: string }[];
+};
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
   const body = await response.json().catch(() => null);
@@ -42,7 +50,7 @@ function postQuestion<T>(path: string, question: string): Promise<T> {
 }
 
 export const getHealth = () => request<Health>("/api/health");
-export const ask = (question: string) => postQuestion<unknown>("/api/ask", question);
+export const ask = (question: string) => postQuestion<AnswerResult>("/api/ask", question);
 export const search = (question: string) => postQuestion<SearchResponse>("/api/search", question);
 export const getCase = (caseId: string) =>
   request<CaseDetail>(`/api/cases/${encodeURIComponent(caseId)}`);
