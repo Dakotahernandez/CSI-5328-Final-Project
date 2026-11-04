@@ -9,11 +9,11 @@ RUN npm run build
 
 FROM python:3.12-slim
 WORKDIR /app
-# Add `embed,rag` here once the backend answers questions.
+# Add `embed` here once the backend answers questions.
 COPY pyproject.toml README.md ./
 COPY src/ src/
 COPY config/ config/
-RUN pip install --no-cache-dir -e '.[api]'
+RUN pip install --no-cache-dir -e '.[api,rag]'
 COPY --from=frontend /frontend/dist frontend/dist
 
 RUN useradd --create-home --uid 1000 app && mkdir -p data artifacts && chown -R app /app

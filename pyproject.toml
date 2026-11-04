@@ -29,10 +29,10 @@ embed = [
     "transformers>=4.42",
     "faiss-cpu>=1.8",
     "numpy>=1.26",
+    "accelerate>=0.31",
 ]
 rag = [
     "rank-bm25>=0.2.2",
-    "accelerate>=0.31",
 ]
 api = [
     "fastapi>=0.115",

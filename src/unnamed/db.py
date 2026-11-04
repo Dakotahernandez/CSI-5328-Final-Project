@@ -34,9 +34,9 @@ CREATE TABLE IF NOT EXISTS cases (
     decision_date   TEXT,           -- ISO-8601 date
     reporter_cite   TEXT,
     docket_number   TEXT,
-    full_text       TEXT NOT NULL,
+    full_text       TEXT,           -- NULL until a whole opinion is matched
     disposition     TEXT,
-    content_hash    TEXT NOT NULL,
+    content_hash    TEXT,
     ingested_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -45,16 +45,15 @@ CREATE INDEX IF NOT EXISTS idx_cases_date ON cases (decision_date);
 CREATE INDEX IF NOT EXISTS idx_cases_content_hash ON cases (content_hash);
 CREATE INDEX IF NOT EXISTS idx_cases_reporter_cite ON cases (reporter_cite);
 
--- Passages. char_start/char_end index into cases.full_text so a citation or
--- quote can be checked against the exact source span. chunk_profile lets
--- chunking arms coexist.
+-- Passages. char_start/char_end index into cases.full_text, and stay NULL when
+-- the passage could not be located there. chunk_profile lets chunking arms coexist.
 CREATE TABLE IF NOT EXISTS chunks (
     chunk_id      TEXT PRIMARY KEY,
     case_id       TEXT NOT NULL REFERENCES cases (case_id) ON DELETE CASCADE,
     chunk_profile TEXT NOT NULL,
     chunk_index   INTEGER NOT NULL,
-    char_start    INTEGER NOT NULL,
-    char_end      INTEGER NOT NULL,
+    char_start    INTEGER,
+    char_end      INTEGER,
     text          TEXT NOT NULL,
     chunk_hash    TEXT NOT NULL,
     token_count   INTEGER,

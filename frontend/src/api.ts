@@ -5,18 +5,19 @@ export type CaseSummary = {
   case_name: string | null;
   reporter_cite: string | null;
   court: string | null;
+  court_label: string | null;
   decision_date: string | null;
 };
 
-export type CaseDetail = CaseSummary & { full_text: string };
+export type CaseDetail = CaseSummary & { full_text: string | null };
 
 export type SearchResult = {
   rank: number;
   score: number;
   passage_id: string;
   text: string;
-  char_start: number;
-  char_end: number;
+  char_start: number | null;
+  char_end: number | null;
   case: CaseSummary;
 };
 

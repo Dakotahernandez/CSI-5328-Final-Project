@@ -122,8 +122,13 @@ class IndexConfig(_Base):
     ivf: IVFConfig = Field(default_factory=IVFConfig)
 
 
+class DataConfig(_Base):
+    # Which LePaRD file to load, as named in the dataset.
+    lepard_rows: str = "top_10000_data.csv.gz"
+
+
 class RetrievalConfig(_Base):
-    mode: Literal["dense", "bm25"] = "dense"
+    mode: Literal["dense", "bm25"] = "bm25"
     top_k: int = Field(10, gt=0)
 
 
@@ -185,6 +190,7 @@ class LoggingConfig(_Base):
 class Config(_Base):
     seed: int = 42
     paths: Paths = Field(default_factory=Paths)
+    data: DataConfig = Field(default_factory=DataConfig)
     chunking: ChunkingConfig = Field(default_factory=ChunkingConfig)
     embedding: EmbeddingConfig = Field(default_factory=EmbeddingConfig)
     index: IndexConfig = Field(default_factory=IndexConfig)

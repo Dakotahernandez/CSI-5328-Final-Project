@@ -76,8 +76,8 @@ artifacts/
 
 ## Status
 
-Built: `init`, `doctor`, `config`, `eval split-gold`, `serve`, the GUI shell, the search result
-format, and whole-case lookup. The GUI can't search or answer until the models are in place. The other commands exit with a "not
+Built: `init`, `doctor`, `config`, `eval split-gold`, `serve`, the GUI shell, `data download`, `data load`, BM25 search,
+and whole-case lookup. The GUI can search with BM25 but can't answer until the models are in place. The other commands exit with a "not
 implemented yet" notice until they are written.
 
 ## Setup
@@ -86,9 +86,11 @@ Python 3.10 or newer and Node 22. Train on the CUDA machine.
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -e '.[api,dev]'
+.venv/bin/pip install -e '.[api,rag,dev]'
 .venv/bin/unnamed init
 .venv/bin/unnamed doctor
+.venv/bin/unnamed data download
+.venv/bin/unnamed data load
 .venv/bin/python -m pytest
 ```
 

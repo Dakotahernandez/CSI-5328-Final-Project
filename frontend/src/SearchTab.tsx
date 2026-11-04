@@ -3,7 +3,7 @@ import { type CaseDetail, type CaseSummary, getCase, search, type SearchResult }
 
 function caseLine(info: CaseSummary) {
   const year = info.decision_date?.slice(0, 4);
-  const details = [info.court, year].filter(Boolean).join(" ");
+  const details = [info.court_label, year].filter(Boolean).join(" ");
   const name = [info.case_name ?? "Unknown case", info.reporter_cite].filter(Boolean).join(", ");
   return details ? `${name} (${details})` : name;
 }
@@ -18,6 +18,7 @@ function FullCase({ info, result, onBack }: {
     passage.current?.scrollIntoView({ block: "center" });
   }, []);
   const text = info.full_text;
+  const { char_start: start, char_end: end } = result;
 
   return (
     <>
@@ -25,11 +26,20 @@ function FullCase({ info, result, onBack }: {
         Back to results
       </button>
       <h2>{caseLine(info)}</h2>
-      <div style={{ whiteSpace: "pre-wrap" }}>
-        {text.slice(0, result.char_start)}
-        <mark ref={passage}>{text.slice(result.char_start, result.char_end)}</mark>
-        {text.slice(result.char_end)}
-      </div>
+      {text === null ? (
+        <p>The whole opinion isn't available for this case.</p>
+      ) : start === null || end === null ? (
+        <>
+          <p>This passage couldn't be located in the opinion, so nothing is highlighted.</p>
+          <div style={{ whiteSpace: "pre-wrap" }}>{text}</div>
+        </>
+      ) : (
+        <div style={{ whiteSpace: "pre-wrap" }}>
+          {text.slice(0, start)}
+          <mark ref={passage}>{text.slice(start, end)}</mark>
+          {text.slice(end)}
+        </div>
+      )}
     </>
   );
 }

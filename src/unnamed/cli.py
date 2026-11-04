@@ -33,10 +33,12 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+data_app = typer.Typer(name="data", help="Download and load datasets.", no_args_is_help=True)
 eval_app = typer.Typer(name="eval", help="Evaluation harness.", no_args_is_help=True)
 index_app = typer.Typer(name="index", help="Vector index management.", no_args_is_help=True)
 config_app = typer.Typer(name="config", help="Inspect and validate configuration.",
                          no_args_is_help=True)
+app.add_typer(data_app)
 app.add_typer(eval_app)
 app.add_typer(index_app)
 app.add_typer(config_app)
@@ -194,10 +196,10 @@ _DEPENDENCY_GROUPS: dict[str, list[tuple[str, str]]] = {
         ("transformers", "transformers"),
         ("faiss", "faiss-cpu"),
         ("numpy", "numpy"),
+        ("accelerate", "accelerate"),
     ],
     "rag": [
         ("rank_bm25", "rank-bm25"),
-        ("accelerate", "accelerate"),
     ],
     "api": [
         ("fastapi", "fastapi"),
@@ -465,6 +467,51 @@ def config_validate() -> None:
 # --------------------------------------------------------------------------- #
 # Pipeline commands -- declared now, built as the project proceeds
 # --------------------------------------------------------------------------- #
+
+
+@data_app.command("download")
+def data_download(
+    full: bool = typer.Option(False, "--full", help="Get everything, for the training machine."),
+) -> None:
+    """Download LePaRD and CLERC files into data/raw."""
+    from unnamed.data.download import FULL_FILES, SMALL_FILES, download_files
+
+    cfg = state.config()
+    files = FULL_FILES if full else SMALL_FILES
+    download_files(files, cfg.paths.data_raw, console.print)
+    console.print("[green]Done.[/green] Next: [bold]unnamed data load[/bold]")
+
+
+@data_app.command("load")
+def data_load(
+    full_text: bool = typer.Option(True, "--full-text/--no-full-text",
+                                   help="Also fetch whole opinions from CLERC."),
+) -> None:
+    """Load passages into the database, then whole opinions from CLERC."""
+    from unnamed.data.download import CLERC, LEPARD, local_path
+    from unnamed.data.lepard import load_full_text, load_passages, open_clerc_documents
+
+    cfg = state.config()
+    raw = cfg.paths.data_raw
+    rows = local_path(raw, LEPARD, cfg.data.lepard_rows)
+    passages = local_path(raw, LEPARD, "passage_dict.json")
+    for path in (rows, passages):
+        if not path.exists():
+            console.print(f"[red]Missing {path}.[/red] Run: unnamed data download")
+            raise typer.Exit(code=1)
+
+    db_module.init_db(cfg.paths.database)
+    with db_module.session(cfg.paths.database) as conn:
+        console.print("Loading passages...")
+        console.print(load_passages(conn, rows, passages))
+        if full_text:
+            console.print("Reading whole opinions from CLERC. This scans a large file...")
+            with open_clerc_documents(
+                local_path(raw, CLERC, "collection/collection.doc.tsv.gz")
+            ) as lines:
+                console.print(load_full_text(
+                    conn, lines, lambda found, total: console.print(f"{found}/{total} cases")
+                ))
 
 
 @app.command("embed")

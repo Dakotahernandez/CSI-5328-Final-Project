@@ -8,9 +8,76 @@ and scores from different retrievers are not comparable.
 
 from __future__ import annotations
 
+import re
 import sqlite3
 
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
+
+_ORDINALS = {
+    "First": "1st", "Second": "2d", "Third": "3d", "Fourth": "4th", "Fifth": "5th",
+    "Sixth": "6th", "Seventh": "7th", "Eighth": "8th", "Ninth": "9th", "Tenth": "10th",
+    "Eleventh": "11th", "District of Columbia": "D.C.", "Federal": "Fed.",
+}
+_STATES = {
+    "Alabama": "Ala.", "Alaska": "Alaska", "Arizona": "Ariz.", "Arkansas": "Ark.",
+    "California": "Cal.", "Colorado": "Colo.", "Connecticut": "Conn.", "Delaware": "Del.",
+    "Columbia": "D.C.", "Florida": "Fla.", "Georgia": "Ga.", "Hawaii": "Haw.", "Idaho": "Idaho",
+    "Illinois": "Ill.", "Indiana": "Ind.", "Iowa": "Iowa", "Kansas": "Kan.", "Kentucky": "Ky.",
+    "Louisiana": "La.", "Maine": "Me.", "Maryland": "Md.", "Massachusetts": "Mass.",
+    "Michigan": "Mich.", "Minnesota": "Minn.", "Mississippi": "Miss.", "Missouri": "Mo.",
+    "Montana": "Mont.", "Nebraska": "Neb.", "Nevada": "Nev.", "New Hampshire": "N.H.",
+    "New Jersey": "N.J.", "New Mexico": "N.M.", "New York": "N.Y.", "North Carolina": "N.C.",
+    "North Dakota": "N.D.", "Ohio": "Ohio", "Oklahoma": "Okla.", "Oregon": "Or.",
+    "Pennsylvania": "Pa.", "Puerto Rico": "P.R.", "Rhode Island": "R.I.",
+    "South Carolina": "S.C.", "South Dakota": "S.D.", "Tennessee": "Tenn.", "Texas": "Tex.",
+    "Utah": "Utah", "Vermont": "Vt.", "Virginia": "Va.", "Washington": "Wash.",
+    "West Virginia": "W. Va.", "Wisconsin": "Wis.", "Wyoming": "Wyo.",
+}
+_FIXED_COURTS = {
+    "Supreme Court of the United States": "U.S.",
+    "United States Court of Claims": "Ct. Cl.",
+    "United States Tax Court": "T.C.",
+    "United States Court of Customs and Patent Appeals": "C.C.P.A.",
+    "United States Court of International Trade": "Ct. Int'l Trade",
+    "United States Court of Military Appeals": "C.M.A.",
+}
+_CIRCUIT = re.compile(r"United States Court of Appeals for the (.+?)(?: Circuit)?$")
+_PANEL = re.compile(r"United States Bankruptcy Appellate Panel for the (.+?) Circuit$")
+_TRIAL = re.compile(
+    r"United States (District|Bankruptcy) Court for the "
+    r"(?:(Northern|Southern|Eastern|Western|Middle|Central) )?District of (?:the )?(.+)$"
+)
+
+
+def _district(direction: str | None, state: str) -> str | None:
+    abbreviation = _STATES.get(state)
+    if abbreviation is None:
+        return None
+    prefix = f"{direction[0]}.D." if direction else "D."
+    # "S.D.N.Y." closes up, while "W.D. Pa." keeps its space.
+    closed = re.match(r"^[A-Z]\.[A-Z]\.", abbreviation)
+    return f"{prefix}{abbreviation}" if closed else f"{prefix} {abbreviation}"
+
+
+def court_label(court: str | None) -> str | None:
+    """Citation form of a court's full name, or the name itself if unrecognized."""
+    if court is None:
+        return None
+    name = court.strip()
+    if name in _FIXED_COURTS:
+        return _FIXED_COURTS[name]
+    if match := _PANEL.match(name):
+        ordinal = _ORDINALS.get(match[1])
+        return f"B.A.P. {ordinal} Cir." if ordinal else court
+    if match := _CIRCUIT.match(name):
+        ordinal = _ORDINALS.get(match[1])
+        return f"{ordinal} Cir." if ordinal else court
+    if match := _TRIAL.match(name):
+        district = _district(match[2], match[3])
+        if district is None:
+            return court
+        return f"Bankr. {district}" if match[1] == "Bankruptcy" else district
+    return court
 
 
 class CaseSummary(BaseModel):
@@ -20,9 +87,15 @@ class CaseSummary(BaseModel):
     court: str | None
     decision_date: str | None
 
+    @computed_field
+    @property
+    def court_label(self) -> str | None:
+        return court_label(self.court)
+
 
 class CaseDetail(CaseSummary):
-    full_text: str
+    # NULL when no whole opinion could be matched to this case.
+    full_text: str | None
 
 
 class SearchResult(BaseModel):
@@ -30,9 +103,9 @@ class SearchResult(BaseModel):
     score: float
     passage_id: str
     text: str
-    # Offsets into CaseDetail.full_text, so the GUI can highlight the passage.
-    char_start: int
-    char_end: int
+    # Offsets into CaseDetail.full_text for highlighting; NULL if not located there.
+    char_start: int | None
+    char_end: int | None
     case: CaseSummary
 
 

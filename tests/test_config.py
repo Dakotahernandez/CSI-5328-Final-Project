@@ -22,11 +22,11 @@ def test_paths_are_absolute_after_load():
 
 
 def test_overlay_overrides_only_stated_keys(tmp_path):
-    overlay = tmp_path / "bm25.yaml"
-    overlay.write_text("retrieval:\n  mode: bm25\n")
+    overlay = tmp_path / "dense.yaml"
+    overlay.write_text("retrieval:\n  mode: dense\n")
     base = load_config()
     overlaid = load_config(overlay=overlay)
-    assert overlaid.retrieval.mode == "bm25"
+    assert overlaid.retrieval.mode == "dense"
     # Unstated sibling keys are inherited, not reset to model defaults.
     assert overlaid.retrieval.top_k == base.retrieval.top_k
     assert overlaid.embedding.model == base.embedding.model

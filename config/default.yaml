@@ -19,6 +19,13 @@ paths:
   runs: artifacts/runs
 
 # ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
+data:
+  # top_10000_data.csv.gz is the small slice; all_data.csv.gz is the full set.
+  lepard_rows: top_10000_data.csv.gz
+
+# ---------------------------------------------------------------------------
 # Embedding
 # ---------------------------------------------------------------------------
 chunking:
@@ -56,7 +63,7 @@ index:
 # Retrieval / generation
 # ---------------------------------------------------------------------------
 retrieval:
-  mode: dense                  # dense | bm25 (bm25 is the keyword baseline)
+  mode: bm25                   # bm25 | dense (the trained retriever, not built yet)
   top_k: 10
 
 generation:
