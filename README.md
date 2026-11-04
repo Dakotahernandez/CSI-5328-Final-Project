@@ -77,8 +77,8 @@ artifacts/
 ## Status
 
 Built: `init`, `doctor`, `config`, `eval split-gold`, `serve`, the GUI shell, `data download`, `data load`, BM25 search,
-whole-case lookup, the citation and quote checks, the training scripts, and the
-answer pipeline. Answers need a model set up; training hasn't run yet. The other commands exit with a "not
+whole-case lookup, the citation and quote checks, the training scripts, the answer
+pipeline, and answer scoring. Answers need a model set up; training hasn't run yet. The other commands exit with a "not
 implemented yet" notice until they are written.
 
 ## Setup
@@ -153,6 +153,30 @@ llama-server -m artifacts/models/gguf/gemma-4-E4B_q4_0-it.gguf -c 8192 -ngl 99 -
 
 For a remote machine, change `server_url` in that file. To answer through the GUI, add the
 same `-e` option to `unnamed serve`. The baselines are `--no-retrieval` and `--no-checks`.
+
+## Score answers
+
+Write the questions in `data/eval/questions.jsonl`, then split them once:
+
+```bash
+.venv/bin/unnamed eval split-gold
+```
+
+Run all three modes, once per model setup:
+
+```bash
+.venv/bin/unnamed -e config/experiments/local_server.yaml eval generation --label untrained
+```
+
+Combine the runs into one blind sheet, judge it using [docs/judging.md](docs/judging.md), and score it:
+
+```bash
+.venv/bin/unnamed eval judging-sheet artifacts/runs/RUN1.json artifacts/runs/RUN2.json
+```
+
+```bash
+.venv/bin/unnamed eval score-judgments artifacts/judging/sheet.csv
+```
 
 ## Run in a container
 

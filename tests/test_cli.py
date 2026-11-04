@@ -65,7 +65,6 @@ def test_doctor_json_is_parseable():
     [
         ["embed"],
         ["index", "build"],
-        ["eval", "generation"],
     ],
 )
 def test_unbuilt_commands_exit_with_notice(command):
@@ -84,6 +83,18 @@ def test_serve_starts_the_api_on_the_requested_port(monkeypatch):
     result = runner.invoke(app, ["serve", "--port", "8123"])
     assert result.exit_code == 0, result.stdout
     assert calls == [(("unnamed.api.app:app",), {"host": "127.0.0.1", "port": 8123})]
+
+
+def test_eval_generation_without_a_model_says_so():
+    result = runner.invoke(app, ["eval", "generation"])
+    assert result.exit_code == 1
+    assert "No model is set up" in result.stdout
+
+
+def test_eval_generation_rejects_an_unknown_arm():
+    result = runner.invoke(app, ["eval", "generation", "--arms", "nope"])
+    assert result.exit_code == 1
+    assert "Unknown arms" in result.stdout
 
 
 def test_ask_without_a_model_says_so():

@@ -745,10 +745,103 @@ def eval_retrieval(
 
 @eval_app.command("generation")
 def eval_generation(
+    arms: str = typer.Option("alone,rag,full", "--arms", help="Comma-separated arms to run."),
+    split: str | None = typer.Option("test", "--split", help="Question split: dev or test."),
+    questions: Path | None = typer.Option(None, "--questions",
+                                          help="Override eval.questions_path."),
     sample: int | None = typer.Option(None, "--sample", help="Override eval.generation_sample."),
+    label: str = typer.Option("untrained", "--label",
+                              help="Name for this model setup, used when comparing runs."),
 ) -> None:
-    """Measure fake-citation, wrong-claim, and refusal rates."""
-    _not_built("eval generation", "Builds eval/generation.py.")
+    """Measure refusals and unsupported sources, and save answers for hand-judging."""
+    from unnamed.data.download import LEPARD, local_path
+    from unnamed.eval.generation import ARMS, known_citations, run_questions, summarize
+    from unnamed.eval.gold import load_questions
+    from unnamed.rag.generate import GeneratorError, build_generator
+    from unnamed.runs import save_run
+
+    cfg = state.config()
+    names = [name.strip() for name in arms.split(",")]
+    unknown = [name for name in names if name not in ARMS]
+    if unknown:
+        console.print(f"[red]Unknown arms: {unknown}.[/red] Choose from {sorted(ARMS)}")
+        raise typer.Exit(code=1)
+    generator = build_generator(cfg)
+    if generator is None:
+        console.print("[red]No model is set up.[/red] Set generation.backend.")
+        raise typer.Exit(code=1)
+    path = questions or cfg.eval.questions_path
+    try:
+        chosen = load_questions(path, split)[: sample or cfg.eval.generation_sample]
+    except (FileNotFoundError, ValueError) as exc:
+        console.print(f"[red]{escape(str(exc))}[/red]")
+        raise typer.Exit(code=1) from exc
+
+    known = known_citations(local_path(cfg.paths.data_raw, LEPARD, cfg.data.lepard_rows))
+    with db_module.session(cfg.paths.database, read_only=True) as conn:
+        try:
+            items = run_questions(
+                chosen,
+                names,
+                generator,
+                _retrieve_for(cfg, conn),
+                known,
+                refusal=cfg.train.generator.refusal,
+                marker_pattern=cfg.verify.citation_markers.pattern,
+                on_item=lambda q, arm, status: console.print(
+                    f"{arm:6} {status:9} {escape(q[:60])}"
+                ),
+            )
+        except GeneratorError as exc:
+            console.print(f"[red]{escape(str(exc))}[/red]")
+            raise typer.Exit(code=1) from exc
+    for item in items:
+        item["run_label"] = f"{label}/{item['arm']}"
+    summary = summarize(items)
+    _emit_json(summary)
+    payload = {"label": label, "split": split, "summary": summary, "items": items}
+    console.print(f"Run record: {save_run(cfg, 'eval generation', payload)}")
+
+
+@eval_app.command("judging-sheet")
+def eval_judging_sheet(
+    runs: list[Path] = typer.Argument(..., help="Run records from eval generation."),
+    out: Path = typer.Option(Path("artifacts/judging/sheet.csv"), "--out", help="Sheet to write."),
+) -> None:
+    """Combine runs into one blind spreadsheet for judging wrong claims."""
+    from unnamed.eval.generation import write_judging_sheet
+
+    cfg = state.config()
+    if out.exists():
+        console.print(f"[red]{escape(str(out))} exists.[/red] It may hold judgments; use --out.")
+        raise typer.Exit(code=1)
+    items = [
+        item
+        for run in runs
+        for item in json.loads(run.read_text(encoding="utf-8"))["results"]["items"]
+    ]
+    key = out.with_suffix(".key.json")
+    count = write_judging_sheet(items, out, key, cfg.seed)
+    console.print(f"{count} answers to judge in {escape(str(out))}. See docs/judging.md.")
+    console.print(f"Don't open {escape(str(key))} until judging is done.")
+
+
+@eval_app.command("score-judgments")
+def eval_score_judgments(
+    sheet: Path = typer.Argument(..., help="The filled-in judging sheet."),
+) -> None:
+    """Turn a filled-in judging sheet into wrong-claim rates."""
+    from unnamed.eval.generation import score_judgments
+    from unnamed.runs import save_run
+
+    cfg = state.config()
+    try:
+        scores = score_judgments(sheet, sheet.with_suffix(".key.json"))
+    except (FileNotFoundError, ValueError) as exc:
+        console.print(f"[red]{escape(str(exc))}[/red]")
+        raise typer.Exit(code=1) from exc
+    _emit_json(scores)
+    console.print(f"Run record: {save_run(cfg, 'eval score-judgments', scores)}")
 
 
 @eval_app.command("split-gold")

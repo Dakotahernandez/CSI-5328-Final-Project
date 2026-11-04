@@ -40,8 +40,9 @@ def _words(text: str) -> list[str]:
 
 
 def _is_refusal(text: str, refusal: str) -> bool:
-    expected = _words(refusal)
-    return _words(text)[: len(expected)] == expected
+    # Gemma varies the ending: "The sources do not support a definition of hearsay."
+    opening = _words(refusal)[:-2]
+    return _words(text)[: len(opening)] == opening
 
 
 def answer_question(

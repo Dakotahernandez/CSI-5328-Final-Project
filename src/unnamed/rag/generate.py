@@ -34,6 +34,8 @@ class ServerGenerator:
             "max_tokens": self._cfg.max_new_tokens,
             "temperature": self._cfg.temperature,
             "top_p": self._cfg.top_p,
+            # Gemma 4 can spend its whole budget thinking; training doesn't use this mode.
+            "chat_template_kwargs": {"enable_thinking": False},
         }
         request = urllib.request.Request(
             f"{self._cfg.server_url.rstrip('/')}/v1/chat/completions",

@@ -84,7 +84,8 @@ generation:
   adapter: null
   model: google/gemma-4-E4B-it
   max_new_tokens: 768
-  temperature: 0.2
+  # 0 so the same question gets the same answer when experiments are repeated.
+  temperature: 0.0
   top_p: 0.9
   # 4-bit quantization goes through bitsandbytes, which is CUDA-only.
   # `unnamed doctor` errors if this is true on a non-CUDA device.

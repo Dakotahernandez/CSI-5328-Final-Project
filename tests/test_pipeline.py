@@ -156,3 +156,9 @@ def test_unreachable_server_raises_a_clear_error():
 def test_no_backend_means_no_generator():
     assert CFG.generation.backend == "none"
     assert build_generator(CFG) is None
+
+
+def test_reworded_refusal_is_still_a_refusal():
+    result, _ = _ask("The sources do not support a definition of hearsay.")
+    assert result.status == "refused"
+    assert result.answer == REFUSAL

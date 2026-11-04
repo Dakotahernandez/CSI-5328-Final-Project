@@ -44,6 +44,16 @@ def _load(path: Path) -> list[dict[str, Any]]:
     return records
 
 
+def load_questions(path: Path | str, split: str | None = None) -> list[dict[str, Any]]:
+    """Read and validate the question file, optionally one split of it."""
+    records = _load(Path(path))
+    if split is None:
+        return records
+    if not all(record.get("split") for record in records):
+        raise ValueError(f"{path} has no split yet. Run: unnamed eval split-gold")
+    return [record for record in records if record["split"] == split]
+
+
 def is_answerable(record: dict[str, Any]) -> bool:
     return bool(record.get("relevant_case_ids"))
 

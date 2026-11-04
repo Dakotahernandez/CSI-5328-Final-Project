@@ -127,3 +127,13 @@ def test_case_name_with_quotation_marks_is_allowed():
     results[0].case.case_name = "Alexander v. “Americans United” Inc."
     report = check_answer("See Alexander v. “Americans United” Inc. [100_3].", results, PATTERN)
     assert report.passed
+
+
+def test_marker_lists_check_every_source():
+    assert _kinds("It holds [100_3, 100_3].") == []
+    assert "marker" in _kinds("It holds [100_3, 999_1].")
+    assert "no_citation" in _kinds("It holds [998_1; 999_1].")
+
+
+def test_markdown_italics_do_not_hide_a_real_case_name():
+    assert _kinds("See _Bourjaily v. United States_ [100_3].") == []

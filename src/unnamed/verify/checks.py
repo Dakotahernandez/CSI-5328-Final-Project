@@ -33,6 +33,8 @@ _REPORTER = re.compile(
     r"\s+(?:§+\s*)?(\d{1,5})\b"
 )
 _CASE_NAME = re.compile(r"([A-Z][\w'’&.-]*)\s+v\.\s+([A-Z][\w'’&-]*)")
+# Several sources in one bracket: [123_4, 567_8]. Each gets checked on its own.
+_MARKER_LIST = re.compile(r"\[\s*(\d+(?:_\d+)?(?:\s*[,;]\s*\d+(?:_\d+)?)+)\s*\]")
 
 
 class CheckProblem(BaseModel):
@@ -61,8 +63,14 @@ def _reporter_key(match: re.Match[str]) -> str:
     return f"{match[1]} {reporter} {match[3]}"
 
 
-def _reporters(texts: Iterable[str]) -> set[str]:
+def reporter_keys(texts: Iterable[str]) -> set[str]:
     return {_reporter_key(match) for text in texts for match in _REPORTER.finditer(text)}
+
+
+def _expand_marker_lists(answer: str) -> str:
+    return _MARKER_LIST.sub(
+        lambda match: " ".join(f"[{part}]" for part in re.split(r"\s*[,;]\s*", match[1])), answer
+    )
 
 
 def _split_quotes(answer: str) -> tuple[list[str], str]:
@@ -111,7 +119,7 @@ def check_answer(answer: str, results: list[SearchResult], marker_pattern: str) 
         for result in results
         for text in (result.text, result.case.case_name or "", result.case.reporter_cite or "")
     ]
-    known_reporters = _reporters(sources)
+    known_reporters = reporter_keys(sources)
     source_words = _words(" ".join(sources))
     # A quote may repeat a name that has quotation marks: Alexander v. "Americans United" Inc.
     quotable = [
@@ -129,6 +137,7 @@ def check_answer(answer: str, results: list[SearchResult], marker_pattern: str) 
             return " "
         return match[0]
 
+    answer = _expand_marker_lists(answer)
     unmarked = re.sub(marker_pattern, take_real_marker, answer)
     quotes, outside_quotes = _split_quotes(unmarked)
     # Any other bracket inside a quote is an edit like "[1999]", not a citation.
@@ -150,7 +159,10 @@ def check_answer(answer: str, results: list[SearchResult], marker_pattern: str) 
     problems += [
         CheckProblem(kind="case_name", text=match[0])
         for match in name_matches
-        if not _case_name_found(match[1], match[2], results, source_words)
+        # Markdown italics leave underscores: _Crawford v. Washington_.
+        if not _case_name_found(
+            match[1].strip("_"), match[2].strip("_"), results, source_words
+        )
     ]
     problems += [
         CheckProblem(kind="quote", text=quote)

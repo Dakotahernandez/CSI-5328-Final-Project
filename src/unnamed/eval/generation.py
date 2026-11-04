@@ -1,0 +1,230 @@
+"""Score answers: refusals and unsupported sources automatically, wrong claims by hand.
+
+Three arms run from one question set. The checks always run, so unsupported
+sources are counted even in arms where they aren't allowed to block anything.
+Trained and untrained models are separate runs with different config overlays.
+
+"Unsupported" only means a source isn't in the retrieved text. With no retrieval
+everything is unsupported, including real cases, so reporter citations are also
+looked up in the dataset's list of known citations. A citation missing from that
+list is likely invented, but could simply be outside the dataset.
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import json
+import random
+from collections import Counter, defaultdict
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from unnamed.eval.gold import is_answerable
+from unnamed.rag.generate import Generator
+from unnamed.rag.pipeline import answer_question
+from unnamed.rag.results import SearchResult
+from unnamed.verify.checks import reporter_keys
+
+csv.field_size_limit(10**8)
+
+CITATION_KINDS = {"marker", "reporter", "case_name"}
+JUDGMENTS = {"correct", "partial", "wrong"}
+
+
+@dataclass(frozen=True)
+class Arm:
+    retrieval: bool
+    checks: bool
+
+
+ARMS = {
+    "alone": Arm(retrieval=False, checks=False),
+    "rag": Arm(retrieval=True, checks=False),
+    "full": Arm(retrieval=True, checks=True),
+}
+
+
+def known_citations(rows_path: Path) -> set[str]:
+    """Every reporter citation in LePaRD, on either side of a citation."""
+    known: set[str] = set()
+    with gzip.open(rows_path, "rt", newline="", encoding="utf-8", errors="replace") as handle:
+        for row in csv.DictReader(handle):
+            known |= reporter_keys((row["source_cite"], row["dest_cite"]))
+    return known
+
+
+def run_questions(
+    questions: list[dict[str, Any]],
+    arms: Iterable[str],
+    generator: Generator,
+    retrieve: Callable[[str], list[SearchResult]],
+    known: set[str],
+    *,
+    refusal: str,
+    marker_pattern: str,
+    on_item: Callable[[str, str, str], None] = lambda _question, _arm, _status: None,
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for question in questions:
+        relevant = set(question.get("relevant_case_ids") or [])
+        for name in arms:
+            arm = ARMS[name]
+            result = answer_question(
+                question["question"],
+                generator,
+                retrieve if arm.retrieval else None,
+                refusal=refusal,
+                marker_pattern=marker_pattern,
+                use_checks=arm.checks,
+            )
+            reporters = [p.text for p in result.problems if p.kind == "reporter"]
+            not_in_dataset = [t for t in reporters if not reporter_keys([t]) <= known]
+            items.append(
+                {
+                    "question_id": question.get("id") or question["question"],
+                    "question": question["question"],
+                    "answerable": is_answerable(question),
+                    "arm": name,
+                    "status": result.status,
+                    "answer": result.answer,
+                    "raw_answer": result.raw_answer,
+                    "citations": result.citations,
+                    "unsupported_citations": sum(
+                        p.kind in CITATION_KINDS for p in result.problems
+                    ),
+                    "quotes": result.quotes,
+                    "unsupported_quotes": sum(p.kind == "quote" for p in result.problems),
+                    "reporters_flagged": len(reporters),
+                    "reporters_not_in_dataset": len(not_in_dataset),
+                    "problems": [p.model_dump() for p in result.problems],
+                    "relevant_retrieved": (
+                        bool(relevant & {s.case.case_id for s in result.sources})
+                        if relevant and arm.retrieval
+                        else None
+                    ),
+                    "sources": [
+                        {
+                            "passage_id": s.passage_id,
+                            "case": s.case.case_name,
+                            "cite": s.case.reporter_cite,
+                            "text": s.text,
+                        }
+                        for s in result.sources
+                    ],
+                }
+            )
+            on_item(question["question"], name, result.status)
+    return items
+
+
+def _rate(part: int, whole: int) -> float | None:
+    return part / whole if whole else None
+
+
+def summarize(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """One row of numbers per arm. A rate with nothing to divide by is None, not zero."""
+    by_arm: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for item in items:
+        by_arm[item["arm"]].append(item)
+
+    summary: dict[str, dict[str, Any]] = {}
+    for arm, rows in by_arm.items():
+        answerable = [r for r in rows if r["answerable"]]
+        unanswerable = [r for r in rows if not r["answerable"]]
+        shown = [r for r in rows if r["status"] == "answered"]
+        written = [r for r in rows if r["raw_answer"] and r["status"] != "refused"]
+        hits = [r["relevant_retrieved"] for r in answerable if r["relevant_retrieved"] is not None]
+        reporters = sum(r["reporters_flagged"] for r in written)
+        summary[arm] = {
+            "questions": len(rows),
+            "status": dict(Counter(r["status"] for r in rows)),
+            "answered_when_answerable": _rate(
+                sum(r["status"] == "answered" for r in answerable), len(answerable)
+            ),
+            "declined_when_unanswerable": _rate(
+                sum(r["status"] != "answered" for r in unanswerable), len(unanswerable)
+            ),
+            # Before the checks: everything the model wrote.
+            "unsupported_citation_rate_written": _rate(
+                sum(r["unsupported_citations"] for r in written),
+                sum(r["citations"] for r in written),
+            ),
+            # After the checks: only what a person would see.
+            "unsupported_citation_rate_shown": _rate(
+                sum(r["unsupported_citations"] for r in shown),
+                sum(r["citations"] for r in shown),
+            ),
+            "unsupported_quote_rate_shown": _rate(
+                sum(r["unsupported_quotes"] for r in shown), sum(r["quotes"] for r in shown)
+            ),
+            "flagged_reporters_not_in_dataset": _rate(
+                sum(r["reporters_not_in_dataset"] for r in written), reporters
+            ),
+            "relevant_case_retrieved": _rate(sum(hits), len(hits)),
+        }
+    return summary
+
+
+SHEET_FIELDS = [
+    "item", "question", "answer", "sources", "judgment", "judge", "note",
+]
+
+
+def write_judging_sheet(
+    items: list[dict[str, Any]], sheet_path: Path, key_path: Path, seed: int
+) -> int:
+    """Write shown answers in random order with the arm hidden, so a judge can't favour one."""
+    shown = [item for item in items if item["status"] == "answered"]
+    random.Random(seed).shuffle(shown)
+    key: dict[str, dict[str, Any]] = {}
+    sheet_path.parent.mkdir(parents=True, exist_ok=True)
+    with sheet_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, SHEET_FIELDS)
+        writer.writeheader()
+        for number, item in enumerate(shown, 1):
+            identifier = f"A{number:04d}"
+            key[identifier] = {
+                "arm": item["run_label"],
+                "answerable": item["answerable"],
+                "question_id": item["question_id"],
+            }
+            sources = "\n\n".join(
+                f"[{s['passage_id']}] {s['case']}, {s['cite']}\n{s['text']}"
+                for s in item["sources"]
+            )
+            writer.writerow(
+                {
+                    "item": identifier,
+                    "question": item["question"],
+                    "answer": item["answer"],
+                    "sources": sources or "(none: this answer used no retrieval)",
+                }
+            )
+    key_path.write_text(json.dumps(key, indent=2), encoding="utf-8")
+    return len(shown)
+
+
+def score_judgments(sheet_path: Path, key_path: Path) -> dict[str, dict[str, Any]]:
+    """Wrong-claim rate per arm. A blank or unknown judgment stops the scoring."""
+    key = json.loads(key_path.read_text(encoding="utf-8"))
+    tally: dict[str, Counter[str]] = defaultdict(Counter)
+    with sheet_path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            judgment = row["judgment"].strip().lower()
+            if judgment not in JUDGMENTS:
+                raise ValueError(
+                    f"{row['item']}: judgment must be one of {sorted(JUDGMENTS)}, got {judgment!r}"
+                )
+            tally[key[row["item"]]["arm"]][judgment] += 1
+    return {
+        arm: {
+            "judged": sum(counts.values()),
+            **{name: counts[name] for name in sorted(JUDGMENTS)},
+            # Partly wrong is still wrong for someone relying on the answer.
+            "wrong_claim_rate": (counts["wrong"] + counts["partial"]) / sum(counts.values()),
+        }
+        for arm, counts in tally.items()
+    }

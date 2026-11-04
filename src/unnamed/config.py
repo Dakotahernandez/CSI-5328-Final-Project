@@ -144,7 +144,7 @@ class GenerationConfig(_Base):
     adapter: str | None = None
     model: str = "google/gemma-4-E4B-it"
     max_new_tokens: int = Field(768, gt=0)
-    temperature: float = Field(0.2, ge=0.0, le=2.0)
+    temperature: float = Field(0.0, ge=0.0, le=2.0)
     top_p: float = Field(0.9, gt=0.0, le=1.0)
     # bitsandbytes is CUDA-only; `doctor` rejects this on non-CUDA devices.
     quantize_4bit: bool = False
