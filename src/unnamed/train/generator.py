@@ -251,7 +251,8 @@ def attach_lora(model: Any, cfg: GeneratorTrainConfig) -> Any:
 
 
 def load_base_model(model_name: str, cfg: GeneratorTrainConfig) -> Any:
-    """16 GB of VRAM can't hold E4B at 16-bit, so training loads it in 4-bit."""
+    """16 GB of VRAM can't hold E4B at 16-bit, so a card that size loads it in 4-bit.
+    A 48 GB card like the A40 trains it at 16-bit, set by config/experiments/a40.yaml."""
     import torch
     from peft import prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, BitsAndBytesConfig
@@ -280,6 +281,7 @@ def train_generator(
     max_steps: int = -1,
 ) -> dict[str, Any]:
     """Train the LoRA adapter on ``model`` and save only the adapter."""
+    import torch
     from transformers import Trainer, TrainingArguments
 
     with examples_path.open(encoding="utf-8") as handle:
@@ -300,7 +302,7 @@ def train_generator(
         warmup_steps=cfg.warmup_ratio,
         gradient_checkpointing=True,
         gradient_checkpointing_kwargs={"use_reentrant": False},
-        bf16=cfg.quantize_4bit,
+        bf16=torch.cuda.is_available() and torch.cuda.is_bf16_supported(),
         seed=seed,
         save_strategy="steps",
         save_steps=cfg.save_steps,

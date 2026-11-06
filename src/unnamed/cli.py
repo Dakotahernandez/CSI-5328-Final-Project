@@ -476,12 +476,20 @@ def config_validate() -> None:
 def data_download(
     full: bool = typer.Option(False, "--full", help="Get everything, for the training machine."),
     opinions: bool = typer.Option(False, "--opinions", help="Also get CLERC's whole opinions."),
+    training: bool = typer.Option(False, "--training", help="Also get Gemma's training data."),
 ) -> None:
     """Download LePaRD and CLERC files into data/raw."""
-    from unnamed.data.download import FULL_FILES, OPINIONS_FILE, SMALL_FILES, download_files
+    from unnamed.data.download import (
+        FULL_FILES,
+        GENERATOR_TRAIN_FILE,
+        OPINIONS_FILE,
+        SMALL_FILES,
+        download_files,
+    )
 
     cfg = state.config()
-    files = FULL_FILES if full else [*SMALL_FILES, *([OPINIONS_FILE] if opinions else [])]
+    extra = [OPINIONS_FILE] * opinions + [GENERATOR_TRAIN_FILE] * training
+    files = FULL_FILES if full else [*SMALL_FILES, *extra]
     download_files(files, cfg.paths.data_raw, console.print)
     console.print("[green]Done.[/green] Next: [bold]unnamed data load[/bold]")
 

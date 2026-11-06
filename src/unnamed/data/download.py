@@ -25,6 +25,7 @@ SMALL_FILES: list[tuple[str, str]] = [
 ]
 
 OPINIONS_FILE: tuple[str, str] = (CLERC, "collection/collection.doc.tsv.gz")
+GENERATOR_TRAIN_FILE: tuple[str, str] = (CLERC, "generation/train.jsonl")
 
 FULL_FILES: list[tuple[str, str]] = [
     *SMALL_FILES,

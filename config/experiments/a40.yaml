@@ -1,0 +1,12 @@
+# A 48 GB A40: Gemma 4 E4B trains at 16-bit (about 17 GB), so no 4-bit step.
+train:
+  retriever:
+    batch_size: 128
+  generator:
+    quantize_4bit: false
+    # Batch 2 ran out of memory beside the retriever: Gemma's 262k-word vocabulary
+    # makes the output layer alone need about 4 GB per extra example.
+    batch_size: 1
+    gradient_accumulation: 8
+    # Pod disks can vanish, so keep a recent checkpoint to resume from.
+    save_steps: 50
