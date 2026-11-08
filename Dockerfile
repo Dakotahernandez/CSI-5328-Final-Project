@@ -9,11 +9,13 @@ RUN npm run build
 
 FROM python:3.12-slim
 WORKDIR /app
-# Add `embed` here once the backend answers questions.
 COPY pyproject.toml README.md ./
 COPY src/ src/
 COPY config/ config/
-RUN pip install --no-cache-dir -e '.[api,rag]'
+# The CPU build of PyTorch, for the trained retriever. The default build carries CUDA
+# libraries the container never uses.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+ && pip install --no-cache-dir -e '.[api,rag,embed]'
 COPY --from=frontend /frontend/dist frontend/dist
 
 RUN useradd --create-home --uid 1000 app && mkdir -p data artifacts && chown -R app /app

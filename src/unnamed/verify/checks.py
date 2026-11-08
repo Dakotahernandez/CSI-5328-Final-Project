@@ -73,6 +73,21 @@ def _expand_marker_lists(answer: str) -> str:
     )
 
 
+def prose_word_count(text: str) -> int:
+    """Words left after removing citations: how much an answer actually explains.
+
+    Only lowercase words count, so the rest of a long party name ("Rhode Island v.
+    Innis") isn't mistaken for explanation. Sentence-initial words are missed too,
+    which errs toward calling an answer short.
+    """
+    text = _MARKER_LIST.sub(" ", text)
+    text = re.sub(r"\[\d+(?:_\d+)?\]", " ", text)
+    text = _REPORTER.sub(" ", text)
+    text = _CASE_NAME.sub(" ", text)
+    text = re.sub(r"\([^()]*\)", " ", text)
+    return len(re.findall(r"\b[a-z]{3,}\b", text))
+
+
 def _split_quotes(answer: str) -> tuple[list[str], str]:
     """Return the quotes, and the answer with them removed."""
     quotes: list[str] = []

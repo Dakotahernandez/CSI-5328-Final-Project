@@ -63,7 +63,9 @@ index:
 # Retrieval / generation
 # ---------------------------------------------------------------------------
 retrieval:
-  mode: bm25                   # bm25 | dense
+  # dense: the trained retriever (falls back to embedding.model if not trained yet).
+  # bm25: the keyword baseline.
+  mode: dense                  # dense | bm25
   # null: the trained retriever if it exists, otherwise embedding.model.
   dense_model: null
   top_k: 10
@@ -126,6 +128,9 @@ train:
     quantize_4bit: true
     # The rest get only distractors and a refusal as the target (RAFT).
     oracle_fraction: 0.8
+    # Answers with fewer words than this outside their citations are dropped. Without
+    # it, trained Gemma learned to answer with citations alone (docs/training-log.md).
+    min_answer_words: 25
     sources: 5
     source_chars: 800
     context_chars: 1500

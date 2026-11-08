@@ -8,6 +8,8 @@ distractors, with a refusal as the target.
 Judges cite far more than an excerpt shows, and copying that would teach Gemma to
 cite things it wasn't given. So a target keeps only the sentences that pass the
 same checks its answers will face, and an example with none left is dropped.
+Cleaning can leave a target that is little more than citations, and training on
+those taught Gemma to answer with citations alone, so short targets are dropped too.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from typing import Any
 from unnamed.config import GeneratorTrainConfig
 from unnamed.rag.prompts import build_prompt
 from unnamed.rag.results import CaseSummary, SearchResult
-from unnamed.verify.checks import check_answer
+from unnamed.verify.checks import check_answer, prose_word_count
 
 _TURN_END = "<turn|>\n"
 
@@ -161,7 +163,7 @@ def prepare_examples(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     answers: list[dict[str, Any]] = []
     refusals: list[dict[str, Any]] = []
-    dropped = 0
+    dropped = too_short = 0
     for index, row in enumerate(rows):
         # Distractors come from other examples, so they can't contain the answer's sources.
         pool = [
@@ -174,6 +176,10 @@ def prepare_examples(
         example = build_example(row, pool, cfg, marker_pattern, rng)
         if example is None:
             dropped += 1
+        elif example["answerable"] and (
+            prose_word_count(example["completion"]) < cfg.min_answer_words
+        ):
+            too_short += 1
         else:
             (answers if example["answerable"] else refusals).append(example)
 
@@ -190,6 +196,7 @@ def prepare_examples(
         "answerable": len(answers),
         "refusals": len(refusals),
         "dropped_unsupported": dropped,
+        "dropped_too_short": too_short,
         "dropped_extra_refusals": extra_refusals,
     }
 

@@ -6,7 +6,7 @@ import pytest
 
 from unnamed.config import load_config
 from unnamed.rag.results import CaseSummary, SearchResult
-from unnamed.verify.checks import check_answer
+from unnamed.verify.checks import check_answer, prose_word_count
 
 PATTERN = load_config().verify.citation_markers.pattern
 PASSAGE = (
@@ -137,3 +137,12 @@ def test_marker_lists_check_every_source():
 
 def test_markdown_italics_do_not_hide_a_real_case_name():
     assert _kinds("See _Bourjaily v. United States_ [100_3].") == []
+
+
+def test_prose_word_count_ignores_citations():
+    citations_only = (
+        "Miranda v. Arizona, 384 U.S. 436, 440 (1966) [12046400_155]; "
+        "Rhode Island v. Innis, 446 U.S. 291, 295 (1980) [6182222_45]."
+    )
+    assert prose_word_count(citations_only) == 0
+    assert prose_word_count("Police must warn suspects before questioning [1_2].") == 5

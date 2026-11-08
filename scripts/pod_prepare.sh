@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
-# Get a fresh GPU pod from installed code to training-ready data. Logs go to logs/.
+# Get a fresh GPU pod from copied code to ready: install, download, load passages.
+# Usage: scripts/pod_prepare.sh [eval|train]   (default eval)
+#   eval:  what the experiments need.
+#   train: also builds both training sets.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+mode=${1:-eval}
 mkdir -p logs
+if [ ! -x .venv/bin/unnamed ]; then
+  # Reuse the pod's PyTorch, which matches its CUDA driver.
+  python3 -m venv --system-site-packages .venv
+  .venv/bin/pip install -q -e ".[train,rag,api,dev]"
+fi
 U=".venv/bin/unnamed -e config/experiments/a40.yaml"
 
 # Gemma is 16 GB, so fetch it while the data downloads.
@@ -10,11 +19,17 @@ U=".venv/bin/unnamed -e config/experiments/a40.yaml"
   > logs/model_download.log 2>&1 &
 MODEL=$!
 
-$U data download --training
+if [ "$mode" = train ]; then
+  $U data download --training
+else
+  $U data download
+fi
 $U data load --no-full-text
-$U train prepare-retriever
-$U train prepare-generator --split train
-$U train prepare-generator --split test
+if [ "$mode" = train ]; then
+  $U train prepare-retriever
+  $U train prepare-generator --split train
+  $U train prepare-generator --split test
+fi
 .venv/bin/python scripts/smoke_generator.py
 wait $MODEL
 echo "PREPARE DONE"

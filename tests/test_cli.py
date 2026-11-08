@@ -124,6 +124,12 @@ def test_doctor_reports_verification_stack():
 
 def test_doctor_flags_4bit_without_torch(tmp_path):
     """quantize_4bit needs CUDA; without torch it is unverifiable, so warn."""
+    try:
+        import torch
+    except ImportError:
+        torch = None
+    if torch is not None and torch.cuda.is_available():
+        pytest.skip("on a CUDA machine 4-bit is allowed, so there is nothing to flag")
     overlay = tmp_path / "q.yaml"
     overlay.write_text("generation:\n  quantize_4bit: true\n")
     result = runner.invoke(app, ["--experiment", str(overlay), "doctor", "--json"])

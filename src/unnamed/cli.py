@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import typer
+import yaml
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
@@ -59,7 +60,12 @@ class State:
     overrides: dict[str, Any] = field(default_factory=dict)
     _config: Config | None = None
 
-    def reset(self, config_path: Path, experiment: Path | None) -> None:
+    def reset(
+        self,
+        config_path: Path,
+        experiment: Path | None,
+        overrides: dict[str, Any] | None = None,
+    ) -> None:
         """Re-arm for a fresh invocation.
 
         ``state`` is module-level, so a cached Config would leak between
@@ -68,7 +74,7 @@ class State:
         """
         self.config_path = config_path
         self.experiment = experiment
-        self.overrides = {}
+        self.overrides = overrides or {}
         self._config = None
 
     def config(self) -> Config:
@@ -103,6 +109,21 @@ def _not_built(command: str, note: str) -> None:
     raise typer.Exit(code=2)
 
 
+def _parse_overrides(items: list[str]) -> dict[str, Any]:
+    """Turn ``retrieval.mode=bm25`` into ``{"retrieval": {"mode": "bm25"}}``."""
+    overrides: dict[str, Any] = {}
+    for item in items:
+        key, sep, raw = item.partition("=")
+        if not sep or not key:
+            raise typer.BadParameter(f"expected KEY=VALUE, got {item!r}", param_hint="--set")
+        node = overrides
+        *parents, leaf = key.split(".")
+        for part in parents:
+            node = node.setdefault(part, {})
+        node[leaf] = yaml.safe_load(raw)
+    return overrides
+
+
 def _emit_json(payload: dict[str, Any]) -> None:
     console.print_json(json.dumps(payload, default=str))
 
@@ -120,13 +141,16 @@ def main(
         None, "--experiment", "-e",
         help="Sparse experiment overlay merged on top of the base config.",
     ),
+    set_: list[str] = typer.Option(
+        [], "--set", help="Override one setting, e.g. retrieval.mode=bm25. Repeatable.",
+    ),
     version: bool = typer.Option(False, "--version", help="Print version and exit."),
 ) -> None:
     """Global options applied to every subcommand."""
     if version:
         console.print(f"unnamed {__version__}")
         raise typer.Exit()
-    state.reset(config, experiment)
+    state.reset(config, experiment, _parse_overrides(set_))
     if ctx.invoked_subcommand is None:
         typer.echo(ctx.get_help())
         raise typer.Exit()
@@ -737,7 +761,7 @@ def eval_retrieval(
     trained = _model_output(cfg, cfg.train.retriever.output)
     names = model or [cfg.embedding.model, *([str(trained)] if trained.exists() else [])]
     for name in names:
-        ranker = DenseRetriever(name, passages, cfg.embedding.device)
+        ranker = DenseRetriever(name, passages, cfg.embedding.device, cfg.paths.vectors)
         scores[name] = recall_at_k(ranker.rank_all(queries, top), gold, ks)
 
     table = Table(title=f"Retrieval on {split} ({len(pairs)} queries)", header_style="bold")
@@ -850,6 +874,129 @@ def eval_score_judgments(
         raise typer.Exit(code=1) from exc
     _emit_json(scores)
     console.print(f"Run record: {save_run(cfg, 'eval score-judgments', scores)}")
+
+
+def _question_retrievers(cfg: Config, conn: Any) -> dict[str, Any]:
+    """BM25, plus the trained retriever when this machine can run it."""
+    from unnamed.rag.retriever import build_retriever
+
+    retrievers = {"BM25": build_retriever(cfg.model_copy(update={
+        "retrieval": cfg.retrieval.model_copy(update={"mode": "bm25"})}), conn)}
+    try:
+        retrievers["trained"] = build_retriever(cfg.model_copy(update={
+            "retrieval": cfg.retrieval.model_copy(update={"mode": "dense"})}), conn)
+    except Exception as exc:  # Any failure to load it leaves BM25, which is announced.
+        console.print(f"[yellow]Trained retriever unavailable, BM25 only:[/yellow] {exc}")
+    return retrievers
+
+
+def _show_candidates(candidates: list[Any], start: int) -> None:
+    for number, candidate in enumerate(candidates, start):
+        console.print(
+            f"[bold]{number:>2}[/bold] {escape(candidate.line())}  "
+            f"[dim](found by {', '.join(candidate.found_by)})[/dim]"
+        )
+        if candidate.passage:
+            console.print(f"     [dim]{escape(candidate.passage[:200])}[/dim]")
+
+
+@eval_app.command("add-questions")
+def eval_add_questions(
+    questions: Path | None = typer.Option(None, "--questions",
+                                          help="Override eval.questions_path."),
+) -> None:
+    """Write test questions, choosing each one's cases from what search finds."""
+    from unnamed.eval.questions import (
+        append_record,
+        candidate_cases,
+        find_cases,
+        next_id,
+        normalize,
+        read_records,
+    )
+
+    cfg = state.config()
+    path = questions or cfg.eval.questions_path
+    records = read_records(path)
+    if any(record.get("split") for record in records):
+        console.print(
+            "[yellow]This set is already split. New questions get no split, and "
+            "re-splitting moves questions between dev and test.[/yellow]"
+        )
+    console.print(
+        "Type a question in plain language, or press Enter to stop. For each one, pick "
+        "the cases that answer it by number (1,3), or type [bold]none[/bold] if the "
+        "cases here can't answer it, [bold]find NAME[/bold] to look a case up by name, "
+        "or [bold]skip[/bold]."
+    )
+    with db_module.session(cfg.paths.database, read_only=True) as conn:
+        retrievers = _question_retrievers(cfg, conn)
+        while True:
+            text = typer.prompt("\nQuestion", default="", show_default=False).strip()
+            if not text:
+                break
+            if normalize(text) in {normalize(r.get("question", "")) for r in records}:
+                console.print("[yellow]That question is already in the set.[/yellow]")
+                continue
+            candidates = candidate_cases(text, retrievers, conn, cfg.retrieval.top_k)
+            _show_candidates(candidates, 1)
+            while True:
+                answer = typer.prompt("Cases", default="", show_default=False).strip()
+                if answer.lower().startswith("find "):
+                    found = find_cases(conn, answer[5:])
+                    _show_candidates(found, len(candidates) + 1)
+                    candidates += found
+                    if not found:
+                        console.print("No case by that name.")
+                    continue
+                if answer.lower() in {"skip", "none"}:
+                    break
+                try:
+                    picks = sorted({int(part) for part in answer.replace(" ", "").split(",")})
+                except ValueError:
+                    picks = []
+                if picks and all(1 <= pick <= len(candidates) for pick in picks):
+                    break
+                console.print(
+                    f"Enter numbers from 1 to {len(candidates)}, none, find, or skip."
+                )
+            if answer.lower() == "skip":
+                continue
+            relevant = [] if answer.lower() == "none" else [
+                candidates[pick - 1].case_id for pick in picks
+            ]
+            record = {"id": next_id(records), "question": text, "relevant_case_ids": relevant}
+            append_record(path, record)
+            records.append(record)
+            answerable = sum(bool(r.get("relevant_case_ids")) for r in records)
+            console.print(
+                f"Saved {record['id']}. {len(records)} questions: {answerable} answerable, "
+                f"{len(records) - answerable} unanswerable."
+            )
+    console.print(f"Questions are in {escape(str(path))}.")
+    console.print("Check them with: unnamed eval check-questions")
+
+
+@eval_app.command("check-questions")
+def eval_check_questions(
+    questions: Path | None = typer.Option(None, "--questions",
+                                          help="Override eval.questions_path."),
+) -> None:
+    """Check the question set for errors before running experiments."""
+    from unnamed.eval.questions import check_questions
+
+    cfg = state.config()
+    path = questions or cfg.eval.questions_path
+    with db_module.session(cfg.paths.database, read_only=True) as conn:
+        report = check_questions(path, conn)
+    console.print(report["counts"])
+    for warning in report["warnings"]:
+        console.print(f"[yellow]warning[/yellow] {escape(warning)}")
+    for error in report["errors"]:
+        console.print(f"[red]error[/red] {escape(error)}")
+    if report["errors"]:
+        raise typer.Exit(code=1)
+    console.print("[green]No errors.[/green]")
 
 
 @eval_app.command("split-gold")

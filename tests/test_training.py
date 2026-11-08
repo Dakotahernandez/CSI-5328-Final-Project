@@ -181,7 +181,7 @@ def test_prepare_examples_mixes_answers_and_refusals(tmp_path):
     ]
     rows.write_text("\n".join(json.dumps(line) for line in lines) + "\n")
     out = tmp_path / "out.jsonl"
-    summary = prepare_examples(rows, out, _generator_cfg(), PATTERN, SEED)
+    summary = prepare_examples(rows, out, _generator_cfg(min_answer_words=0), PATTERN, SEED)
     assert 120 < summary["answerable"] < 190
     # Refusals stay near one for every four answers, the 80/20 mix.
     assert abs(summary["refusals"] - summary["answerable"] / 4) <= 2
@@ -206,3 +206,20 @@ def test_loss_covers_only_the_answer():
 
 def test_too_long_example_is_skipped_rather_than_cut():
     assert encode_example(_Tokenizer(), {"prompt": "p" * 500, "completion": "answer"}, 64) is None
+
+
+def test_answers_that_are_mostly_citations_are_dropped(tmp_path):
+    rows = tmp_path / "rows.jsonl"
+    lines = [
+        ROW
+        | {
+            "gold_text": f"See {i} U.S. 1.",
+            "citations": [[f"{i} U.S. 1", "x"]],
+            "short_citations": [f"{i} U.S. 1\n\nText {i}."],
+        }
+        for i in range(50)
+    ]
+    rows.write_text("\n".join(json.dumps(line) for line in lines) + "\n")
+    summary = prepare_examples(rows, tmp_path / "out.jsonl", _generator_cfg(), PATTERN, SEED)
+    assert summary["answerable"] == 0
+    assert summary["dropped_too_short"] > 30

@@ -128,7 +128,7 @@ class DataConfig(_Base):
 
 
 class RetrievalConfig(_Base):
-    mode: Literal["dense", "bm25"] = "bm25"
+    mode: Literal["dense", "bm25"] = "dense"
     top_k: int = Field(10, gt=0)
     stopwords: list[str] = Field(default_factory=list)
     # None: the trained retriever if it exists, otherwise embedding.model.
@@ -192,6 +192,8 @@ class RetrieverTrainConfig(_Base):
 class GeneratorTrainConfig(_Base):
     quantize_4bit: bool = True
     oracle_fraction: float = Field(0.8, gt=0.0, lt=1.0)
+    # Answers explaining less than this, outside their citations, are dropped.
+    min_answer_words: int = Field(25, ge=0)
     sources: int = Field(5, gt=0)
     source_chars: int = Field(800, gt=0)
     context_chars: int = Field(1500, gt=0)

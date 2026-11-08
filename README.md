@@ -111,7 +111,8 @@ Try the retriever at small scale on a Mac:
 .venv/bin/unnamed -e config/experiments/mac_small.yaml eval retrieval
 ```
 
-On the CUDA machine, install `.[train,api,rag,dev]` and `bitsandbytes`, then:
+On a GPU pod, `scripts/pod_sync.sh HOST PORT train` sets everything up, then
+`scripts/pod_train.sh` starts both runs (settings in `config/experiments/a40.yaml`). By hand:
 
 ```bash
 .venv/bin/unnamed data download --full
@@ -154,28 +155,61 @@ llama-server -m artifacts/models/gguf/gemma-4-E4B_q4_0-it.gguf -c 8192 -ngl 99 -
 For a remote machine, change `server_url` in that file. To answer through the GUI, add the
 same `-e` option to `unnamed serve`. The baselines are `--no-retrieval` and `--no-checks`.
 
-## Score answers
+## Write the test questions
 
-Write the questions in `data/eval/questions.jsonl`, then split them once:
+Type questions one at a time. For each, the helper shows the cases BM25 and the trained
+retriever find, and you pick the ones that answer it, type `none` if no case here can,
+or `find NAME` to look a case up by name:
+
+```bash
+.venv/bin/unnamed eval add-questions
+```
+
+Check the set for mistakes, then split it into dev and test once it's final:
+
+```bash
+.venv/bin/unnamed eval check-questions
+```
 
 ```bash
 .venv/bin/unnamed eval split-gold
 ```
 
-Run all three modes, once per model setup:
+## Run the experiments on a GPU pod
+
+From the Mac, send the code, trained models, and questions to the pod, using the address
+and port from the pod's "SSH over exposed TCP" line. This also sets the pod up:
+
+```bash
+scripts/pod_sync.sh HOST PORT
+```
+
+On the pod, run every experiment, about an hour on an A40. It scores the retriever on its
+test split, answers the test questions with each Gemma version and retriever, and builds
+one blind judging sheet:
+
+```bash
+cd /workspace/project && tmux new -s exp "bash scripts/pod_experiments.sh 2>&1 | tee logs/experiments.log"
+```
+
+Back on the Mac, copy the results home, and only then stop the pod:
+
+```bash
+scripts/pod_fetch.sh HOST PORT
+```
+
+## Score answers
+
+Judge the sheet using [docs/judging.md](docs/judging.md), then score it:
+
+```bash
+.venv/bin/unnamed eval score-judgments artifacts/judging/sheet-DATE.csv
+```
+
+To score one setup by hand instead, for example compressed Gemma on a Mac:
 
 ```bash
 .venv/bin/unnamed -e config/experiments/local_server.yaml eval generation --label untrained
-```
-
-Combine the runs into one blind sheet, judge it using [docs/judging.md](docs/judging.md), and score it:
-
-```bash
-.venv/bin/unnamed eval judging-sheet artifacts/runs/RUN1.json artifacts/runs/RUN2.json
-```
-
-```bash
-.venv/bin/unnamed eval score-judgments artifacts/judging/sheet.csv
 ```
 
 ## Run in a container

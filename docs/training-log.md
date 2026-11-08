@@ -117,3 +117,101 @@ each in its own tmux session (`scripts/pod_train.sh`).
 - Third try, started 19:54 pod time: batch 1 with 8 accumulation steps, so each update
   still averages 8 examples. Passed step 5; at step 10, 22 s/step, about 2 hours in all.
   GPU memory 37.9 GB (Gemma 26.8 GB, retriever 11.1 GB).
+
+## A40 results (Nov 6)
+
+Both runs finished at about 15:25 Central. Gemma took 91 minutes in all, faster than
+estimated once the retriever finished and freed the GPU. Results were copied to the Mac
+and checked against the pod by SHA-256 (all matched):
+
+- Models: `artifacts/models/generator_v1/` (LoRA adapter, 36 MB) and
+  `artifacts/models/retriever/` (MiniLM). Model files are not in git.
+- Pod logs: `artifacts/models/a40/logs/`.
+- Run records: `artifacts/runs/20261106T205715Z_train-retriever.json`,
+  `20261106T210735Z_eval-retrieval.json`, `20261106T212529Z_train-generator.json`.
+
+**Retriever**, Recall on the dev split (5,000 queries from citing cases held out of training):
+
+| Retriever | Recall@1 | Recall@5 | Recall@10 |
+|---|---|---|---|
+| BM25 | 0.099 | 0.211 | 0.270 |
+| MiniLM, untrained | 0.058 | 0.139 | 0.189 |
+| MiniLM, trained on 500,000 pairs | **0.116** | **0.281** | **0.377** |
+
+Training loss 1.81 (average over the run). The trained retriever beats BM25 at every k:
+Recall@10 is 0.107 higher (40% relative). The test split is untouched, for final results.
+
+**Gemma**: training loss fell from 1.47 at the first log (step 20) to about 0.80–0.94 by
+the end; average 0.957. 2,626 examples, none skipped for length.
+
+**Quick check, base vs trained Gemma** on the A40 at 16-bit, full pipeline with BM25, the
+same 10 sample questions used on the Mac (written for testing, not the project's set):
+
+| | Base | Trained |
+|---|---|---|
+| Answerable (6): answered / refused / blocked | 4 / 2 / 0 | 2 / 3 / 1 |
+| Unanswerable (4): refused | 4 | 4 |
+
+Too small to measure anything, but it showed a real problem in the training data:
+
+- Trained Gemma's Miranda answer was only two citations and no explanation:
+  `Miranda v. Arizona, 384 U.S. 436, 440 (1966) [12046400_155]; Rhode Island v. Innis, ...`.
+  It passes the checks but answers nothing.
+- Cause: training answers keep only the sentences that pass the checks, so some are left
+  as little more than citations. Of the 2,101 training answers, 177 (8%) have under 10
+  words of text outside citations, and 393 (19%) have under 25. The median is 55.
+- Its summary judgment answer quoted the rule correctly but cited nothing, so the
+  checks blocked it.
+- Possible fix: drop training answers with under 25 words of text outside citations, and
+  retrain. That leaves about 1,708 answers and 427 refusals.
+
+Script and log for this check: `artifacts/models/a40/check/` and `.../logs/check.log`.
+
+**Decision (Nov 6):** stopped here; the Gemma retrain with the training-answer filter was
+not run. The current adapter is `artifacts/models/generator_v1/`. The pod can be stopped:
+everything needed was copied back.
+
+## Gemma retrain on the A40 (Nov 8)
+
+The pod was left running, so the fix was applied and Gemma retrained on it.
+
+- **Fix:** training answers with fewer than 25 words outside their citations are dropped
+  (`train.generator.min_answer_words`). Only lowercase words count, so long party names
+  ("Rhode Island v. Innis") aren't mistaken for explanation.
+- **Tests** run on the pod: all passed. One CLI test assumed a machine without a GPU and
+  now skips on CUDA machines.
+- **New training data**, from the same 5,000 CLERC rows: 2,010 examples (1,608 answers,
+  402 refusals). Dropped: 1,900 with nothing supported, 493 too short, 597 extra refusals.
+  Test split: 380 examples (304 answers, 76 refusals).
+- **Same settings as the first run** (batch 1, 8 per update, LoRA r=16, 1 epoch), so the
+  only change is the data. The first adapter was kept on the pod as `generator_v1`.
+- **Started** 18:38 pod time (12:38 Central), alone on the GPU: 252 steps at about
+  12 s/step, about 51 minutes, using 25 GB of GPU memory. When it finishes,
+  `scripts/compare_adapters.py` answers the 10 sample questions with base, v1, and v2.
+
+**Retrain results.** Finished about 13:30 Central (training loss 1.46 at the first log,
+about 1.00 by the end, average 1.06; not comparable to v1's 0.96 because the data differs).
+Copied to the Mac and checked against the pod by SHA-256:
+`artifacts/models/generator_v2/` (adapter, not in git), pod logs in
+`artifacts/models/a40-v2/logs/`, run record `artifacts/runs/20261108T192839Z_train-generator.json`.
+
+Same 10 sample questions, full pipeline, BM25, 16-bit on the A40:
+
+| | Base | v1 | v2 |
+|---|---|---|---|
+| Answerable (6): answered / refused / blocked | 4 / 2 / 0 | 2 / 3 / 1 | 2 / 2 / 2 |
+| Unanswerable (4): refused | 4 | 4 | 4 |
+
+- The citation-only answer is gone. v2's Miranda answer explains the warnings, but cites
+  no source, so the checks blocked it.
+- Both trained versions often state or quote a rule without a passage ID, which gets the
+  answer blocked (summary judgment for v1 and v2, Miranda for v2).
+- v2 answered the car-search question with the probable-cause rule, citing
+  *United States v. Brignoni-Ponce*. That case is about border-patrol stops, so the
+  citation may not support the claim. It passed the checks, which only confirm the source
+  was retrieved; this is the kind of answer the hand-judging is meant to catch.
+- Ten questions can't separate the versions. The real comparison needs the project's
+  question set and hand-judging.
+
+Comparison log: `artifacts/models/a40-v2/logs/compare_v1_v2.log`. Everything from the pod
+is now on the Mac, so the pod can be stopped.
