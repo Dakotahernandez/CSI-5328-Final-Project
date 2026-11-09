@@ -162,3 +162,15 @@ def test_reworded_refusal_is_still_a_refusal():
     result, _ = _ask("The sources do not support a definition of hearsay.")
     assert result.status == "refused"
     assert result.answer == REFUSAL
+
+
+def test_refusal_after_a_lead_in_is_a_refusal():
+    result, _ = _ask(f"Based on the sources provided, {REFUSAL.lower()}")
+    assert result.status == "refused"
+
+
+def test_answer_that_cites_and_notes_a_gap_is_an_answer():
+    result, _ = _ask(
+        f"It is an out of court statement [100_3]. {REFUSAL[:-len(' an answer.')]} more."
+    )
+    assert result.status == "answered"

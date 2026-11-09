@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from unnamed.eval.stats import mcnemar_exact, wilson
+
 RUNS = Path("artifacts/runs")
 
 
@@ -25,6 +27,23 @@ def _records(command: str) -> list[dict[str, Any]]:
 
 def _pct(value: float | None) -> str:
     return "–" if value is None else f"{value * 100:.0f}%"
+
+
+def _pct_ci(successes: int, total: int) -> str:
+    """"92% (75–98)": the rate and its 95% Wilson interval."""
+    interval = wilson(successes, total)
+    if interval is None:
+        return "–"
+    low, high = interval
+    return f"{successes / total * 100:.0f}% ({low * 100:.0f}–{high * 100:.0f})"
+
+
+def _queries(record: dict[str, Any], split: str) -> int:
+    """How many queries a retrieval run scored. Older records didn't store it, so it
+    comes from the cap in their config, which every run reached."""
+    return record["results"].get("queries") or record["config"]["train"]["retriever"][
+        f"max_{split}_pairs"
+    ]
 
 
 RETRIEVER_NAMES = {
@@ -51,6 +70,7 @@ def retrieval_tables() -> list[str]:
     retriever replaces an earlier one."""
     lines: list[str] = []
     merged: dict[str, dict[str, dict[str, float]]] = {}
+    sizes: dict[str, dict[str, int]] = {}
     runs: dict[str, list[str]] = {}
     for record in _records("eval retrieval"):
         split = record["results"]["split"]
@@ -58,6 +78,7 @@ def retrieval_tables() -> list[str]:
             label = _retriever_name(name)
             if label is not None:
                 merged.setdefault(split, {})[label] = values
+                sizes.setdefault(split, {})[label] = _queries(record, split)
         runs.setdefault(split, []).append(record["run_id"])
     for split in ("dev", "test"):
         if split not in merged:
@@ -67,12 +88,24 @@ def retrieval_tables() -> list[str]:
         lines += [
             f"**Retrieval, {split} split** (runs " + ", ".join(f"`{r}`" for r in runs[split]) + ")",
             "",
-            "| Retriever | " + " | ".join(k.replace("recall@", "Recall@") for k in ks) + " |",
-            "|---|" + "---|" * len(ks),
+            "| Retriever | " + " | ".join(k.replace("recall@", "Recall@") for k in ks)
+            + f" | {ks[-1].replace('recall@', 'Recall@')} 95% interval |",
+            "|---|" + "---|" * (len(ks) + 1),
         ]
         for label, values in scores.items():
-            lines.append(f"| {label} | " + " | ".join(f"{values[k]:.3f}" for k in ks) + " |")
-        lines.append("")
+            n = sizes[split][label]
+            low, high = wilson(round(values[ks[-1]] * n), n)
+            lines.append(
+                f"| {label} | " + " | ".join(f"{values[k]:.3f}" for k in ks)
+                + f" | {low:.3f}–{high:.3f} |"
+            )
+        lines += [
+            "",
+            f"Each retriever is scored on the same {n:,} queries; the interval is Wilson's. "
+            "Two retrievers whose intervals overlap may still differ, since they are scored "
+            "on the same queries, but a gap smaller than about 0.02 shouldn't be relied on.",
+            "",
+        ]
     return lines
 
 
@@ -109,8 +142,8 @@ def generation_table() -> list[str]:
     lines = [
         "**Answers** (automatic measures; wrong claims come from hand-judging)",
         "",
-        "| Setup | Split | Mode | Answered / refused / blocked | Answered, answerable "
-        "| Declined, unanswerable | Unsupported citations written "
+        "| Setup | Split | Mode | Answered / refused / blocked | Answered, answerable (95%) "
+        "| Declined, unanswerable (95%) | Unsupported citations written "
         "| Unsupported citations shown | Relevant case retrieved |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
@@ -124,14 +157,32 @@ def generation_table() -> list[str]:
             label = results["label"]
             if results.get("sources") == "irrelevant":
                 label += " (unrelated sources)"
+            elif results.get("sources") == "near-miss":
+                label += " (answer's cases removed)"
+            elif "indomain" in str(results.get("questions", "")):
+                label += " (in-domain unanswerable)"
+            rows = [i for i in results["items"] if i["arm"] == arm]
+            answerable = [i for i in rows if i["answerable"]]
+            unanswerable = [i for i in rows if not i["answerable"]]
+            answered = sum(i["status"] == "answered" for i in answerable)
+            declined = sum(i["status"] != "answered" for i in unanswerable)
             lines.append(
                 f"| {label} | {results.get('split')} | {arm} | {counts} "
-                f"| {_pct(s['answered_when_answerable'])} "
-                f"| {_pct(s['declined_when_unanswerable'])} "
+                f"| {_pct_ci(answered, len(answerable))} "
+                f"| {_pct_ci(declined, len(unanswerable))} "
                 f"| {_pct(s['unsupported_citation_rate_written'])} "
                 f"| {_pct(s['unsupported_citation_rate_shown'])} "
                 f"| {_pct(s['relevant_case_retrieved'])} |"
             )
+    if any(record["results"].get("sources") == "near-miss" for record in runs):
+        lines += [
+            "",
+            "Rows marked \"answer's cases removed\" search as usual but drop every case "
+            "labeled as answering the question, so the right behavior is to refuse; "
+            "\"Answered, answerable\" there counts answers given without the cases that "
+            "answer. The answer key may miss a case that also answers, so those answers "
+            "are hand-judged.",
+        ]
     lookups = [
         (record["results"]["label"], arm, s["flagged_reporters_not_in_dataset"], items)
         for record in runs
@@ -152,6 +203,54 @@ def generation_table() -> list[str]:
     return [*lines, ""]
 
 
+# Pairs worth comparing: (label, arm) for each side. Both must answer the same questions.
+PAIRS = [
+    (("base-trained", "full"), ("v3-trained", "full"), "Does training Gemma help?"),
+    (("base-trained", "full"), ("base-bm25", "full"), "Does the trained retriever help?"),
+    (("v3-trained", "full"), ("v3-bm25", "full"), "Does it help trained Gemma?"),
+    (("base-bm25", "rag"), ("base-bm25", "full"), "Do the checks cost answers?"),
+]
+
+
+def paired_table() -> list[str]:
+    """Exact McNemar tests on answerable test questions answered, setup against setup."""
+    items: dict[tuple[str, str], dict[str, bool]] = {}
+    for record in _records("eval generation"):
+        results = record["results"]
+        if results.get("split") != "test" or results.get("sources", "retrieved") != "retrieved":
+            continue
+        for item in results["items"]:
+            if item["answerable"]:
+                items.setdefault((results["label"], item["arm"]), {})[item["question_id"]] = (
+                    item["status"] == "answered"
+                )
+    rows = []
+    for first, second, question in PAIRS:
+        if first not in items or second not in items:
+            continue
+        shared = items[first].keys() & items[second].keys()
+        only_first = sum(items[first][q] and not items[second][q] for q in shared)
+        only_second = sum(items[second][q] and not items[first][q] for q in shared)
+        rows.append(
+            f"| {question} | {'/'.join(first)} vs. {'/'.join(second)} | {len(shared)} "
+            f"| {only_first} | {only_second} | {mcnemar_exact(only_first, only_second):.2f} |"
+        )
+    if not rows:
+        return []
+    return [
+        "**Paired comparisons** (answerable test questions answered; exact McNemar test)",
+        "",
+        "| Question | Setups | Questions | Only the first answered | Only the second "
+        "| p |",
+        "|---|---|---|---|---|---|",
+        *rows,
+        "",
+        "Only questions one setup answered and the other didn't count. With so few, "
+        "p below 0.05 needs at least 6 of them, all one way.",
+        "",
+    ]
+
+
 def judgment_table() -> list[str]:
     runs = _records("eval score-judgments")
     if not runs:
@@ -160,14 +259,38 @@ def judgment_table() -> list[str]:
     lines = [
         f"**Wrong claims, hand-judged** (run `{runs[-1]['run_id']}`)",
         "",
-        "| Setup / mode | Judged | Correct | Partial | Wrong | Wrong-claim rate |",
-        "|---|---|---|---|---|---|",
+        "| Setup / mode | Judged | Correct | Partial | Wrong | Wrong-claim rate (95%) "
+        "| Correct, of answerable asked (95%) |",
+        "|---|---|---|---|---|---|---|",
     ]
+    asked = {
+        f"{record['results']['label']}/{arm}": sum(
+            i["answerable"] for i in record["results"]["items"] if i["arm"] == arm
+        )
+        for record in _records("eval generation")
+        for arm in record["results"]["summary"]
+    }
     for arm, s in scores.items():
+        wrong = s["partial"] + s["wrong"]
+        correct = s.get("correct_answerable")
+        total = asked.get(arm, 0)
         lines.append(
             f"| {arm} | {s['judged']} | {s['correct']} | {s['partial']} | {s['wrong']} "
-            f"| {_pct(s['wrong_claim_rate'])} |"
+            f"| {_pct_ci(wrong, s['judged'])} "
+            f"| {_pct_ci(correct, total) if correct is not None else '–'} |"
         )
+    agreement = _records("eval agreement")
+    if agreement:
+        a = agreement[-1]["results"]
+        kappa = "–" if a["kappa"] is None else f"{a['kappa']:.2f}"
+        kappa_wrong = "–" if a["kappa_wrong_claim"] is None else f"{a['kappa_wrong_claim']:.2f}"
+        lines += [
+            "",
+            f"Two judges labeled the same {a['items']} answers separately (run "
+            f"`{agreement[-1]['run_id']}`): they agreed on {_pct(a['agreement'])}, "
+            f"Cohen's kappa {kappa} over the three labels and {kappa_wrong} on whether "
+            "the answer is wrong.",
+        ]
     return [*lines, ""]
 
 
@@ -184,6 +307,7 @@ def main() -> None:
         *retrieval_tables(),
         *training_table(),
         *generation_table(),
+        *paired_table(),
         *judgment_table(),
     ]
     out.parent.mkdir(parents=True, exist_ok=True)

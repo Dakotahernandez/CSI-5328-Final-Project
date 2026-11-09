@@ -16,7 +16,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # --------------------------------------------------------------------------- #
 # Migrations
@@ -81,14 +81,21 @@ CREATE TABLE IF NOT EXISTS vectors (
 CREATE INDEX IF NOT EXISTS idx_vectors_profile ON vectors (embed_profile);
 """
 
+# The vectors table was for a FAISS index that was never needed: 10,000 passages are
+# searched exactly, with vectors cached in artifacts/vectors/.
+_MIGRATION_2 = """
+DROP INDEX IF EXISTS idx_vectors_profile;
+DROP TABLE IF EXISTS vectors;
+"""
+
 MIGRATIONS: list[tuple[int, str]] = [
     (1, _MIGRATION_1),
+    (2, _MIGRATION_2),
 ]
 
 TABLES = [
     "cases",
     "chunks",
-    "vectors",
 ]
 
 

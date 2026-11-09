@@ -27,10 +27,14 @@ flowchart LR
 
 ## Evaluation
 
-- **Test set** — 50 plain-language legal questions of our own, some unanswerable.
+- **Test set** — 57 plain-language legal questions of our own (43 answerable, 14
+  unanswerable), split once into dev and test.
+- **Hard tests** — the same questions with unrelated sources, or with the cases that answer
+  them removed; and 16 federal questions the corpus can't answer
+  (`data/eval/questions_indomain.jsonl`).
 - **Baselines** — Gemma with no retrieval, standard Gemma with retrieval, and BM25 search.
 - **Metrics** — fake-citation rate, wrong-claim rate, refusal rate, and Recall@10, with and
-  without training and checks.
+  without training and checks, each with a 95% interval.
 
 ## Languages and tools
 
@@ -39,7 +43,7 @@ The models and backend are **Python**. The GUI is **TypeScript** with React.
 | Part | Tools |
 |---|---|
 | Training | PyTorch, sentence-transformers, Transformers, PEFT |
-| Search | FAISS, rank-bm25 |
+| Search | exact dense search (NumPy), rank-bm25 |
 | Backend | FastAPI |
 | GUI | TypeScript, React, Vite |
 | Storage | SQLite, configured with YAML |
@@ -61,25 +65,24 @@ scripts/            one-off runs: downloads, training, experiments
 src/unnamed/
   data/             dataset loaders and preparation
   train/            retriever and Gemma training
-  embed/            chunking, embedding, FAISS index
   rag/              retrieval, prompts, generation
   verify/           citation and quote checks
-  eval/             metrics and the question split
+  eval/             metrics, intervals, judge agreement, and the question split
   api/              FastAPI backend for the GUI
   cli.py            command-line entry point
 tests/              automated tests
 artifacts/
   models/           trained models (not in git)
-  vectors/          search indexes (not in git)
+  vectors/          cached passage vectors (not in git)
   runs/             experiment results, used for the report
 ```
 
 ## Status
 
-Built: `init`, `doctor`, `config`, `eval split-gold`, `serve`, the GUI shell, `data download`, `data load`, BM25 search,
-whole-case lookup, the citation and quote checks, the training scripts, the answer
-pipeline, and answer scoring. Answers need a model set up; training hasn't run yet. The other commands exit with a "not
-implemented yet" notice until they are written.
+Everything in the pipeline is built and has run: data loading, BM25 and the trained
+retrievers, Gemma training (v1–v3), the source checks, the answer experiments, and the
+report tables. Left to do: judge the answers by hand (`docs/judging.md`), run the near-miss
+and in-domain tests on a GPU pod (`scripts/pod_hard_test.sh`), and finish the report.
 
 ## Setup
 
@@ -87,7 +90,7 @@ Python 3.10 or newer and Node 22. Train on the CUDA machine.
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -e '.[api,rag,dev]'
+.venv/bin/pip install -e '.[embed,api,rag,dev]'
 .venv/bin/unnamed init
 .venv/bin/unnamed doctor
 .venv/bin/unnamed data download --opinions
@@ -196,6 +199,14 @@ retriever, and builds one blind judging sheet:
 cd /workspace/project && tmux new -s exp "bash scripts/pod_experiments.sh 2>&1 | tee logs/experiments.log"
 ```
 
+Then the hard tests, about 40 minutes more: each answerable question with the cases that
+answer it removed from its sources, and the in-domain questions the corpus can't answer.
+They build their own judging sheet:
+
+```bash
+cd /workspace/project && bash scripts/pod_hard_test.sh 2>&1 | tee logs/hard_test.log
+```
+
 Back on the Mac, copy the results home, and only then stop the pod:
 
 ```bash
@@ -212,9 +223,25 @@ Every result table in the report comes from the run records:
 
 It writes `docs/report/results.md`. The report draft is `docs/report/report.md`.
 
+## Test the source checks
+
+Plant invented citations, short forms, case names, and altered quotes among 3,000 sets of
+real passages, and count what the checks catch and wrongly reject:
+
+```bash
+.venv/bin/python scripts/stress_checks.py
+```
+
 ## Score answers
 
-Judge the sheet using [docs/judging.md](docs/judging.md), then score it:
+Judge the sheet using [docs/judging.md](docs/judging.md). Each judge first labels the same
+rows in their own copy of the sheet; measure how often you agree (Cohen's kappa):
+
+```bash
+.venv/bin/unnamed eval agreement sheet-A.csv sheet-B.csv
+```
+
+Then score the finished sheet:
 
 ```bash
 .venv/bin/unnamed eval score-judgments artifacts/judging/sheet-DATE.csv

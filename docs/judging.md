@@ -26,6 +26,12 @@ invented sources, but only a person can tell whether an answer states the law co
 ## Who judges
 
 - Decide who judges which rows before starting.
-- Both of you judge the same first 10 rows separately, then compare and settle what the
-  rules mean. If you often disagree, tighten the rules before going on.
+- Both of you judge the same first 10 rows separately, each in your own copy of the sheet,
+  then measure agreement before talking about them:
+  `unnamed eval agreement sheet-A.csv sheet-B.csv`. It reports Cohen's kappa over the
+  three labels and over the wrong-claim decision alone, and lists each disagreement.
+  Report the kappa. Below about 0.6, tighten the rules and judge 10 new rows the same way
+  before going on. Then settle the disagreements and copy the agreed labels into one sheet.
+- The no-retrieval answers say "(none: this answer used no retrieval)" under sources, so
+  they can't be blind. Judge them by rule 4 and say so in the report.
 - Record any row you couldn't settle in `note`, and report how many there were.

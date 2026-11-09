@@ -40,7 +40,6 @@ class Paths(_Base):
     database: Path = Path("data/unnamed.db")
     artifacts: Path = Path("artifacts")
     vectors: Path = Path("artifacts/vectors")
-    manifest: Path = Path("artifacts/manifest.json")
     models: Path = Path("artifacts/models")
     runs: Path = Path("artifacts/runs")
 
@@ -61,65 +60,15 @@ class Paths(_Base):
             self.database.parent,
             self.artifacts,
             self.vectors,
-            self.manifest.parent,
             self.models,
             self.runs,
         ]
 
 
-class ChunkingConfig(_Base):
-    # Folded into chunk_hash: bumping this invalidates the manifest on purpose.
-    version: int = Field(1, ge=1)
-    target_tokens: int = Field(512, gt=0)
-    overlap_tokens: int = Field(80, ge=0)
-    min_tokens: int = Field(64, gt=0)
-    max_tokens: int = Field(640, gt=0)
-    prefer_paragraph_boundaries: bool = True
-
-    @model_validator(mode="after")
-    def _check(self) -> ChunkingConfig:
-        if self.overlap_tokens >= self.target_tokens:
-            raise ValueError("chunking.overlap_tokens must be < target_tokens")
-        if self.min_tokens > self.target_tokens:
-            raise ValueError("chunking.min_tokens must be <= target_tokens")
-        if self.max_tokens < self.target_tokens:
-            raise ValueError("chunking.max_tokens must be >= target_tokens")
-        return self
-
-
 class EmbeddingConfig(_Base):
+    # The base model for the retriever, before training.
     model: str = "sentence-transformers/all-MiniLM-L6-v2"
-    dim: int = Field(384, gt=0)
-    batch_size: int = Field(64, gt=0)
     device: Literal["auto", "cpu", "cuda", "mps"] = "auto"
-    normalize: bool = True
-    pooling: Literal["mean", "cls", "max"] = "mean"
-    max_seq_length: int = Field(512, gt=0)
-
-
-class HNSWConfig(_Base):
-    m: int = Field(32, gt=0)
-    ef_construction: int = Field(200, gt=0)
-    ef_search: int = Field(128, gt=0)
-
-
-class IVFConfig(_Base):
-    nlist: int = Field(1024, gt=0)
-    nprobe: int = Field(16, gt=0)
-    auto_switch_threshold: int = Field(100000, gt=0)
-
-    @model_validator(mode="after")
-    def _check(self) -> IVFConfig:
-        if self.nprobe > self.nlist:
-            raise ValueError("index.ivf.nprobe must be <= nlist")
-        return self
-
-
-class IndexConfig(_Base):
-    type: Literal["hnsw", "ivf"] = "hnsw"
-    metric: Literal["inner_product", "l2"] = "inner_product"
-    hnsw: HNSWConfig = Field(default_factory=HNSWConfig)
-    ivf: IVFConfig = Field(default_factory=IVFConfig)
 
 
 class DataConfig(_Base):
@@ -263,9 +212,7 @@ class Config(_Base):
     seed: int = 42
     paths: Paths = Field(default_factory=Paths)
     data: DataConfig = Field(default_factory=DataConfig)
-    chunking: ChunkingConfig = Field(default_factory=ChunkingConfig)
     embedding: EmbeddingConfig = Field(default_factory=EmbeddingConfig)
-    index: IndexConfig = Field(default_factory=IndexConfig)
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     generation: GenerationConfig
     verify: VerifyConfig = Field(default_factory=VerifyConfig)

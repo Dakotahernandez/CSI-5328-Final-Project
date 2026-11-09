@@ -65,9 +65,19 @@ def test_list_runs_newest_first(tmp_path):
     assert runs.list_runs(cfg)[0].stem.startswith("20260305")
 
 
-def test_run_records_carry_ablation_coordinates(tmp_path):
-    """Ablation tables must be constructible from run records alone."""
+def test_run_records_name_the_models_used(tmp_path):
+    """Retrieval tables must be constructible from run records alone."""
     cfg = _config(tmp_path)
+    bm25 = cfg.model_copy(update={"retrieval": cfg.retrieval.model_copy(update={"mode": "bm25"})})
+    record = json.loads(runs.save_run(bm25, "eval retrieval", {}).read_text())
+    assert record["retriever"] == "bm25"
+    assert record["generator"]["model"] == cfg.generation.model
+
+
+def test_revision_file_stands_in_for_git(tmp_path):
+    """On a pod there is no .git, so the revision comes from the file pod_sync writes."""
+    cfg = _config(tmp_path).model_copy(update={"project_root": tmp_path})
+    (tmp_path / runs.REVISION_FILE).write_text('{"commit": "abc1234", "dirty": false}')
     record = json.loads(runs.save_run(cfg, "eval retrieval", {}).read_text())
-    assert len(record["chunk_profile"]) == 12
-    assert record["embed_profile"] == "all-MiniLM-L6-v2-384"
+    assert record["git_commit"] == "abc1234"
+    assert record["git_dirty"] is False

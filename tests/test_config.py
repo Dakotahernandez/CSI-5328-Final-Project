@@ -11,7 +11,7 @@ from unnamed.config import DEFAULT_CONFIG_PATH, Config, deep_merge, load_config
 def test_default_config_loads_and_validates():
     cfg = load_config()
     assert cfg.seed == 42
-    assert cfg.embedding.dim > 0
+    assert cfg.embedding.model
 
 
 def test_paths_are_absolute_after_load():
@@ -57,8 +57,10 @@ def _base_dict() -> dict:
 @pytest.mark.parametrize(
     ("overlay", "match"),
     [
-        ({"chunking": {"overlap_tokens": 512}}, "overlap_tokens"),
-        ({"index": {"ivf": {"nlist": 10, "nprobe": 99}}}, "nprobe"),
+        # Removed sections are rejected rather than silently ignored.
+        ({"chunking": {"overlap_tokens": 512}}, "chunking"),
+        ({"embedding": {"dim": 384}}, "dim"),
+        ({"retrieval": {"top_k": 0}}, "top_k"),
     ],
 )
 def test_invalid_configs_are_rejected(overlay, match):

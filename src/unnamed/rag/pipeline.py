@@ -39,10 +39,19 @@ def _words(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
 
 
-def _is_refusal(text: str, refusal: str) -> bool:
-    # Gemma varies the ending: "The sources do not support a definition of hearsay."
+def _is_refusal(text: str, refusal: str, marker_pattern: str) -> bool:
+    """The model declined: it opens with the refusal, or says it anywhere and cites nothing.
+
+    Gemma varies the ending: "The sources do not support a definition of hearsay." It may
+    also lead in: "Based on the sources provided, the sources do not support an answer."
+    An answer that cites a source and says one part isn't supported is still an answer.
+    """
     opening = _words(refusal)[:-2]
-    return _words(text)[: len(opening)] == opening
+    words = _words(text)
+    if words[: len(opening)] == opening:
+        return True
+    said = f" {' '.join(opening)} " in f" {' '.join(words)} "
+    return said and not re.search(marker_pattern, text)
 
 
 def answer_question(
@@ -77,7 +86,7 @@ def answer_question(
         return result("refused", refusal, None, [])
 
     raw = generator.generate(prompt)
-    if retrieve is not None and _is_refusal(raw, refusal):
+    if retrieve is not None and _is_refusal(raw, refusal, marker_pattern):
         return result("refused", refusal, raw, sources)
     report = check_answer(raw, sources, marker_pattern)
     if use_checks and not report.passed:

@@ -23,7 +23,10 @@ matched a whole opinion in CLERC; 8,629 passages (86%) were located inside their
 
 **Search.** BM25 over the 10,000 passages, about 9 ms per query, with common words ignored.
 
-**Citation and quote checks**, stress-tested on 3,000 sets of 10 real passages:
+**Citation and quote checks**, stress-tested on 3,000 sets of 10 real passages. (These
+first numbers came from a one-off script that wasn't kept. On Nov 9 the checks learned
+short-form citations and `In re` / `v` names, and `scripts/stress_checks.py` reran the
+test with those forms: run `20261109T184025Z_stress-checks`, summarized in report §2.4.)
 
 | Should be caught | Caught |
 |---|---|

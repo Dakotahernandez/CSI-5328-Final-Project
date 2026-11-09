@@ -21,7 +21,7 @@ def test_version():
 def test_help_lists_pipeline_commands():
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    for command in ["embed", "index", "query", "ask", "eval", "serve", "doctor"]:
+    for command in ["query", "ask", "eval", "train", "serve", "doctor"]:
         assert command in result.stdout
 
 
@@ -58,21 +58,6 @@ def test_doctor_json_is_parseable():
     assert "dependencies" in report
     assert "device" in report
     assert report["python"]["ok"] is True
-
-
-@pytest.mark.parametrize(
-    "command",
-    [
-        ["embed"],
-        ["index", "build"],
-    ],
-)
-def test_unbuilt_commands_exit_with_notice(command):
-    """Unbuilt commands exit 2 with a message, never a traceback."""
-    result = runner.invoke(app, command)
-    assert result.exit_code == 2, f"{command} -> {result.stdout}"
-    assert "not implemented yet" in result.stdout
-    assert result.exception is None or isinstance(result.exception, SystemExit)
 
 
 def test_serve_starts_the_api_on_the_requested_port(monkeypatch):
@@ -138,11 +123,6 @@ def test_doctor_flags_4bit_without_torch(tmp_path):
     assert "quantize_4bit" in blob and "bitsandbytes" in blob
 
 
-def test_doctor_exposes_profiles():
-    result = runner.invoke(app, ["doctor", "--json"])
-    report = json.loads(result.stdout)
-    assert len(report["profiles"]["chunk_profile"]) == 12
-    assert report["profiles"]["embed_profile"].endswith("-384")
 
 
 def test_split_gold_command(tmp_path):

@@ -89,29 +89,6 @@ def test_chunk_offsets_must_be_ordered(db_path):
             )
 
 
-def test_vectors_unique_row_id_per_profile(db_path):
-    with db.session(db_path) as conn:
-        _insert_case(conn)
-        conn.execute(
-            """
-            INSERT INTO chunks
-                (chunk_id, case_id, chunk_profile, chunk_index,
-                 char_start, char_end, text, chunk_hash)
-            VALUES ('k1', 'c1', 'p1', 0, 0, 5, 'Opini', 'h1'),
-                   ('k2', 'c1', 'p1', 1, 5, 10, 'on te', 'h2')
-            """
-        )
-        conn.execute(
-            "INSERT INTO vectors (chunk_id, faiss_row_id, model_name, dim) VALUES (?, ?, ?, ?)",
-            ("k1", 0, "minilm", 384),
-        )
-        with pytest.raises(sqlite3.IntegrityError):
-            conn.execute(
-                "INSERT INTO vectors (chunk_id, faiss_row_id, model_name, dim) VALUES (?, ?, ?, ?)",
-                ("k2", 0, "minilm", 384),
-            )
-
-
 def test_session_rolls_back_on_error(db_path):
     with pytest.raises(RuntimeError):
         with db.session(db_path) as conn:
@@ -162,14 +139,8 @@ def test_case_delete_cascades_across_both_profiles(db_path):
             "char_start, char_end, text, chunk_hash) VALUES (?, 'c1', ?, 0, 0, 7, 'Opinion', ?)",
             [("c1:pA:0000", "pA", "hA"), ("c1:pB:0000", "pB", "hB")],
         )
-        conn.executemany(
-            "INSERT INTO vectors (chunk_id, faiss_row_id, model_name, dim, embed_profile) "
-            "VALUES (?, ?, 'minilm', 384, 'default')",
-            [("c1:pA:0000", 0), ("c1:pB:0000", 1)],
-        )
     with db.session(db_path) as conn:
         conn.execute("DELETE FROM cases WHERE case_id = 'c1'")
     with db.session(db_path, read_only=True) as conn:
         counts = db.table_counts(conn)
     assert counts["chunks"] == 0
-    assert counts["vectors"] == 0

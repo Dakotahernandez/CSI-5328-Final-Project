@@ -10,10 +10,12 @@ import pytest
 from unnamed.config import load_config
 from unnamed.eval.generation import (
     irrelevant_sources,
+    judge_agreement,
     known_citations,
     run_questions,
     score_judgments,
     summarize,
+    without_answer_cases,
     write_judging_sheet,
 )
 from unnamed.rag.results import CaseSummary, SearchResult
@@ -195,3 +197,50 @@ def test_irrelevant_sources_are_deterministic():
     assert [first(q["question"])[0].case.case_id for q in questions] == [
         second(q["question"])[0].case.case_id for q in questions
     ]
+
+
+def test_near_miss_drops_answer_cases_and_refills():
+    questions = [{"question": "Q?", "relevant_case_ids": ["gold"]}]
+    ranked = [_case_result(c) for c in ("a", "gold", "b", "gold", "c", "d")]
+    retrieve = without_answer_cases(questions, lambda q, k: ranked[:k], top_k=3, depth=6)
+    given = retrieve("Q?")
+    assert [r.case.case_id for r in given] == ["a", "b", "c"]
+    assert [r.rank for r in given] == [1, 2, 3]
+
+
+def test_near_miss_needs_answer_cases_and_enough_results():
+    with pytest.raises(ValueError, match="no answer cases"):
+        without_answer_cases([{"question": "Q?", "relevant_case_ids": []}],
+                             lambda q, k: [], top_k=1, depth=5)
+    with pytest.raises(ValueError, match="raise the depth"):
+        without_answer_cases([{"question": "Q?", "relevant_case_ids": ["gold"]}],
+                             lambda q, k: [_case_result("gold")], top_k=1, depth=5)
+
+
+def test_scores_carry_intervals(sheet):
+    path, key, _ = sheet
+    rows = _rows(path)
+    for row in rows:
+        row["judgment"] = "correct"
+    _save(path, rows)
+    for score in score_judgments(path, key).values():
+        low, high = score["wrong_claim_rate_ci"]
+        assert low == 0.0 < high < 1
+
+
+def test_agreement_compares_only_rows_both_judged(sheet, tmp_path):
+    path, _, _ = sheet
+    first, second = _rows(path), _rows(path)
+    for row, judgment in zip(first, ["correct", "wrong", "partial"], strict=True):
+        row["judgment"] = judgment
+    for row, judgment in zip(second, ["correct", "partial", ""], strict=True):
+        row["judgment"] = judgment
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    _save(a, first)
+    _save(b, second)
+    result = judge_agreement(a, b)
+    assert result["items"] == 2
+    assert result["agreement"] == 0.5
+    # Both call the second answer wrong in the scored sense, so that decision agrees.
+    assert result["kappa_wrong_claim"] == 1.0
+    assert [d["item"] for d in result["disagreements"]] == [first[1]["item"]]

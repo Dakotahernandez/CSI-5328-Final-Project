@@ -47,6 +47,10 @@ def _kinds(answer):
         "“[a] statement is not hearsay ... offered against a party” [100_3]",
         "“A STATEMENT IS NOT HEARSAY” [100_3]",
         "“substantial\nevidence” [100_3]",
+        "Bourjaily, 483 U.S. at 175, says so [100_3].",
+        "Tome, 513 U. S. at 156, says so [100_3].",
+        "Bourjaily v United States says so [100_3].",
+        "Bourjaily vs. United States says so [100_3].",
     ],
 )
 def test_supported_answers_pass(answer):
@@ -72,6 +76,12 @@ def test_supported_answers_pass(answer):
         ('"Hearsay is never admissible." [100_3]', "quote"),
         ("“not hearsay ... never admissible” [100_3]", "quote"),
         ("[100_3] “A statement is not hearsay and then it never ends", "quote"),
+        ("See Smith, 999 U.S. at 12 [100_3].", "reporter"),
+        ("See Bourjaily, 484 U.S. at 175 [100_3].", "reporter"),
+        ("Miranda v Arizona says so [100_3].", "case_name"),
+        ("Miranda vs. Arizona says so [100_3].", "case_name"),
+        ("Under In re Gault, it is not hearsay [100_3].", "case_name"),
+        ("Ex parte Young says so [100_3].", "case_name"),
     ],
 )
 def test_invented_sources_are_caught(answer, kind):

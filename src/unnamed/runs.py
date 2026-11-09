@@ -17,6 +17,16 @@ from typing import Any
 from unnamed import __version__
 from unnamed.config import Config
 
+# Pods get the code without .git, so scripts/pod_sync.sh writes the revision here.
+REVISION_FILE = ".revision.json"
+
+
+def _revision_file(root: Path) -> dict[str, Any]:
+    try:
+        return json.loads((root / REVISION_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
 
 def _git_commit(root: Path) -> str | None:
     """Best-effort short SHA of the working tree; None outside a git checkout."""
@@ -91,19 +101,27 @@ def save_run(
     run_id = run_id or make_run_id(command)
     root = config.project_root
 
-    from unnamed.embed import profiles
+    from unnamed.rag.retriever import dense_model_name
 
+    commit = _git_commit(root)
+    revision = {} if commit else _revision_file(root)
     record = {
         "run_id": run_id,
         "command": command,
-        # Ablation tables must be constructible from run records alone.
-        "chunk_profile": profiles.compute_chunk_profile(config.chunking),
-        "embed_profile": profiles.compute_embed_profile(config.embedding),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "unnamed_version": __version__,
         "seed": config.seed,
-        "git_commit": _git_commit(root),
-        "git_dirty": _git_dirty(root),
+        "git_commit": commit or revision.get("commit"),
+        "git_dirty": _git_dirty(root) if commit else revision.get("dirty"),
+        # The models actually used, which the config alone only implies.
+        "retriever": (
+            "bm25" if config.retrieval.mode == "bm25" else dense_model_name(config)
+        ),
+        "generator": {
+            "backend": config.generation.backend,
+            "model": config.generation.model,
+            "adapter": config.generation.adapter,
+        },
         "config_sources": [str(p) for p in config.source_files],
         "config": config.model_dump(mode="json"),
         "results": payload,

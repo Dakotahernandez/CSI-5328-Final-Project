@@ -1,0 +1,248 @@
+{
+  "run_id": "20261109T184025Z_stress-checks",
+  "command": "stress checks",
+  "chunk_profile": "76c8cc5bfc97",
+  "embed_profile": "all-MiniLM-L6-v2-384",
+  "created_at": "2026-11-09T18:40:25.251098+00:00",
+  "unnamed_version": "0.1.0",
+  "seed": 42,
+  "git_commit": "c562a25",
+  "git_dirty": true,
+  "config_sources": [
+    "/Users/dakotahernandez/CSI-5328-Final-Project/config/default.yaml"
+  ],
+  "config": {
+    "seed": 42,
+    "paths": {
+      "data_raw": "/Users/dakotahernandez/CSI-5328-Final-Project/data/raw",
+      "data_processed": "/Users/dakotahernandez/CSI-5328-Final-Project/data/processed",
+      "database": "/Users/dakotahernandez/CSI-5328-Final-Project/data/unnamed.db",
+      "artifacts": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts",
+      "vectors": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts/vectors",
+      "manifest": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts/manifest.json",
+      "models": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts/models",
+      "runs": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts/runs"
+    },
+    "data": {
+      "lepard_rows": "top_10000_data.csv.gz"
+    },
+    "chunking": {
+      "version": 1,
+      "target_tokens": 512,
+      "overlap_tokens": 80,
+      "min_tokens": 64,
+      "max_tokens": 640,
+      "prefer_paragraph_boundaries": true
+    },
+    "embedding": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "dim": 384,
+      "batch_size": 64,
+      "device": "auto",
+      "normalize": true,
+      "pooling": "mean",
+      "max_seq_length": 512
+    },
+    "index": {
+      "type": "hnsw",
+      "metric": "inner_product",
+      "hnsw": {
+        "m": 32,
+        "ef_construction": 200,
+        "ef_search": 128
+      },
+      "ivf": {
+        "nlist": 1024,
+        "nprobe": 16,
+        "auto_switch_threshold": 100000
+      }
+    },
+    "retrieval": {
+      "mode": "dense",
+      "top_k": 10,
+      "stopwords": [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "for",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "such",
+        "that",
+        "the",
+        "their",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "to",
+        "was",
+        "will",
+        "with",
+        "what",
+        "who",
+        "whom",
+        "which",
+        "when",
+        "where",
+        "why",
+        "how",
+        "do",
+        "does",
+        "did",
+        "can",
+        "could",
+        "should",
+        "would",
+        "may",
+        "might",
+        "must"
+      ],
+      "dense_model": "artifacts/models/retriever_bge_hn"
+    },
+    "generation": {
+      "backend": "none",
+      "server_url": "http://127.0.0.1:8081",
+      "timeout_seconds": 600.0,
+      "adapter": null,
+      "model": "google/gemma-4-E4B-it",
+      "max_new_tokens": 768,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "quantize_4bit": false,
+      "disclaimer": "This tool is a research prototype. This is not legal advice. Every citation must be verified against the primary source before any reliance."
+    },
+    "verify": {
+      "citation_markers": {
+        "enabled": true,
+        "pattern": "(?<!\\w)\\[(\\d+(?:_\\d+)?)\\](?!\\w)"
+      }
+    },
+    "train": {
+      "retriever": {
+        "min_query_chars": 20,
+        "dev_fraction": 0.05,
+        "test_fraction": 0.05,
+        "max_train_pairs": 500000,
+        "max_dev_pairs": 5000,
+        "max_test_pairs": 5000,
+        "epochs": 1.0,
+        "batch_size": 64,
+        "learning_rate": 2e-05,
+        "warmup_ratio": 0.1,
+        "output": "artifacts/models/retriever",
+        "base_model": null,
+        "max_seq_length": null,
+        "hard_negatives": false,
+        "negatives_from": "artifacts/models/retriever",
+        "negative_ranks": [
+          5,
+          30
+        ]
+      },
+      "generator": {
+        "quantize_4bit": true,
+        "oracle_fraction": 0.8,
+        "min_answer_words": 25,
+        "context": "question",
+        "sources": 5,
+        "source_chars": 800,
+        "context_chars": 1500,
+        "max_examples": null,
+        "refusal": "The sources do not support an answer.",
+        "max_length": 2560,
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "epochs": 1.0,
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "learning_rate": 0.0002,
+        "warmup_ratio": 0.05,
+        "save_steps": 500,
+        "output": "artifacts/models/generator"
+      }
+    },
+    "eval": {
+      "questions_path": "data/eval/questions.jsonl",
+      "split_seed_fraction": 0.4,
+      "recall_at_k": [
+        1,
+        5,
+        10
+      ],
+      "generation_sample": 50
+    },
+    "logging": {
+      "level": "INFO",
+      "format": "rich",
+      "file": "artifacts/unnamed.log"
+    }
+  },
+  "results": {
+    "trials": 3000,
+    "counts": {
+      "invented full citation": {
+        "caught": 3000
+      },
+      "invented short form": {
+        "caught": 3000
+      },
+      "invented case name": {
+        "caught": 3000
+      },
+      "unretrieved case name": {
+        "caught": 2994,
+        "passed, really in the sources": 5,
+        "missed": 1
+      },
+      "unretrieved case name, no period": {
+        "caught": 2994,
+        "passed, really in the sources": 5,
+        "missed": 1
+      },
+      "unretrieved In re / Ex parte case": {
+        "caught": 2997,
+        "passed, really in the sources": 3
+      },
+      "unretrieved citation": {
+        "caught": 2995,
+        "passed, really in the sources": 5
+      },
+      "quote with one word changed": {
+        "caught": 2857
+      },
+      "no citation": {
+        "caught": 3000
+      },
+      "true quote": {
+        "passed": 2857
+      },
+      "true quote with ellipsis": {
+        "passed": 2857
+      },
+      "true short form": {
+        "passed": 3000
+      },
+      "passage text": {
+        "passed": 2992,
+        "rejected": 8
+      }
+    }
+  }
+}

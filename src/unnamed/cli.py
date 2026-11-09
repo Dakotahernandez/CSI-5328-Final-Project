@@ -38,13 +38,11 @@ app = typer.Typer(
 train_app = typer.Typer(name="train", help="Prepare data and train models.", no_args_is_help=True)
 data_app = typer.Typer(name="data", help="Download and load datasets.", no_args_is_help=True)
 eval_app = typer.Typer(name="eval", help="Evaluation harness.", no_args_is_help=True)
-index_app = typer.Typer(name="index", help="Vector index management.", no_args_is_help=True)
 config_app = typer.Typer(name="config", help="Inspect and validate configuration.",
                          no_args_is_help=True)
 app.add_typer(data_app)
 app.add_typer(train_app)
 app.add_typer(eval_app)
-app.add_typer(index_app)
 app.add_typer(config_app)
 
 
@@ -95,18 +93,6 @@ class State:
 
 
 state = State()
-
-
-def _not_built(command: str, note: str) -> None:
-    """Uniform exit for commands that have not been built yet."""
-    console.print(
-        Panel(
-            f"[yellow]{command}[/yellow] is not implemented yet.\n\n{note}",
-            title="Not yet built",
-            border_style="yellow",
-        )
-    )
-    raise typer.Exit(code=2)
 
 
 def _parse_overrides(items: list[str]) -> dict[str, Any]:
@@ -221,7 +207,6 @@ _DEPENDENCY_GROUPS: dict[str, list[tuple[str, str]]] = {
         ("torch", "torch"),
         ("sentence_transformers", "sentence-transformers"),
         ("transformers", "transformers"),
-        ("faiss", "faiss-cpu"),
         ("numpy", "numpy"),
         ("accelerate", "accelerate"),
     ],
@@ -333,15 +318,6 @@ def doctor_cmd(
                 f"'{device}'. {detail}"
             )
 
-    # -- Profiles --------------------------------------------------------------
-    if cfg:
-        from unnamed.embed import profiles as _profiles
-
-        report["profiles"] = {
-            "chunk_profile": _profiles.compute_chunk_profile(cfg.chunking),
-            "embed_profile": _profiles.compute_embed_profile(cfg.embedding),
-        }
-
     # -- Verification stack ---------------------------------------------------
     if cfg:
         report["verify"] = {
@@ -397,16 +373,6 @@ def doctor_cmd(
         str(cfg.source_files[0]) if cfg else "-",
     )
     if cfg:
-        env_table.add_row(
-            "Chunk profile",
-            "[green]derived[/green]",
-            report["profiles"]["chunk_profile"],
-        )
-        env_table.add_row(
-            "Embed profile",
-            "[green]derived[/green]",
-            report["profiles"]["embed_profile"],
-        )
         env_table.add_row(
             "Citation check",
             "[green]on[/green]" if cfg.verify.citation_markers.enabled else "[yellow]off[/yellow]",
@@ -706,23 +672,6 @@ def train_generator_cmd() -> None:
     console.print(f"Run record: {save_run(cfg, 'train generator', summary)}")
 
 
-@app.command("embed")
-def embed_cmd(
-    force_rebuild: bool = typer.Option(False, "--force-rebuild", help="Ignore the manifest."),
-    model: str | None = typer.Option(None, "--model", help="Override embedding.model."),
-) -> None:
-    """Chunk cases and embed them, skipping chunks already in the manifest."""
-    _not_built("embed", "Builds embed/{chunker,embedder,manifest}.py.")
-
-
-@index_app.command("build")
-def index_build(
-    type_: str | None = typer.Option(None, "--type", help="hnsw or ivf; overrides index.type."),
-) -> None:
-    """Build the FAISS index from stored vectors."""
-    _not_built("index build", "Builds embed/index.py.")
-
-
 def _retrieve_for(cfg: Config, conn: Any) -> Any:
     """A function from question to search results, reusing one built retriever."""
     from unnamed.rag.results import build_results
@@ -858,7 +807,9 @@ def eval_retrieval(
     for name, result in scores.items():
         table.add_row(name, *[f"{result[f'recall@{k}']:.3f}" for k in ks])
     console.print(table)
-    record = save_run(cfg, "eval retrieval", {"split": split, "scores": scores})
+    record = save_run(
+        cfg, "eval retrieval", {"split": split, "queries": len(pairs), "scores": scores}
+    )
     console.print(f"Run record: {record}")
 
 
@@ -873,7 +824,8 @@ def eval_generation(
                               help="Name for this model setup, used when comparing runs."),
     sources: str = typer.Option(
         "retrieved", "--sources",
-        help="retrieved, or irrelevant: each question gets an unrelated question's results.",
+        help="retrieved; irrelevant: each question gets an unrelated question's results; "
+        "near-miss: answerable questions only, with the cases that answer them removed.",
     ),
 ) -> None:
     """Measure refusals and unsupported sources, and save answers for hand-judging."""
@@ -884,15 +836,16 @@ def eval_generation(
         known_citations,
         run_questions,
         summarize,
+        without_answer_cases,
     )
-    from unnamed.eval.gold import load_questions
+    from unnamed.eval.gold import is_answerable, load_questions
     from unnamed.rag.generate import GeneratorError, build_generator
     from unnamed.runs import save_run
 
     cfg = state.config()
     names = [name.strip() for name in arms.split(",")]
-    if sources not in {"retrieved", "irrelevant"}:
-        console.print("[red]--sources must be retrieved or irrelevant.[/red]")
+    if sources not in {"retrieved", "irrelevant", "near-miss"}:
+        console.print("[red]--sources must be retrieved, irrelevant, or near-miss.[/red]")
         raise typer.Exit(code=1)
     unknown = [name for name in names if name not in ARMS]
     if unknown:
@@ -908,6 +861,8 @@ def eval_generation(
     except (FileNotFoundError, ValueError) as exc:
         console.print(f"[red]{escape(str(exc))}[/red]")
         raise typer.Exit(code=1) from exc
+    if sources == "near-miss":
+        chosen = [question for question in chosen if is_answerable(question)]
 
     known = known_citations(local_path(cfg.paths.data_raw, LEPARD, cfg.data.lepard_rows))
     with db_module.session(cfg.paths.database, read_only=True) as conn:
@@ -915,6 +870,9 @@ def eval_generation(
             retrieve = _retrieve_for(cfg, conn)
             if sources == "irrelevant":
                 retrieve = irrelevant_sources(chosen, retrieve, cfg.seed)
+            elif sources == "near-miss":
+                top_k = cfg.retrieval.top_k
+                retrieve = without_answer_cases(chosen, retrieve, top_k, depth=top_k * 5)
             items = run_questions(
                 chosen,
                 names,
@@ -984,6 +942,28 @@ def eval_score_judgments(
         raise typer.Exit(code=1) from exc
     _emit_json(scores)
     console.print(f"Run record: {save_run(cfg, 'eval score-judgments', scores)}")
+
+
+@eval_app.command("agreement")
+def eval_agreement(
+    first: Path = typer.Argument(..., help="One judge's copy of the sheet."),
+    second: Path = typer.Argument(..., help="The other judge's copy of the same sheet."),
+) -> None:
+    """Agreement between two judges on the rows both judged, as Cohen's kappa."""
+    from unnamed.eval.generation import judge_agreement
+    from unnamed.runs import save_run
+
+    cfg = state.config()
+    try:
+        result = judge_agreement(first, second)
+    except (FileNotFoundError, ValueError) as exc:
+        console.print(f"[red]{escape(str(exc))}[/red]")
+        raise typer.Exit(code=1) from exc
+    _emit_json(result)
+    if result["items"] == 0:
+        console.print("[yellow]No row was judged in both sheets.[/yellow]")
+        raise typer.Exit(code=1)
+    console.print(f"Run record: {save_run(cfg, 'eval agreement', result)}")
 
 
 def _question_retrievers(cfg: Config, conn: Any) -> dict[str, Any]:

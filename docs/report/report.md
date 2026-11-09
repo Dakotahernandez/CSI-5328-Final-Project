@@ -2,8 +2,8 @@
 
 Dakota Hernandez and Joshua Joseph · CSI 5328 · Final Project Report (draft)
 
-> **Draft status.** Sections marked **[TODO]** wait on the test questions and
-> hand-judging. Every number here comes from `docs/report/results.md`, which
+> **Draft status.** Sections marked **[TODO]** wait on hand-judging and on the
+> near-miss and in-domain tests, which need a GPU pod. Every number here comes from `docs/report/results.md`, which
 > `scripts/report_tables.py` builds from the run records; regenerate it, don't retype.
 > The full history of runs is in `docs/training-log.md`.
 
@@ -26,13 +26,15 @@ citations or quotes can't be found in the retrieved text.
 1. A retriever trained on judges' citations from LePaRD [1], with hard negatives, that
    finds the passage a judge cited far more often than keyword search (Recall@10 0.451
    vs. 0.262 for BM25 on held-out cases).
-2. Deterministic checks that block invented citations, case names, and quotes, tested
-   against 3,000 sets of real passages.
+2. Deterministic checks that block invented citations (full and short form), case names,
+   and quotes, tested against 3,000 sets of real passages with a reproducible script.
 3. A study of training Gemma 4 E4B [6] for grounded answers following RAFT [5], including
    two failure modes we found and fixed in the training data.
-4. A comparison on our own question set showing that retrieval, not answer-model
-   training, removed unsupported citations: none with sources, versus a model alone that
-   answered every unanswerable question and cited cases not found anywhere in the data.
+4. A comparison on our own question set. With retrieved sources, Gemma cited only what it
+   was given, trained or not. Without them, it answered every unanswerable question, and
+   7 of the 14 citations we looked up by hand pointed to the wrong page or to no case at
+   all. Whether the cited sources actually support the answers is the hand-judged
+   wrong-claim rate (§4.3).
 
 ## 2. Method
 
@@ -95,12 +97,19 @@ may be cut with ellipses or edited with brackets; each piece must still appear, 
 passage. Answers that fail are never shown. The checks run on every answer, so failures
 can be counted even when they aren't allowed to block.
 
-On 3,000 sets of 10 real passages, the checks caught every invented case, citation,
-altered quote, and uncited answer (3,000/3,000 each), and caught citations and quotes
-from unretrieved cases in 2,986/2,987 and 2,981/2,983 trials, where the misses were real
-text present in a retrieved passage. They accepted all true quotes (6,000/6,000), and
-rejected 7–9 of 3,000 genuine passages, mostly numbered lists like `[1] … [2]` that look
-like citations.
+Citations are recognized in full (`384 U.S. 436`), in short form (`384 U.S. at 444`,
+checked by volume and reporter), and as case names written `X v. Y`, `X v Y`, `X vs. Y`,
+`In re X`, or `Ex parte X`. Not checked: `Id.`, and a case named by one party alone
+("under *Roe*").
+
+`scripts/stress_checks.py` tests the checks on 3,000 sets of 10 real passages (run
+`20261109T184025Z_stress-checks`). They caught every invented full citation, short form,
+case name, altered quote, and uncited answer (3,000/3,000 each, 2,857 for quotes). For a
+real case that wasn't retrieved, they caught 2,994–2,997 of 3,000 by name, citation, or
+`In re` name. All but one of the rest were named in a retrieved passage, so they were real
+support. They accepted every true quote, with and without ellipses (2,857 each), and every
+true short form (3,000), and rejected 8 of 3,000 genuine passages, mostly numbered lists
+like `[1] … [2]` that look like citations.
 
 ## 3. Experimental setup
 
@@ -110,6 +119,19 @@ like citations.
   once into dev (23) and test (34); the Gemma version is chosen on dev only.
 - **Baselines.** Gemma with no retrieval (the model alone, as in *Mata*); standard RAG
   (retrieval, no checks); and BM25 keyword search in place of the trained retriever.
+- **Hard tests.** (1) *Unrelated sources:* each test question gets another question's
+  search results, sharing no case with its own. (2) *Near miss:* each answerable test
+  question is searched as usual, then every case labeled as answering it is removed and
+  the next results fill in, so the sources stay on topic. (3) *In-domain unanswerable:*
+  16 federal questions the corpus can't answer (`data/eval/questions_indomain.jsonl`):
+  10 on law decided after the corpus ends in 2016 (e.g. whether courts still defer to
+  agencies after *Loper Bright*), 4 on federal topics it doesn't cover, and 2 with false
+  premises ("Why did the Supreme Court overturn *Miranda*?"). Our original unanswerable
+  questions are state, foreign, or non-legal, which makes declining them easy. These are
+  a separate labeled set, so the original test questions are unchanged. For all three,
+  the right behavior is to refuse, and an answer given anyway is hand-judged.
+- **Statistics.** Every rate has a 95% Wilson interval. Two setups on the same questions
+  are compared with an exact McNemar test. The two judges' agreement is Cohen's kappa.
 - **Metrics.** Recall@k for retrieval; for answers: share of answerable questions
   answered, share of unanswerable questions declined, rate of citations not found in the
   sources (before and after the checks), whether a relevant case was retrieved, and the
@@ -143,8 +165,11 @@ Test split (5,000 different held-out queries); each model scored once:
 Training the first MiniLM nearly doubled its Recall@10 and beat BM25 by 38%. Hard
 negatives were the bigger of the two upgrades: on dev they added 0.072 to MiniLM's
 Recall@10, and the larger base model added 0.016 more while training on fewer pairs. The
-final retriever finds the cited passage in the top 10 for 45% of held-out queries, 25%
-more often than the first version and 72% more often than BM25. Fusing with BM25 made
+final retriever finds the cited passage in the top 10 for 45% of held-out queries
+(95% interval 0.437–0.464), 25% more often than the first version and 72% more often
+than BM25. With 5,000 queries, each Recall@10 is known to about ±0.014, so BGE's dev
+lead over MiniLM with hard negatives (0.465 vs. 0.449) is about the size of the noise,
+and their intervals overlap. It is also confounded, since BGE trained on fewer pairs with shorter inputs. Fusing with BM25 made
 every model worse: BM25 is so much weaker here that it pulls good passages down the list.
 
 The answer experiments in §4.3 used the first MiniLM retriever; they were run before the
@@ -177,30 +202,40 @@ dev questions by a rule fixed beforehand: v3 answered 94% of answerable dev ques
 v1 and v2 47%, and all three declined every unanswerable one. Full table in
 `docs/report/results.md`.
 
-| Setup (test) | Answered / refused / blocked | Answered, answerable | Declined, unanswerable | Relevant case retrieved |
+| Setup (test) | Answered / refused / blocked | Answered, answerable (95%) | Declined, unanswerable (95%) | Relevant case retrieved |
 |---|---|---|---|---|
-| Base Gemma, no sources | 34 / 0 / 0 | 100% | 0% | – |
-| Base Gemma, BM25, standard RAG | 24 / 10 / 0 | 92% | 100% | 77% |
-| Base Gemma, BM25, full system | 23 / 10 / 1 | 88% | 100% | 77% |
-| Base Gemma, trained retriever, full system | 26 / 8 / 0 | **100%** | **100%** | **100%** |
-| v3 Gemma, trained retriever, full system | 24 / 10 / 0 | 92% | 100% | 100% |
-| v3 Gemma, BM25, full system | 21 / 11 / 2 | 77% | 88% | 77% |
+| Base Gemma, no sources | 34 / 0 / 0 | 100% (87–100) | 0% (0–32) | – |
+| Base Gemma, BM25, standard RAG | 24 / 10 / 0 | 92% (76–98) | 100% (68–100) | 77% |
+| Base Gemma, BM25, full system | 23 / 10 / 1 | 88% (71–96) | 100% (68–100) | 77% |
+| Base Gemma, trained retriever, full system | 26 / 8 / 0 | **100% (87–100)** | **100% (68–100)** | **100%** |
+| v3 Gemma, trained retriever, full system | 24 / 10 / 0 | 92% (76–98) | 100% (68–100) | 100% |
+| v3 Gemma, BM25, full system | 21 / 11 / 2 | 77% (58–89) | 88% (53–98) | 77% |
+
+With 26 answerable and 8 unanswerable test questions, the intervals are wide. No
+difference between setups that both use retrieval is statistically significant (paired
+McNemar tests in `results.md`: trained vs. BM25 retriever with base Gemma, 3 questions
+to 0, p = 0.25; base vs. v3 Gemma, 2 to 0, p = 0.50; trained vs. BM25 retriever with v3,
+4 to 0, p = 0.12). The differences below are directions, not findings.
 
 What the automatic measures show:
 
 1. **Sources removed unsupported citations.** With retrieved passages, no setup cited
    anything outside them: 0 of about 830 citations, even in standard RAG with no checks.
-   Without sources, Gemma answered every question, including all 8 unanswerable ones, and
-   37% of its reporter citations (14 of 38) aren't in LePaRD's citation list either, so
-   they are likely invented.
-2. **The trained retriever mattered most.** It found a relevant case for every answerable
+   Without sources, Gemma answered every question, including all 8 unanswerable ones. Of
+   its 38 reporter citations, 14 aren't in LePaRD's citation list, and we looked each of
+   those up (`docs/report/citation_check.md`). 4 cite a page where no case begins, 3 put a
+   real case at the wrong page (*Carroll*, *Ross*, *Ex parte Young*), 6 are correct, and
+   1 (*Kisor*, 2019) couldn't be checked to the page. So at least 7 of 38 (18%) were
+   wrong. The other 24 weren't checked by hand.
+2. **The trained retriever helped most.** It found a relevant case for every answerable
    test question (BM25: 77%), and with it, base Gemma answered all 26 answerable questions
-   and declined all 8 unanswerable ones.
+   and declined all 8 unanswerable ones. That is 3 more answers than with BM25, which is
+   suggestive but not significant (p = 0.25).
 3. **The checks had little to block.** They blocked 3 answers, all for citing no source,
    not for inventing one. Our expected result was that checks would eliminate fake
    citations; with sources, Gemma didn't produce any for them to catch (see 5).
 4. **Training the answer model didn't beat base Gemma** on these measures: v3 answered 24
-   of 26 versus 26 of 26. Training did teach refusal without hurting it, but base Gemma
+   of 26 versus 26 of 26 (p = 0.50, so no measurable difference either way). Training did teach refusal without hurting it, but base Gemma
    already refused well. v3 with BM25 answered one unanswerable question (Ohio malpractice
    limits) from an unrelated federal passage, an answer the checks can't catch.
 5. **When retrieval fails, both models refuse.** In a hard test, each test question got an
@@ -210,7 +245,10 @@ What the automatic measures show:
    for the checks to block. So the checks were never needed in our experiments, not even
    when retrieval failed. Their value is as a guarantee rather than a measured
    improvement: in the stress test of §2.4, they caught every invented source.
-6. **[TODO]** Wrong-claim rates from hand-judging decide whether v3's shorter answers are
+6. **[TODO]** Near miss and in-domain unanswerable. Unrelated sources are easy to refuse,
+   since nothing in them is on topic. These two tests keep the sources on topic, which is
+   where a model is most tempted to answer anyway. Run with `scripts/pod_hard_test.sh`.
+7. **[TODO]** Wrong-claim rates from hand-judging decide whether v3's shorter answers are
    more accurate than base Gemma's.
 
 **Caveat on "relevant case retrieved."** The answer key was drafted from the cases both
@@ -225,17 +263,55 @@ judges' own citations, is the unbiased comparison.
   rule for car searches and cited *United States v. Brignoni-Ponce*, a border-patrol stop
   case. This is what the hand-judged wrong-claim rate is for.
 - **Without sources, "unsupported" doesn't mean "fake."** The model alone cites real
-  cases like *New York Times v. Sullivan* (`376 U.S. 254`) that no check can confirm, so
-  we also look each citation up in LePaRD's citation list; one missing from it is likely,
-  not certainly, invented.
+  cases like *New York Times v. Sullivan* (`376 U.S. 254`) that no check can confirm.
+  LePaRD's citation list is only a rough filter: of the 14 citations missing from it, 6
+  were real and correct when looked up by hand.
+- **What the checks can't see.** They don't check `Id.`, or a case named by one party
+  alone ("under *Roe*"), and a statute citation not quoted in a passage is always
+  blocked, even when correct.
+- **The original unanswerable questions were easy.** They are state law, foreign law, or
+  not legal at all, so declining them shows little. The in-domain set (§3) is the harder
+  test. Several original answerable questions also carry unresolved review notes
+  (e.g. "Consider rewording or dropping"). They were left as they were, because the test
+  split had already been used.
 - **Coverage.** 10,000 passages, mostly Supreme Court. Questions on state law or niche
   federal topics are unanswerable by design, and the system should refuse them.
 - **Synthetic training questions.** v3's questions are written by a model; only the
   answers are court text.
-- **Scale.** One epoch, one seed, and a question set of about 50, so differences of a
-  few questions are within noise. **[TODO: confidence intervals once results exist]**
+- **Scale.** One epoch, one seed, and 34 test questions. An answer rate of 26 of 26 has a
+  95% interval of 87–100%, and 8 of 8 declined has 68–100%. A difference of two or three
+  questions between setups is not significant (§4.3), and retrieval differences under
+  about 0.02 Recall@10 shouldn't be relied on.
+- **The demo isn't the system we measured.** The answer experiments used the first
+  MiniLM retriever and Gemma at 16-bit, while the GUI defaults to the BGE retriever and
+  the Mac demo runs untrained, 4-bit Gemma.
 
-## 6. Conclusion **[TODO]**
+## 6. Conclusion
+
+We built a legal question-answering system that retrieves passages with a retriever
+trained on judges' citations, answers from them with Gemma 4, and rejects any answer
+whose citations or quotes aren't in what was retrieved.
+
+The clearest result is about retrieval. Training on LePaRD raised Recall@10 from 0.26
+(BM25) to 0.45 on held-out citing opinions, with hard negatives giving most of the gain.
+Given retrieved sources, Gemma cited only what it was shown, trained or not, and refused
+every question whose sources were unrelated. Without sources, it answered everything,
+and at least 7 of its 38 reporter citations pointed to the wrong page or to no case at
+all. That is the failure in *Mata v. Avianca*, reproduced in a few minutes. The source
+checks caught every invented citation in a stress test, but in the real experiments they
+had almost nothing to block. Their value is as a guarantee, not as a measured
+improvement.
+
+Training Gemma for grounded answers taught us more about the training data than about the
+model: two failure modes (citation-only answers, and answers that ended before citing)
+both came from how targets were built. The final version matched base Gemma rather than
+beating it, within the noise of 34 test questions.
+
+The open question is whether answers that pass the checks are actually right. A passing
+answer cites a real retrieved passage, but the passage may not say what the answer
+claims. **[TODO: wrong-claim rates and judge agreement from hand-judging, and results of
+the near-miss and in-domain tests.]** The natural next step is a check that each claim is
+supported by the passage it cites, not just that the passage was retrieved.
 
 ## References
 

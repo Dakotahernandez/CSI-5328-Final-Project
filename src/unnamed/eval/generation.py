@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from unnamed.eval.gold import is_answerable
+from unnamed.eval.stats import cohen_kappa, wilson
 from unnamed.rag.generate import Generator
 from unnamed.rag.pipeline import answer_question
 from unnamed.rag.results import SearchResult
@@ -74,6 +75,36 @@ def irrelevant_sources(
                 break
         else:
             raise ValueError(f"No unrelated sources for {question['question']!r}")
+    return lambda question: sources[question]
+
+
+def without_answer_cases(
+    questions: list[dict[str, Any]],
+    retrieve: Callable[[str, int], list[SearchResult]],
+    top_k: int,
+    depth: int,
+) -> Callable[[str], list[SearchResult]]:
+    """Search as usual, then drop every passage from a case labeled as answering the
+    question, and fill up with the next results: a near miss.
+
+    Unlike unrelated sources, these stay on topic, which is where a model is most
+    tempted to answer anyway. Only answerable questions have cases to remove, so only
+    they can be used. The answer key isn't complete, so another case may still answer
+    the question: answers here are hand-judged, not assumed wrong.
+    """
+    sources: dict[str, list[SearchResult]] = {}
+    for question in questions:
+        gold = set(question.get("relevant_case_ids") or [])
+        if not gold:
+            raise ValueError(f"{question['question']!r} has no answer cases to remove")
+        kept = [r for r in retrieve(question["question"], depth) if r.case.case_id not in gold]
+        if len(kept) < top_k:
+            raise ValueError(
+                f"Only {len(kept)} results left for {question['question']!r}; raise the depth"
+            )
+        sources[question["question"]] = [
+            r.model_copy(update={"rank": rank}) for rank, r in enumerate(kept[:top_k], 1)
+        ]
     return lambda question: sources[question]
 
 
@@ -237,24 +268,83 @@ def write_judging_sheet(
     return len(shown)
 
 
-def score_judgments(sheet_path: Path, key_path: Path) -> dict[str, dict[str, Any]]:
-    """Wrong-claim rate per arm. A blank or unknown judgment stops the scoring."""
-    key = json.loads(key_path.read_text(encoding="utf-8"))
-    tally: dict[str, Counter[str]] = defaultdict(Counter)
+def _read_judgments(sheet_path: Path, *, require_all: bool) -> dict[str, dict[str, str]]:
+    """Rows of a judging sheet by item. Blank judgments are an error unless allowed."""
+    rows: dict[str, dict[str, str]] = {}
     with sheet_path.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
-            judgment = row["judgment"].strip().lower()
+            judgment = (row.get("judgment") or "").strip().lower()
+            if not judgment and not require_all:
+                continue
             if judgment not in JUDGMENTS:
                 raise ValueError(
                     f"{row['item']}: judgment must be one of {sorted(JUDGMENTS)}, got {judgment!r}"
                 )
-            tally[key[row["item"]]["arm"]][judgment] += 1
-    return {
-        arm: {
-            "judged": sum(counts.values()),
+            rows[row["item"]] = row | {"judgment": judgment}
+    return rows
+
+
+def score_judgments(sheet_path: Path, key_path: Path) -> dict[str, dict[str, Any]]:
+    """Wrong-claim rate per arm, with its 95% interval. A blank or unknown judgment
+    stops the scoring.
+
+    ``correct_answerable`` counts correct answers to answerable questions, so it can be
+    divided by every answerable question asked, refusals included: a setup that refuses
+    everything has no wrong claims, but answers nothing either.
+    """
+    key = json.loads(key_path.read_text(encoding="utf-8"))
+    tally: dict[str, Counter[str]] = defaultdict(Counter)
+    correct_answerable: Counter[str] = Counter()
+    for item, row in _read_judgments(sheet_path, require_all=True).items():
+        arm = key[item]["arm"]
+        tally[arm][row["judgment"]] += 1
+        if row["judgment"] == "correct" and key[item]["answerable"]:
+            correct_answerable[arm] += 1
+    scores: dict[str, dict[str, Any]] = {}
+    for arm, counts in tally.items():
+        judged = sum(counts.values())
+        # Partly wrong is still wrong for someone relying on the answer.
+        wrong = counts["wrong"] + counts["partial"]
+        scores[arm] = {
+            "judged": judged,
             **{name: counts[name] for name in sorted(JUDGMENTS)},
-            # Partly wrong is still wrong for someone relying on the answer.
-            "wrong_claim_rate": (counts["wrong"] + counts["partial"]) / sum(counts.values()),
+            "wrong_claim_rate": wrong / judged,
+            "wrong_claim_rate_ci": wilson(wrong, judged),
+            "correct_answerable": correct_answerable[arm],
         }
-        for arm, counts in tally.items()
+    return scores
+
+
+def judge_agreement(first_path: Path, second_path: Path) -> dict[str, Any]:
+    """Compare two judges' copies of one sheet on the items both judged.
+
+    Reports raw agreement, Cohen's kappa over the three labels, kappa for the
+    wrong-claim decision alone (partial and wrong together, as scored), and each
+    disagreement, so the judges can settle what the rules mean.
+    """
+    first = _read_judgments(first_path, require_all=False)
+    second = _read_judgments(second_path, require_all=False)
+    both = sorted(first.keys() & second.keys())
+    a = [first[item]["judgment"] for item in both]
+    b = [second[item]["judgment"] for item in both]
+
+    def wrong(labels: list[str]) -> list[str]:
+        return ["right" if label == "correct" else "wrong" for label in labels]
+
+    return {
+        "items": len(both),
+        "agreement": _rate(sum(x == y for x, y in zip(a, b, strict=True)), len(both)),
+        "kappa": cohen_kappa(a, b),
+        "kappa_wrong_claim": cohen_kappa(wrong(a), wrong(b)),
+        "disagreements": [
+            {
+                "item": item,
+                "first": first[item]["judgment"],
+                "second": second[item]["judgment"],
+                "first_note": first[item].get("note", ""),
+                "second_note": second[item].get("note", ""),
+            }
+            for item in both
+            if first[item]["judgment"] != second[item]["judgment"]
+        ],
     }

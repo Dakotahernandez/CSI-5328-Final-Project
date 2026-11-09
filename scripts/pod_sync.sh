@@ -13,6 +13,9 @@ pod() {
 export COPYFILE_DISABLE=1
 
 pod "mkdir -p /workspace/project"
+# The pod gets no .git, so run records there read the revision from this file.
+dirty=$([ -n "$(git status --porcelain)" ] && echo true || echo false)
+printf '{"commit": "%s", "dirty": %s}\n' "$(git rev-parse --short HEAD)" "$dirty" > .revision.json
 tar czf - --no-mac-metadata \
   --exclude .git --exclude .venv --exclude frontend/node_modules --exclude frontend/dist \
   --exclude data/raw --exclude data/processed --exclude 'data/unnamed.db*' \

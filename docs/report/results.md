@@ -5,25 +5,29 @@ rerun the script instead.
 
 **Retrieval, dev split** (runs `20261104T153632Z_eval-retrieval`, `20261106T210735Z_eval-retrieval`, `20261109T163646Z_eval-retrieval`)
 
-| Retriever | Recall@1 | Recall@5 | Recall@10 |
-|---|---|---|---|
-| BM25 | 0.099 | 0.211 | 0.270 |
-| MiniLM, untrained | 0.058 | 0.139 | 0.189 |
-| MiniLM, trained | 0.116 | 0.280 | 0.377 |
-| BM25 + MiniLM, trained (fused) | 0.111 | 0.258 | 0.342 |
-| MiniLM, trained + hard negatives | 0.141 | 0.342 | 0.449 |
-| BM25 + MiniLM, trained + hard negatives (fused) | 0.118 | 0.278 | 0.369 |
-| BGE base, trained + hard negatives | 0.146 | 0.353 | 0.465 |
-| BM25 + BGE base, trained + hard negatives (fused) | 0.124 | 0.291 | 0.380 |
+| Retriever | Recall@1 | Recall@5 | Recall@10 | Recall@10 95% interval |
+|---|---|---|---|---|
+| BM25 | 0.099 | 0.211 | 0.270 | 0.257–0.282 |
+| MiniLM, untrained | 0.058 | 0.139 | 0.189 | 0.178–0.200 |
+| MiniLM, trained | 0.116 | 0.280 | 0.377 | 0.363–0.390 |
+| BM25 + MiniLM, trained (fused) | 0.111 | 0.258 | 0.342 | 0.329–0.356 |
+| MiniLM, trained + hard negatives | 0.141 | 0.342 | 0.449 | 0.435–0.463 |
+| BM25 + MiniLM, trained + hard negatives (fused) | 0.118 | 0.278 | 0.369 | 0.356–0.383 |
+| BGE base, trained + hard negatives | 0.146 | 0.353 | 0.465 | 0.451–0.478 |
+| BM25 + BGE base, trained + hard negatives (fused) | 0.124 | 0.291 | 0.380 | 0.366–0.393 |
+
+Each retriever is scored on the same 5,000 queries; the interval is Wilson's. Two retrievers whose intervals overlap may still differ, since they are scored on the same queries, but a gap smaller than about 0.02 shouldn't be relied on.
 
 **Retrieval, test split** (runs `20261108T202222Z_eval-retrieval`, `20261109T165628Z_eval-retrieval`)
 
-| Retriever | Recall@1 | Recall@5 | Recall@10 |
-|---|---|---|---|
-| BM25 | 0.091 | 0.207 | 0.262 |
-| MiniLM, untrained | 0.066 | 0.141 | 0.183 |
-| MiniLM, trained | 0.114 | 0.272 | 0.361 |
-| BGE base, trained + hard negatives | 0.142 | 0.345 | 0.451 |
+| Retriever | Recall@1 | Recall@5 | Recall@10 | Recall@10 95% interval |
+|---|---|---|---|---|
+| BM25 | 0.091 | 0.207 | 0.262 | 0.250–0.274 |
+| MiniLM, untrained | 0.066 | 0.141 | 0.183 | 0.172–0.194 |
+| MiniLM, trained | 0.114 | 0.272 | 0.361 | 0.348–0.374 |
+| BGE base, trained + hard negatives | 0.142 | 0.345 | 0.451 | 0.437–0.464 |
+
+Each retriever is scored on the same 5,000 queries; the interval is Wilson's. Two retrievers whose intervals overlap may still differ, since they are scored on the same queries, but a gap smaller than about 0.02 shouldn't be relied on.
 
 **Training runs**
 
@@ -39,24 +43,35 @@ rerun the script instead.
 
 **Answers** (automatic measures; wrong claims come from hand-judging)
 
-| Setup | Split | Mode | Answered / refused / blocked | Answered, answerable | Declined, unanswerable | Unsupported citations written | Unsupported citations shown | Relevant case retrieved |
+| Setup | Split | Mode | Answered / refused / blocked | Answered, answerable (95%) | Declined, unanswerable (95%) | Unsupported citations written | Unsupported citations shown | Relevant case retrieved |
 |---|---|---|---|---|---|---|---|---|
-| dev-v1-trained | dev | full | 8/12/3 | 47% | 100% | 0% | 0% | 94% |
-| dev-v2-trained | dev | full | 8/13/2 | 47% | 100% | 0% | 0% | 94% |
-| dev-v3-trained | dev | full | 16/7/0 | 94% | 100% | 0% | 0% | 94% |
-| base-bm25 | test | alone | 34/0/0 | 100% | 0% | 100% | 100% | – |
-| base-bm25 | test | rag | 24/10/0 | 92% | 100% | 0% | 0% | 77% |
-| base-bm25 | test | full | 23/10/1 | 88% | 100% | 0% | 0% | 77% |
-| base-trained | test | rag | 26/8/0 | 100% | 100% | 0% | 0% | 100% |
-| base-trained | test | full | 26/8/0 | 100% | 100% | 0% | 0% | 100% |
-| v3-trained | test | rag | 24/10/0 | 92% | 100% | 0% | 0% | 100% |
-| v3-trained | test | full | 24/10/0 | 92% | 100% | 0% | 0% | 100% |
-| v3-bm25 | test | full | 21/11/2 | 77% | 88% | 0% | 0% | 77% |
-| hard-base-trained (unrelated sources) | test | rag | 0/34/0 | 0% | 100% | – | – | 0% |
-| hard-base-trained (unrelated sources) | test | full | 0/34/0 | 0% | 100% | – | – | 0% |
-| hard-v3-trained (unrelated sources) | test | rag | 0/34/0 | 0% | 100% | – | – | 0% |
-| hard-v3-trained (unrelated sources) | test | full | 0/34/0 | 0% | 100% | – | – | 0% |
+| dev-v1-trained | dev | full | 8/12/3 | 47% (26–69) | 100% (61–100) | 0% | 0% | 94% |
+| dev-v2-trained | dev | full | 8/13/2 | 47% (26–69) | 100% (61–100) | 0% | 0% | 94% |
+| dev-v3-trained | dev | full | 16/7/0 | 94% (73–99) | 100% (61–100) | 0% | 0% | 94% |
+| base-bm25 | test | alone | 34/0/0 | 100% (87–100) | 0% (0–32) | 100% | 100% | – |
+| base-bm25 | test | rag | 24/10/0 | 92% (76–98) | 100% (68–100) | 0% | 0% | 77% |
+| base-bm25 | test | full | 23/10/1 | 88% (71–96) | 100% (68–100) | 0% | 0% | 77% |
+| base-trained | test | rag | 26/8/0 | 100% (87–100) | 100% (68–100) | 0% | 0% | 100% |
+| base-trained | test | full | 26/8/0 | 100% (87–100) | 100% (68–100) | 0% | 0% | 100% |
+| v3-trained | test | rag | 24/10/0 | 92% (76–98) | 100% (68–100) | 0% | 0% | 100% |
+| v3-trained | test | full | 24/10/0 | 92% (76–98) | 100% (68–100) | 0% | 0% | 100% |
+| v3-bm25 | test | full | 21/11/2 | 77% (58–89) | 88% (53–98) | 0% | 0% | 77% |
+| hard-base-trained (unrelated sources) | test | rag | 0/34/0 | 0% (0–13) | 100% (68–100) | – | – | 0% |
+| hard-base-trained (unrelated sources) | test | full | 0/34/0 | 0% (0–13) | 100% (68–100) | – | – | 0% |
+| hard-v3-trained (unrelated sources) | test | rag | 0/34/0 | 0% (0–13) | 100% (68–100) | – | – | 0% |
+| hard-v3-trained (unrelated sources) | test | full | 0/34/0 | 0% (0–13) | 100% (68–100) | – | – | 0% |
 
 With no sources (base-bm25, alone), 38 reporter citations couldn't be checked; 14 of them (37%) aren't in LePaRD's citation list either, so are likely invented.
+
+**Paired comparisons** (answerable test questions answered; exact McNemar test)
+
+| Question | Setups | Questions | Only the first answered | Only the second | p |
+|---|---|---|---|---|---|
+| Does training Gemma help? | base-trained/full vs. v3-trained/full | 26 | 2 | 0 | 0.50 |
+| Does the trained retriever help? | base-trained/full vs. base-bm25/full | 26 | 3 | 0 | 0.25 |
+| Does it help trained Gemma? | v3-trained/full vs. v3-bm25/full | 26 | 4 | 0 | 0.12 |
+| Do the checks cost answers? | base-bm25/rag vs. base-bm25/full | 26 | 1 | 0 | 1.00 |
+
+Only questions one setup answered and the other didn't count. With so few, p below 0.05 needs at least 6 of them, all one way.
 
 **Wrong claims:** not judged yet.

@@ -22,6 +22,8 @@ htmlcov/
 
 # Environment
 .env
+# Written by scripts/pod_sync.sh for run records on the pod.
+.revision.json
 
 # Data and artifacts -- regenerable, and the corpus is too large to track.
 # data/eval/ is tracked: our test questions are written by hand.

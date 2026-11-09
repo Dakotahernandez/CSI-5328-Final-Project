@@ -14,7 +14,6 @@ paths:
   database: data/unnamed.db
   artifacts: artifacts
   vectors: artifacts/vectors
-  manifest: artifacts/manifest.json
   models: artifacts/models
   runs: artifacts/runs
 
@@ -26,38 +25,12 @@ data:
   lepard_rows: top_10000_data.csv.gz
 
 # ---------------------------------------------------------------------------
-# Embedding
+# Embedding: the retriever's base model, before training. Passages are LePaRD's own,
+# not chunked here, and 10,000 are few enough to search exactly without an index.
 # ---------------------------------------------------------------------------
-chunking:
-  # Bump `version` whenever the chunker's behaviour changes: it is folded into
-  # chunk_hash, so a bump correctly invalidates the manifest.
-  version: 1
-  target_tokens: 512
-  overlap_tokens: 80
-  min_tokens: 64
-  max_tokens: 640
-  prefer_paragraph_boundaries: true
-
 embedding:
   model: sentence-transformers/all-MiniLM-L6-v2
-  dim: 384
-  batch_size: 64
   device: auto                 # auto | cpu | cuda | mps
-  normalize: true
-  pooling: mean
-  max_seq_length: 512
-
-index:
-  type: hnsw                   # hnsw | ivf
-  metric: inner_product        # vectors are L2-normalized, so this is cosine
-  hnsw:
-    m: 32
-    ef_construction: 200
-    ef_search: 128
-  ivf:
-    nlist: 1024
-    nprobe: 16
-    auto_switch_threshold: 100000
 
 # ---------------------------------------------------------------------------
 # Retrieval / generation
