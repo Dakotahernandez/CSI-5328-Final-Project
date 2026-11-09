@@ -1,0 +1,6 @@
+# Retriever candidate: the same MiniLM, trained with hard negatives.
+train:
+  retriever:
+    hard_negatives: true
+    batch_size: 128
+    output: artifacts/models/retriever_minilm_hn

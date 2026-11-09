@@ -66,8 +66,10 @@ retrieval:
   # dense: the trained retriever (falls back to embedding.model if not trained yet).
   # bm25: the keyword baseline.
   mode: dense                  # dense | bm25
-  # null: the trained retriever if it exists, otherwise embedding.model.
-  dense_model: null
+  # The retriever upgraded on Nov 9: BGE base trained with hard negatives (test Recall@10
+  # 0.451 vs 0.361 for the first MiniLM). null: train.retriever.output if it exists,
+  # otherwise embedding.model.
+  dense_model: artifacts/models/retriever_bge_hn
   top_k: 10
   # Words BM25 ignores, so "What is hearsay?" searches for hearsay rather than
   # for "what". Lucene's standard English list plus question words.
@@ -123,6 +125,14 @@ train:
     learning_rate: 0.00002
     warmup_ratio: 0.1
     output: artifacts/models/retriever
+    # null: start from embedding.model.
+    base_model: null
+    max_seq_length: null
+    # Train against close-but-wrong passages mined by `train mine-negatives` from
+    # ranks [low, high) of the retriever in negatives_from.
+    hard_negatives: false
+    negatives_from: artifacts/models/retriever
+    negative_ranks: [5, 30]
   generator:
     # E4B needs about 17 GB at 16-bit, more than a 16 GB card, so training uses 4-bit.
     quantize_4bit: true
@@ -131,6 +141,10 @@ train:
     # Answers with fewer words than this outside their citations are dropped. Without
     # it, trained Gemma learned to answer with citations alone (docs/training-log.md).
     min_answer_words: 25
+    # question: train on a plain question written for each example by base Gemma
+    # (`train write-questions`), which matches how Gemma is used. opinion: train on the
+    # opinion text before the answer, which taught Gemma to cite too little and too late.
+    context: question
     sources: 5
     source_chars: 800
     context_chars: 1500

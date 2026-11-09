@@ -29,7 +29,7 @@ PATTERN = load_config().verify.citation_markers.pattern
 
 
 def _generator_cfg(**changes):
-    return load_config().train.generator.model_copy(update=changes)
+    return load_config().train.generator.model_copy(update={"context": "opinion", **changes})
 
 
 def _retriever_cfg(**changes):
@@ -223,3 +223,80 @@ def test_answers_that_are_mostly_citations_are_dropped(tmp_path):
     summary = prepare_examples(rows, tmp_path / "out.jsonl", _generator_cfg(), PATTERN, SEED)
     assert summary["answerable"] == 0
     assert summary["dropped_too_short"] > 30
+
+
+def test_question_context_replaces_the_opinion_and_skips_rows_without_one(tmp_path):
+    rows = tmp_path / "rows.jsonl"
+    lines = [
+        ROW
+        | {
+            "gold_text": f"The court relied on {i} U.S. 1 for this rule, which "
+            "explains in detail what the parties must show before the court can act.",
+            "citations": [[f"{i} U.S. 1", "x"]],
+            "short_citations": [f"{i} U.S. 1\n\nText {i}."],
+        }
+        for i in range(40)
+    ]
+    rows.write_text("\n".join(json.dumps(line) for line in lines) + "\n")
+    questions = {i: f"What must parties show, number {i}?" for i in range(0, 40, 2)}
+    out = tmp_path / "out.jsonl"
+    cfg = _generator_cfg(context="question", min_answer_words=0)
+    summary = prepare_examples(rows, out, cfg, PATTERN, SEED, questions)
+    assert summary["skipped_no_question"] == 20
+    written = [json.loads(line) for line in out.read_text().splitlines()]
+    assert written
+    for example in written:
+        assert "What must parties show, number" in example["prompt"]
+        assert "END OF CONTEXT" not in example["prompt"]
+
+
+class _Ranker:
+    """Ranks the passages in a fixed order for every query."""
+
+    def __init__(self, order):
+        self.order = order
+
+    def rank_all(self, queries, k):
+        return [self.order[:k] for _ in queries]
+
+
+def test_hard_negatives_skip_top_ranks_and_the_cited_case():
+    from unnamed.train.retriever import mine_negatives
+
+    order = ["p0", "p1", "same_case", "p3", "p4", "p5"]
+    case_of = {"p0": "a", "p1": "b", "same_case": "own", "p3": "c", "p4": "d", "p5": "e",
+               "cited": "own"}
+    texts = {pid: f"text {pid}" for pid in case_of}
+    pairs = [{"query": f"q{i}", "passage_id": "cited", "passage": "x"} for i in range(30)]
+    cfg = _retriever_cfg(negative_ranks=(2, 6))
+    mined, skipped = mine_negatives(pairs, _Ranker(order), case_of, texts, cfg, SEED)
+    assert skipped == 0 and len(mined) == 30
+    chosen = {pair["negative_id"] for pair in mined}
+    assert chosen <= {"p1", "p3", "p4", "p5"}
+    assert all(pair["negative"] == texts[pair["negative_id"]] for pair in mined)
+
+
+def test_pair_without_any_usable_negative_is_skipped():
+    from unnamed.train.retriever import mine_negatives
+
+    case_of = {"p0": "own", "p1": "own", "cited": "own"}
+    pairs = [{"query": "q", "passage_id": "cited", "passage": "x"}]
+    mined, skipped = mine_negatives(
+        pairs, _Ranker(["p0", "p1"]), case_of, dict.fromkeys(case_of, "t"),
+        _retriever_cfg(negative_ranks=(1, 3)), SEED,
+    )
+    assert mined == [] and skipped == 1
+
+
+def test_negative_ranks_must_be_ordered():
+    with pytest.raises(Exception, match="negative_ranks"):
+        _retriever_cfg().model_validate({**_retriever_cfg().model_dump(), "negative_ranks": [9, 3]})
+
+
+def test_reciprocal_rank_fusion_rewards_agreement():
+    from unnamed.eval.retrieval import reciprocal_rank_fusion
+
+    fused = reciprocal_rank_fusion([["a", "b", "c"], ["b", "d", "a"]], top=3)
+    assert fused[0] == "b"
+    assert set(fused) <= {"a", "b", "c", "d"}
+    assert fused.index("b") < fused.index("d")

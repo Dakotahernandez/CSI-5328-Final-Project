@@ -157,6 +157,10 @@ same `-e` option to `unnamed serve`. The baselines are `--no-retrieval` and `--n
 
 ## Write the test questions
 
+A draft set of 57 questions, with the cases that answer each, is in
+`data/eval/draft_questions.jsonl` (readable version: `data/eval/draft_questions.md`).
+Review it, then copy the approved lines into `data/eval/questions.jsonl`, or write your own:
+
 Type questions one at a time. For each, the helper shows the cases BM25 and the trained
 retriever find, and you pick the ones that answer it, type `none` if no case here can,
 or `find NAME` to look a case up by name:
@@ -184,9 +188,9 @@ and port from the pod's "SSH over exposed TCP" line. This also sets the pod up:
 scripts/pod_sync.sh HOST PORT
 ```
 
-On the pod, run every experiment, about an hour on an A40. It scores the retriever on its
-test split, answers the test questions with each Gemma version and retriever, and builds
-one blind judging sheet:
+On the pod, run every experiment, about an hour on an A40. It chooses the Gemma version on
+the dev questions, answers the test questions with base Gemma and that version using each
+retriever, and builds one blind judging sheet:
 
 ```bash
 cd /workspace/project && tmux new -s exp "bash scripts/pod_experiments.sh 2>&1 | tee logs/experiments.log"
@@ -197,6 +201,16 @@ Back on the Mac, copy the results home, and only then stop the pod:
 ```bash
 scripts/pod_fetch.sh HOST PORT
 ```
+
+## Report tables
+
+Every result table in the report comes from the run records:
+
+```bash
+.venv/bin/python scripts/report_tables.py
+```
+
+It writes `docs/report/results.md`. The report draft is `docs/report/report.md`.
 
 ## Score answers
 

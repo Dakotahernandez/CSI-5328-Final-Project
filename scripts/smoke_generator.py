@@ -18,6 +18,7 @@ from peft import PeftModel
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
 from unnamed.config import load_config
+from unnamed.rag.generate import generate_batch
 from unnamed.train.generator import train_generator
 
 
@@ -76,7 +77,13 @@ def main() -> int:
         ids = tokenizer("Hello", return_tensors="pt")
         output = reloaded.generate(**ids, max_new_tokens=3, do_sample=False)
         assert output.shape[1] > ids["input_ids"].shape[1]
-    print(f"OK: {len(trainable)} LoRA tensors trained, base frozen, adapter reloaded and generates")
+        short = cfg.generation.model_copy(update={"max_new_tokens": 3})
+        replies = generate_batch(reloaded, tokenizer, ["Hi", "A longer prompt here"], short)
+        assert len(replies) == 2 and all(isinstance(reply, str) for reply in replies)
+    print(
+        f"OK: {len(trainable)} LoRA tensors trained, base frozen, adapter reloaded, "
+        "generates one and several prompts"
+    )
     return 0
 
 

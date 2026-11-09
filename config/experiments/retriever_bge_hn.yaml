@@ -1,0 +1,11 @@
+# Retriever candidate: a larger base model (BGE base, about 110M parameters, 768
+# dimensions) trained with hard negatives. Fewer pairs and shorter inputs keep it to
+# about an hour on an A40; queries and passages are mostly well under 256 tokens.
+train:
+  retriever:
+    base_model: BAAI/bge-base-en-v1.5
+    hard_negatives: true
+    batch_size: 64
+    max_seq_length: 256
+    max_train_pairs: 200000
+    output: artifacts/models/retriever_bge_hn

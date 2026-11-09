@@ -187,6 +187,25 @@ class RetrieverTrainConfig(_Base):
     learning_rate: float = Field(2e-5, gt=0)
     warmup_ratio: float = Field(0.1, ge=0.0, lt=1.0)
     output: Path = Path("artifacts/models/retriever")
+    # None: start from embedding.model.
+    base_model: str | None = None
+    # None: the base model's own limit.
+    max_seq_length: int | None = Field(None, gt=0)
+    # Train against a close-but-wrong passage per query, mined by `train mine-negatives`.
+    hard_negatives: bool = False
+    # The retriever that mines them, and which of its ranks to draw from. Skipping the
+    # top ranks avoids passages that really answer the query but weren't the one cited.
+    negatives_from: Path = Path("artifacts/models/retriever")
+    negative_ranks: tuple[int, int] = (5, 30)
+
+    @model_validator(mode="after")
+    def _ranks_ordered(self) -> RetrieverTrainConfig:
+        low, high = self.negative_ranks
+        if not 1 <= low < high:
+            raise ValueError(
+                "train.retriever.negative_ranks must be [low, high] with 1 <= low < high"
+            )
+        return self
 
 
 class GeneratorTrainConfig(_Base):
@@ -194,6 +213,9 @@ class GeneratorTrainConfig(_Base):
     oracle_fraction: float = Field(0.8, gt=0.0, lt=1.0)
     # Answers explaining less than this, outside their citations, are dropped.
     min_answer_words: int = Field(25, ge=0)
+    # question: a plain question written for each example (train write-questions).
+    # opinion: the opinion text before the answer, as CLERC gives it.
+    context: Literal["question", "opinion"] = "question"
     sources: int = Field(5, gt=0)
     source_chars: int = Field(800, gt=0)
     context_chars: int = Field(1500, gt=0)

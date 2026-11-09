@@ -1,16 +1,17 @@
 """HTTP API behind the React GUI.
 
 The GUI only talks to these routes. A machine with no model set up says so
-rather than returning a made-up answer, and an answer the checks reject is never
-sent, not even inside the response.
+rather than returning a made-up answer. An answer the checks reject is never sent:
+only the citations and quotes that failed are, labeled as failures.
 """
 
 from __future__ import annotations
 
+import json
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -66,6 +67,15 @@ def generator(cfg: Annotated[Config, Depends(config)]) -> Generator | None:
     return _cached_generator(cfg.model_dump_json())
 
 
+def _public(result: AnswerResult) -> AnswerResult:
+    """What a person may see: no raw answer, and no answer text inside a problem."""
+    problems = [
+        problem.model_copy(update={"text": ""}) if problem.kind == "no_citation" else problem
+        for problem in result.problems
+    ]
+    return result.model_copy(update={"raw_answer": None, "problems": problems})
+
+
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "version": __version__, "disclaimer": DISCLAIMER}
@@ -80,18 +90,89 @@ def ask(
     if model is None:
         raise HTTPException(status_code=503, detail="No answering model is set up on this machine.")
     try:
-        return answer_question(
+        return _public(answer_question(
             request.question,
             model,
             lambda question: _search(cfg, question),
             refusal=cfg.train.generator.refusal,
             marker_pattern=cfg.verify.citation_markers.pattern,
             use_checks=cfg.verify.citation_markers.enabled,
-        )
+        ))
     except GeneratorError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except FileNotFoundError as exc:
         raise HTTPException(status_code=503, detail="The database has not been set up.") from exc
+
+
+class ArmAnswer(BaseModel):
+    arm: str
+    result: AnswerResult
+
+
+class CompareResponse(BaseModel):
+    question: str
+    arms: list[ArmAnswer]
+
+
+# The three ways the report compares: the model alone, standard RAG, and the full system.
+COMPARE_ARMS = (("alone", False, False), ("rag", True, False), ("full", True, True))
+
+
+@app.post(
+    "/api/compare",
+    response_model=CompareResponse,
+    response_model_exclude={"arms": {"__all__": {"result": {"raw_answer"}}}},
+)
+def compare(
+    request: AskRequest,
+    cfg: Annotated[Config, Depends(config)],
+    model: Annotated[Generator | None, Depends(generator)],
+) -> CompareResponse:
+    """One question through each arm. Slow: the model writes three answers."""
+    if model is None:
+        raise HTTPException(status_code=503, detail="No answering model is set up on this machine.")
+    sources = _search(cfg, request.question)
+    arms: list[ArmAnswer] = []
+    try:
+        for name, retrieval, checks in COMPARE_ARMS:
+            result = answer_question(
+                request.question,
+                model,
+                (lambda _question: sources) if retrieval else None,
+                refusal=cfg.train.generator.refusal,
+                marker_pattern=cfg.verify.citation_markers.pattern,
+                use_checks=checks,
+            )
+            arms.append(ArmAnswer(arm=name, result=_public(result)))
+    except GeneratorError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return CompareResponse(question=request.question, arms=arms)
+
+
+@app.get("/api/results")
+def results(cfg: Annotated[Config, Depends(config)]) -> dict[str, Any]:
+    """Headline numbers from the saved run records, newest first."""
+    from unnamed.runs import list_runs
+
+    def read(path: Path) -> dict[str, Any]:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        return {"run_id": record["run_id"], "created_at": record["created_at"],
+                **record["results"]}
+
+    generation = []
+    for path in list_runs(cfg, "eval generation"):
+        record = read(path)
+        record.pop("items", None)
+        generation.append(record)
+    return {
+        "retrieval": [read(path) for path in list_runs(cfg, "eval retrieval")],
+        "generation": generation,
+        "training": [
+            {"command": command, **read(path)}
+            for command in ("train retriever", "train generator")
+            for path in list_runs(cfg, command)
+        ],
+    }
 
 
 @app.post("/api/search", response_model=SearchResponse)

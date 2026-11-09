@@ -54,3 +54,47 @@ export const ask = (question: string) => postQuestion<AnswerResult>("/api/ask", 
 export const search = (question: string) => postQuestion<SearchResponse>("/api/search", question);
 export const getCase = (caseId: string) =>
   request<CaseDetail>(`/api/cases/${encodeURIComponent(caseId)}`);
+
+export type CompareResponse = {
+  question: string;
+  arms: { arm: "alone" | "rag" | "full"; result: AnswerResult }[];
+};
+export const compare = (question: string) => postQuestion<CompareResponse>("/api/compare", question);
+
+type Rate = number | null;
+export type RetrievalRun = {
+  run_id: string;
+  split: string;
+  scores: Record<string, Record<string, number>>;
+};
+export type GenerationRun = {
+  run_id: string;
+  label: string;
+  split: string | null;
+  questions?: string;
+  summary: Record<
+    string,
+    {
+      questions: number;
+      status: Record<string, number>;
+      answered_when_answerable: Rate;
+      declined_when_unanswerable: Rate;
+      unsupported_citation_rate_written: Rate;
+      unsupported_citation_rate_shown: Rate;
+      relevant_case_retrieved: Rate;
+    }
+  >;
+};
+export type TrainingRun = {
+  run_id: string;
+  command: string;
+  training_loss: number;
+  examples?: number;
+  pairs?: number;
+};
+export type Results = {
+  retrieval: RetrievalRun[];
+  generation: GenerationRun[];
+  training: TrainingRun[];
+};
+export const getResults = () => request<Results>("/api/results");

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -124,6 +126,7 @@ def test_rejected_answer_text_never_leaves_the_server(tmp_path):
     assert body["answer"] is None
     assert "raw_answer" not in body
     assert body["problems"]
+    assert "See Smith" not in json.dumps(body)
 
 
 def test_model_failure_is_reported(tmp_path):
@@ -174,3 +177,50 @@ def test_missing_frontend_build_is_not_an_error(tmp_path):
     target = FastAPI()
     mount_frontend(target, tmp_path / "absent")
     assert TestClient(target).get("/").status_code == 404
+
+
+def test_compare_runs_all_three_arms_and_never_sends_blocked_text(tmp_path):
+    _use_database(_seeded_database(tmp_path))
+    app.dependency_overrides[generator] = lambda: _Model("See Smith v. Jones, 123 F.3d 456.")
+    try:
+        response = client.post("/api/compare", json={"question": "What is hearsay?"})
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 200
+    arms = {arm["arm"]: arm["result"] for arm in response.json()["arms"]}
+    assert list(arms) == ["alone", "rag", "full"]
+    assert arms["alone"]["status"] == "answered" and arms["alone"]["sources"] == []
+    assert arms["rag"]["status"] == "answered"
+    assert arms["full"]["status"] == "blocked" and arms["full"]["answer"] is None
+    assert "raw_answer" not in json.dumps(arms["full"])
+    # Only the failing citations are named; the answer text itself is not sent.
+    texts = {problem["kind"]: problem["text"] for problem in arms["full"]["problems"]}
+    assert texts["no_citation"] == ""
+    assert texts["reporter"] == "123 F.3d 456"
+    assert "See Smith" not in json.dumps(arms["full"])
+
+
+def test_compare_without_a_model_says_so():
+    assert client.post("/api/compare", json={"question": "Q?"}).status_code == 503
+
+
+def test_results_report_saved_runs_without_answer_text(tmp_path):
+    from unnamed.runs import save_run
+
+    cfg = load_config()
+    cfg = cfg.model_copy(update={"paths": cfg.paths.model_copy(update={"runs": tmp_path})})
+    save_run(cfg, "eval retrieval", {"split": "test", "scores": {"bm25": {"recall@10": 0.26}}})
+    save_run(cfg, "eval generation", {
+        "label": "base-bm25", "split": "test", "summary": {"full": {"questions": 2}},
+        "items": [{"answer": "secret text"}],
+    })
+    save_run(cfg, "train retriever", {"pairs": 5, "training_loss": 1.5})
+    app.dependency_overrides[config] = lambda: cfg
+    try:
+        body = client.get("/api/results").json()
+    finally:
+        app.dependency_overrides.clear()
+    assert body["retrieval"][0]["scores"]["bm25"]["recall@10"] == 0.26
+    assert body["generation"][0]["label"] == "base-bm25"
+    assert "items" not in body["generation"][0]
+    assert body["training"][0]["command"] == "train retriever"

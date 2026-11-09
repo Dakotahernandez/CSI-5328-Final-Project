@@ -1,15 +1,11 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { type AnswerResult, ask, getHealth, type Health } from "./api";
+import CompareTab from "./CompareTab";
+import ResultsTab from "./ResultsTab";
 import SearchTab from "./SearchTab";
 
-const TABS = ["Ask", "Search", "Sources", "Compare", "Results"] as const;
+const TABS = ["Ask", "Search", "Compare", "Results"] as const;
 type Tab = (typeof TABS)[number];
-
-const EMPTY_NOTES: Record<Exclude<Tab, "Ask" | "Search">, string> = {
-  Sources: "The passages behind an answer, and which citations passed the check, will appear here.",
-  Compare: "The same question answered by this system and each baseline will appear here.",
-  Results: "Charts from the experiments will appear here.",
-};
 
 const STATUS_NOTES: Record<AnswerResult["status"], string> = {
   answered: "Answer (every citation and quote was found in the sources below):",
@@ -65,7 +61,9 @@ function AskTab() {
               <ul>
                 {result.problems.map((problem) => (
                   <li key={`${problem.kind}:${problem.text}`}>
-                    {problem.kind}: {problem.text}
+                    {problem.kind === "no_citation"
+                      ? "cites none of the sources"
+                      : `${problem.kind} not in the sources: ${problem.text}`}
                   </li>
                 ))}
               </ul>
@@ -116,13 +114,10 @@ export default function App() {
         ))}
       </p>
       <hr />
-      {tab === "Ask" ? (
-        <AskTab />
-      ) : tab === "Search" ? (
-        <SearchTab />
-      ) : (
-        <p>{EMPTY_NOTES[tab]}</p>
-      )}
+      {tab === "Ask" && <AskTab />}
+      {tab === "Search" && <SearchTab />}
+      {tab === "Compare" && <CompareTab />}
+      {tab === "Results" && <ResultsTab />}
       <hr />
       <small>
         {health?.disclaimer ??

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Get a fresh GPU pod from copied code to ready: install, download, load passages.
-# Usage: scripts/pod_prepare.sh [eval|train]   (default eval)
-#   eval:  what the experiments need.
-#   train: also builds both training sets.
+# Usage: scripts/pod_prepare.sh [eval|train|retriever]   (default eval)
+#   eval:      what the experiments need.
+#   train:     also builds both training sets.
+#   retriever: also builds the retriever's training pairs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mode=${1:-eval}
@@ -25,8 +26,10 @@ else
   $U data download
 fi
 $U data load --no-full-text
-if [ "$mode" = train ]; then
+if [ "$mode" = train ] || [ "$mode" = retriever ]; then
   $U train prepare-retriever
+fi
+if [ "$mode" = train ]; then
   $U train prepare-generator --split train
   $U train prepare-generator --split test
 fi

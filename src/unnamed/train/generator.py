@@ -98,6 +98,12 @@ def add_markers(text: str, citations: dict[str, str]) -> str:
     return text
 
 
+def _context(row: dict[str, Any], cfg: GeneratorTrainConfig) -> str:
+    if cfg.context == "question":
+        return row["question"]
+    return row["previous_text"][-cfg.context_chars :]
+
+
 def build_example(
     row: dict[str, Any],
     distractor_pool: list[str],
@@ -144,17 +150,29 @@ def build_example(
         completion = cfg.refusal
 
     return {
-        "prompt": build_prompt(row["previous_text"][-cfg.context_chars :], sources, cfg.refusal),
+        "prompt": build_prompt(_context(row, cfg), sources, cfg.refusal),
         "completion": completion,
         "answerable": answerable,
     }
 
 
 def prepare_examples(
-    rows_path: Path, out_path: Path, cfg: GeneratorTrainConfig, marker_pattern: str, seed: int
+    rows_path: Path,
+    out_path: Path,
+    cfg: GeneratorTrainConfig,
+    marker_pattern: str,
+    seed: int,
+    questions: dict[int, str] | None = None,
 ) -> dict[str, int]:
+    """``questions`` maps a row's position in ``rows_path`` to its written question.
+    With ``context: question``, a row without one is skipped."""
     with rows_path.open(encoding="utf-8") as handle:
         rows = [json.loads(line) for line in handle]
+    no_question = 0
+    if cfg.context == "question":
+        questions = questions or {}
+        no_question = sum(index not in questions for index in range(len(rows)))
+        rows = [row | {"question": questions[i]} for i, row in enumerate(rows) if i in questions]
     rng = random.Random(seed)
     rng.shuffle(rows)
     if cfg.max_examples is not None:
@@ -197,6 +215,7 @@ def prepare_examples(
         "refusals": len(refusals),
         "dropped_unsupported": dropped,
         "dropped_too_short": too_short,
+        "skipped_no_question": no_question,
         "dropped_extra_refusals": extra_refusals,
     }
 

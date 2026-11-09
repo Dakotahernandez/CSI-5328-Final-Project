@@ -13,3 +13,15 @@ def recall_at_k(ranked: Iterable[list[str]], gold: list[str], ks: list[int]) -> 
         for k in ks:
             hits[k] += answer in results[:k]
     return {f"recall@{k}": hits[k] / total if total else 0.0 for k in ks}
+
+
+def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60, top: int = 10) -> list[str]:
+    """Merge ranked lists: each item scores the sum of 1 / (k + rank) over the lists.
+
+    k=60 is the usual constant from Cormack et al. (2009); it isn't tuned here.
+    """
+    scores: dict[str, float] = {}
+    for ranking in rankings:
+        for rank, item in enumerate(ranking, 1):
+            scores[item] = scores.get(item, 0.0) + 1.0 / (k + rank)
+    return sorted(scores, key=lambda item: (-scores[item], item))[:top]

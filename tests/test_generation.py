@@ -9,6 +9,7 @@ import pytest
 
 from unnamed.config import load_config
 from unnamed.eval.generation import (
+    irrelevant_sources,
     known_citations,
     run_questions,
     score_judgments,
@@ -159,3 +160,38 @@ def test_blank_judgment_stops_scoring(sheet):
     path, key, _ = sheet
     with pytest.raises(ValueError, match="judgment must be"):
         score_judgments(path, key)
+
+
+def _case_result(case_id):
+    return SearchResult(
+        rank=1, score=1.0, passage_id=f"{case_id}_0", text="Text.",
+        char_start=None, char_end=None,
+        case=CaseSummary(
+            case_id=case_id, case_name=None, reporter_cite=None, court=None,
+            decision_date=None,
+        ),
+    )
+
+
+def test_irrelevant_sources_never_share_a_case_with_the_question():
+    questions = [
+        {"question": f"Q{i}?", "relevant_case_ids": [f"r{i}"]} for i in range(8)
+    ]
+    # Questions 0 and 1 share a case in their own results, so neither may donate to the other.
+    own = {f"Q{i}?": [_case_result(f"c{i}"), _case_result(f"r{i}")] for i in range(8)}
+    own["Q1?"].append(_case_result("c0"))
+    retrieve = irrelevant_sources(questions, lambda q: own[q], seed=42)
+    for i, question in enumerate(questions):
+        given = {r.case.case_id for r in retrieve(question["question"])}
+        assert f"r{i}" not in given and f"c{i}" not in given
+    assert "c1" not in {r.case.case_id for r in retrieve("Q0?")}
+
+
+def test_irrelevant_sources_are_deterministic():
+    questions = [{"question": f"Q{i}?", "relevant_case_ids": []} for i in range(5)]
+    own = {f"Q{i}?": [_case_result(f"c{i}")] for i in range(5)}
+    first = irrelevant_sources(questions, lambda q: own[q], seed=1)
+    second = irrelevant_sources(questions, lambda q: own[q], seed=1)
+    assert [first(q["question"])[0].case.case_id for q in questions] == [
+        second(q["question"])[0].case.case_id for q in questions
+    ]

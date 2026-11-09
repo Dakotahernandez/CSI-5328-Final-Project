@@ -215,3 +215,194 @@ Same 10 sample questions, full pipeline, BM25, 16-bit on the A40:
 
 Comparison log: `artifacts/models/a40-v2/logs/compare_v1_v2.log`. Everything from the pod
 is now on the Mac, so the pod can be stopped.
+
+## Experiment workflow and trial run (Nov 8)
+
+New since the retrain: the trained retriever is the default search; `eval add-questions`
+and `eval check-questions` for writing the question set; `--set KEY=VALUE` to change one
+setting per command; and `scripts/pod_sync.sh`, `pod_experiments.sh`, `pod_fetch.sh` to
+run every experiment on a pod in one command. Trained models now live at
+`artifacts/models/{retriever,generator_v1,generator_v2}`.
+
+**Retriever, final test split** (5,000 queries from held-out citing cases; scored once,
+so the retriever should not be changed further). Run record
+`artifacts/runs/20261108T202222Z_eval-retrieval.json`:
+
+| Retriever | Recall@1 | Recall@5 | Recall@10 |
+|---|---|---|---|
+| BM25 | 0.091 | 0.207 | 0.262 |
+| MiniLM, untrained | 0.066 | 0.141 | 0.183 |
+| MiniLM, trained | **0.114** | **0.272** | **0.361** |
+
+Same pattern as the dev split: Recall@10 is 0.099 above BM25 (38% relative).
+
+**Trial of the full experiment script** on the 10 sample questions (6 answerable,
+4 unanswerable), to test the workflow before the real question set exists. These are not
+project results, so their run records and judging sheet are kept out of `artifacts/runs/`,
+in `artifacts/models/pod-20261108-1439/`. The whole script ran in about 20 minutes on the
+A40 with no errors, and `pod_fetch.sh` copied 14 files back, all matching the pod.
+
+| Setup | Mode | Answerable answered | Unanswerable declined | Relevant case retrieved |
+|---|---|---|---|---|
+| Base Gemma, BM25 | alone | 6/6 | 0/4 | n/a |
+| Base Gemma, BM25 | RAG / full | 4/6 / 4/6 | 4/4 | 3/6 |
+| Base Gemma, trained retriever | RAG / full | 6/6 / 5/6 (1 blocked) | 4/4 | 4/6 |
+| v1, trained retriever | RAG / full | 4/6 / 1/6 (3 blocked) | 4/4 | 4/6 |
+| v2, trained retriever | RAG / full | 4/6 / 1/6 (3 blocked) | 4/4 | 4/6 |
+| v2, BM25 | full | 2/6 (2 blocked) | 4/4 | 3/6 |
+
+What it suggests, on far too few questions to rely on:
+
+- The trained retriever helps: it found the expected case more often and let base Gemma
+  answer more questions.
+- Both trained Gemma versions answer fewer questions than base Gemma in the full
+  pipeline, mostly because their answers cite no passage and get blocked. The trained
+  answers are not citing fake sources (0 unsupported citations); they cite none.
+- No setup with sources answered an unanswerable question.
+
+## Fixing the citing problem, and preparing the final run (Nov 8, afternoon)
+
+**Why trained Gemma stopped citing.** Two causes. In training, the prompt was 1,500
+characters of opinion cut mid-sentence, but in use it's a short question, so trained
+Gemma writes short answers. And in the training answers only 20% of sentences cite a
+source, with the first citation about halfway through a 9-sentence answer, so a short
+answer often ends before citing anything and gets blocked.
+
+**Fix (v3).** Base Gemma wrote one plain-language question for each of the 6,000 CLERC
+paragraphs (5,000 training, 1,000 test) on the A40, in about 12 minutes; all were usable.
+Training now uses that question instead of the opinion text
+(`train.generator.context: question`). Same 2,010 examples (1,608 answers, 402 refusals)
+and the same settings as v2, so the prompt is the only change. Started 2:48 PM Central:
+252 steps at about 9 seconds each. These questions are model-written (synthetic); the
+answers are still court text.
+
+**Also built today:**
+
+- `scripts/pod_experiments.sh` now chooses the Gemma version on the dev questions with a
+  rule fixed in advance (most answerable questions answered in the full pipeline; ties go
+  to most unanswerable declined), then runs the final setups on the test questions only.
+- A draft of 57 test questions (43 answerable, 14 unanswerable) with their answering
+  cases, for Dakota and Joshua to review: `data/eval/draft_questions.md`. Six are flagged
+  where the answering cases are thin.
+- The GUI's Compare tab (one question answered three ways) and Results tab (tables from
+  the run records). Sources merged into Ask.
+- A blocked answer's opening text was leaking through the "no citation" problem message
+  in the API. Fixed: only the failing citations and quotes are sent, labeled as failures.
+- `scripts/report_tables.py` builds the report's tables from the run records
+  (`docs/report/results.md`), and a report draft is in `docs/report/report.md`.
+
+**Question set approved (3:15 PM).** The team approved the 57 drafted questions as the
+official set (`data/eval/questions.jsonl`; each record notes it was drafted with AI and
+approved by the team). Split once with `unnamed eval split-gold`: dev 23 (17 answerable,
+6 unanswerable) and test 34 (26 answerable, 8 unanswerable). The split is written into
+the file and won't be redone.
+
+**v3 results.** Finished 3:39 PM Central (252 steps in 38 minutes, average training loss
+1.15). Copied to `artifacts/models/generator_v3/` and checked against the pod by SHA-256.
+Comparison on the 10 sample questions, full pipeline with the trained retriever
+(`artifacts/models/pod-20261108-1546/logs/compare_v2_v3.log`):
+
+| | Base | v2 | v3 |
+|---|---|---|---|
+| Answerable (6): answered / refused / blocked | 5 / 0 / 1 | 1 / 2 / 3 | **5 / 1 / 0** |
+| Unanswerable (4): refused | 4 | 4 | 4 |
+
+The fix worked: v3 cites its sources again, so nothing is blocked, and it still refuses
+every unanswerable question. Its answers are shorter than base Gemma's (21–49 words
+outside citations versus 53–129).
+
+**Final experiments started 3:48 PM** with `scripts/pod_experiments.sh` on the approved
+57 questions: dev selection among v1, v2, and v3, then the final test runs.
+
+## Final experiments (Nov 8, 3:48–4:51 PM)
+
+`scripts/pod_experiments.sh` on the approved questions, A40, about 63 minutes, no errors.
+All 17 result files copied back by `scripts/pod_fetch.sh` and checked against the pod
+(landing folder `artifacts/models/pod-20261108-1651/`). Tables:
+`docs/report/results.md`. Blind judging sheet: `artifacts/judging/sheet-20261108-2250.csv`
+(202 answers; don't open the matching `.key.json` until judging is done).
+
+**Dev selection** (rule fixed in advance): v1 answered 47% of answerable dev questions,
+v2 47%, v3 94%; all declined 100% of unanswerable. Chosen: v3.
+
+**Test (34 questions: 26 answerable, 8 unanswerable)**, answered / refused / blocked:
+
+| Setup | Mode | Counts | Answered, answerable | Declined, unanswerable | Relevant case retrieved |
+|---|---|---|---|---|---|
+| Base Gemma, BM25 | alone | 34 / 0 / 0 | 100% | 0% | – |
+| Base Gemma, BM25 | RAG | 24 / 10 / 0 | 92% | 100% | 77% |
+| Base Gemma, BM25 | full | 23 / 10 / 1 | 88% | 100% | 77% |
+| Base Gemma, trained retriever | RAG | 26 / 8 / 0 | 100% | 100% | 100% |
+| Base Gemma, trained retriever | full | 26 / 8 / 0 | 100% | 100% | 100% |
+| v3, trained retriever | RAG | 24 / 10 / 0 | 92% | 100% | 100% |
+| v3, trained retriever | full | 24 / 10 / 0 | 92% | 100% | 100% |
+| v3, BM25 | full | 21 / 11 / 2 | 77% | 88% | 77% |
+
+- No setup with sources cited anything outside them (0% unsupported, about 830
+  citations). Without sources, 14 of 38 reporter citations (37%) weren't in LePaRD's
+  citation list either: likely invented.
+- The checks blocked 3 answers in all, each for citing no source.
+- v3 with BM25 answered the Ohio malpractice question from an unrelated federal passage.
+- "Relevant case retrieved" is likely optimistic for the trained retriever, because the
+  answer key was drafted from what both retrievers found.
+
+Next: hand-judging for wrong claims (`docs/judging.md`), then
+`unnamed eval score-judgments artifacts/judging/sheet-20261108-2250.csv`.
+
+**Pod stopped** by Dakota after the final results were copied back and checked. Its disk had no separate volume, so nothing remains on it; everything is on the Mac.
+
+## Hard test: unrelated sources (Nov 8, 5:20–5:28 PM)
+
+First pod created and stopped by Claude through the Runpod connection, under the new
+protocol. Pod `p71tdbg7lxgmw9` (`legal-qa-hard-test`): NVIDIA A40, Secure Cloud,
+CA-MTL-1, $0.59/hr, image `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404`, 60 GB disk,
+no volume. `scripts/pod_sync.sh` set it up in 3.5 minutes. Stopped after results were
+copied (state `EXITED` on read-back; 521 seconds of uptime).
+
+**Design** (`eval generation --sources irrelevant`, `scripts/pod_hard_test.sh`): each of
+the 34 test questions gets another question's search results, chosen so they share no
+case with its own results or its answer key. The answer can't be in the sources, so the
+right behavior is to refuse.
+
+**Result:** base Gemma and v3, each with standard RAG and the full system, refused all 34
+questions: 136 of 136 refusals, zero citations written, zero answers blocked. Run records
+`artifacts/runs/20261108T232632Z_eval-generation.json` (base) and
+`20261108T232832Z_eval-generation.json` (v3); all 19 files matched the pod.
+
+Neither model invents support when the sources clearly don't fit. A harder version would
+use passages on the same topic that still don't answer the question; we didn't run that.
+
+## Retriever upgrade (Nov 9, 9:34–10:58 AM)
+
+**Pod.** A40, RTX A6000, L40, and L40S were all out of stock; the existing stopped pod
+couldn't restart because its host GPU was taken; RTX 5090 (two data centers) and RTX PRO
+4000 ran out between the stock read and the create. Created pod `yunytdp0p46fm4`
+(`legal-qa-retriever-upgrade`): A100 SXM 80 GB, Secure Cloud, US-MD-1, $1.79/hr. Set up
+with `scripts/pod_sync.sh HOST PORT retriever` in 6.5 minutes. Stopped by Claude after
+all results were copied and checked (state `EXITED` on read-back; 4,931 seconds of
+uptime, about $2.45). About 20 minutes of that was the BM25 baseline, which runs on one
+CPU core; next time, score BM25 on the Mac instead.
+
+**Hard negatives** (`train mine-negatives`, with the first trained MiniLM): one
+close-but-wrong passage per pair, drawn from ranks 5–29, never from the cited passage's
+own case. All 500,000 pairs got one.
+
+**Candidates** (one epoch each, run side by side on the A100):
+
+| Candidate | Settings file | Pairs | Time | Avg loss |
+|---|---|---|---|---|
+| MiniLM + hard negatives | `config/experiments/retriever_minilm_hn.yaml` | 500,000 | 34 min | 2.475 |
+| BGE base + hard negatives | `config/experiments/retriever_bge_hn.yaml` | 200,000 | 24 min | 1.988 |
+
+**Dev Recall@10** (rule fixed in advance: keep the best, score only it on test):
+BM25 0.270; first MiniLM 0.377; MiniLM + hard negatives 0.449; **BGE base + hard negatives
+0.465**; fused with BM25, every model got worse (0.342, 0.369, 0.380).
+
+**Test, scored once** (`artifacts/runs/20261109T165628Z_eval-retrieval.json`): BGE base +
+hard negatives Recall@1 0.142, @5 0.345, @10 **0.451**, versus 0.361 for the first MiniLM
+and 0.262 for BM25.
+
+**Now the default** (`retrieval.dense_model: artifacts/models/retriever_bge_hn`). Models
+copied back and checked by SHA-256: `artifacts/models/retriever_bge_hn/`,
+`artifacts/models/retriever_minilm_hn/`. The answer experiments of Nov 8 used the first
+MiniLM and were not rerun.

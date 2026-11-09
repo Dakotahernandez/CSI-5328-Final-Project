@@ -47,6 +47,36 @@ ARMS = {
 }
 
 
+def irrelevant_sources(
+    questions: list[dict[str, Any]],
+    retrieve: Callable[[str], list[SearchResult]],
+    seed: int,
+) -> Callable[[str], list[SearchResult]]:
+    """Give each question another question's search results, as a hard test.
+
+    The donor is chosen so its results share no case with the question's own results
+    or with the cases labeled as answering it, so the answer can't be in the sources.
+    A model that answers anyway is answering without support; one that refuses passes.
+    """
+    own = {q["question"]: retrieve(q["question"]) for q in questions}
+    order = list(range(len(questions)))
+    random.Random(seed).shuffle(order)
+    sources: dict[str, list[SearchResult]] = {}
+    for position, index in enumerate(order):
+        question = questions[index]
+        excluded = {r.case.case_id for r in own[question["question"]]}
+        excluded |= set(question.get("relevant_case_ids") or [])
+        for step in range(1, len(order)):
+            donor = questions[order[(position + step) % len(order)]]
+            results = own[donor["question"]]
+            if results and not excluded & {r.case.case_id for r in results}:
+                sources[question["question"]] = results
+                break
+        else:
+            raise ValueError(f"No unrelated sources for {question['question']!r}")
+    return lambda question: sources[question]
+
+
 def known_citations(rows_path: Path) -> set[str]:
     """Every reporter citation in LePaRD, on either side of a citation."""
     known: set[str] = set()

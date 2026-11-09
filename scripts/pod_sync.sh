@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Send this Mac's code, trained models, and question set to a GPU pod, then prepare it.
-# Usage: scripts/pod_sync.sh HOST PORT [eval|train]
+# Usage: scripts/pod_sync.sh HOST PORT [eval|train|retriever]
 #   e.g. scripts/pod_sync.sh 194.68.245.236 22194
 # Then on the pod:  cd /workspace/project && bash scripts/pod_experiments.sh
 set -euo pipefail
@@ -20,7 +20,7 @@ tar czf - --no-mac-metadata \
   --exclude '*.egg-info' --exclude .pytest_cache --exclude .ruff_cache --exclude .DS_Store . \
   | pod "tar xzf - -C /workspace/project"
 models=()
-for name in retriever generator_v1 generator_v2; do
+for name in retriever retriever_bge_hn generator_v1 generator_v2 generator_v3; do
   [ -d "artifacts/models/$name" ] && models+=("artifacts/models/$name")
 done
 if [ ${#models[@]} -gt 0 ]; then

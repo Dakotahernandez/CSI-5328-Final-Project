@@ -1,0 +1,2944 @@
+{
+  "run_id": "20261108T225056Z_eval-generation",
+  "command": "eval generation",
+  "chunk_profile": "76c8cc5bfc97",
+  "embed_profile": "all-MiniLM-L6-v2-384",
+  "created_at": "2026-11-08T22:50:56.860582+00:00",
+  "unnamed_version": "0.1.0",
+  "seed": 42,
+  "git_commit": null,
+  "git_dirty": null,
+  "config_sources": [
+    "/workspace/project/config/default.yaml",
+    "/workspace/project/config/experiments/a40.yaml"
+  ],
+  "config": {
+    "seed": 42,
+    "paths": {
+      "data_raw": "/workspace/project/data/raw",
+      "data_processed": "/workspace/project/data/processed",
+      "database": "/workspace/project/data/unnamed.db",
+      "artifacts": "/workspace/project/artifacts",
+      "vectors": "/workspace/project/artifacts/vectors",
+      "manifest": "/workspace/project/artifacts/manifest.json",
+      "models": "/workspace/project/artifacts/models",
+      "runs": "/workspace/project/artifacts/runs"
+    },
+    "data": {
+      "lepard_rows": "top_10000_data.csv.gz"
+    },
+    "chunking": {
+      "version": 1,
+      "target_tokens": 512,
+      "overlap_tokens": 80,
+      "min_tokens": 64,
+      "max_tokens": 640,
+      "prefer_paragraph_boundaries": true
+    },
+    "embedding": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "dim": 384,
+      "batch_size": 64,
+      "device": "auto",
+      "normalize": true,
+      "pooling": "mean",
+      "max_seq_length": 512
+    },
+    "index": {
+      "type": "hnsw",
+      "metric": "inner_product",
+      "hnsw": {
+        "m": 32,
+        "ef_construction": 200,
+        "ef_search": 128
+      },
+      "ivf": {
+        "nlist": 1024,
+        "nprobe": 16,
+        "auto_switch_threshold": 100000
+      }
+    },
+    "retrieval": {
+      "mode": "bm25",
+      "top_k": 10,
+      "stopwords": [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "for",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "such",
+        "that",
+        "the",
+        "their",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "to",
+        "was",
+        "will",
+        "with",
+        "what",
+        "who",
+        "whom",
+        "which",
+        "when",
+        "where",
+        "why",
+        "how",
+        "do",
+        "does",
+        "did",
+        "can",
+        "could",
+        "should",
+        "would",
+        "may",
+        "might",
+        "must"
+      ],
+      "dense_model": null
+    },
+    "generation": {
+      "backend": "transformers",
+      "server_url": "http://127.0.0.1:8081",
+      "timeout_seconds": 600.0,
+      "adapter": "artifacts/models/generator_v3",
+      "model": "google/gemma-4-E4B-it",
+      "max_new_tokens": 768,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "quantize_4bit": false,
+      "disclaimer": "This tool is a research prototype. This is not legal advice. Every citation must be verified against the primary source before any reliance."
+    },
+    "verify": {
+      "citation_markers": {
+        "enabled": true,
+        "pattern": "(?<!\\w)\\[(\\d+(?:_\\d+)?)\\](?!\\w)"
+      }
+    },
+    "train": {
+      "retriever": {
+        "min_query_chars": 20,
+        "dev_fraction": 0.05,
+        "test_fraction": 0.05,
+        "max_train_pairs": 500000,
+        "max_dev_pairs": 5000,
+        "max_test_pairs": 5000,
+        "epochs": 1.0,
+        "batch_size": 128,
+        "learning_rate": 2e-05,
+        "warmup_ratio": 0.1,
+        "output": "artifacts/models/retriever"
+      },
+      "generator": {
+        "quantize_4bit": false,
+        "oracle_fraction": 0.8,
+        "min_answer_words": 25,
+        "context": "question",
+        "sources": 5,
+        "source_chars": 800,
+        "context_chars": 1500,
+        "max_examples": null,
+        "refusal": "The sources do not support an answer.",
+        "max_length": 2560,
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "epochs": 1.0,
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "learning_rate": 0.0002,
+        "warmup_ratio": 0.05,
+        "save_steps": 50,
+        "output": "artifacts/models/generator"
+      }
+    },
+    "eval": {
+      "questions_path": "data/eval/questions.jsonl",
+      "split_seed_fraction": 0.4,
+      "recall_at_k": [
+        1,
+        5,
+        10
+      ],
+      "generation_sample": 50
+    },
+    "logging": {
+      "level": "INFO",
+      "format": "rich",
+      "file": "artifacts/unnamed.log"
+    }
+  },
+  "results": {
+    "label": "v3-bm25",
+    "split": "test",
+    "questions": "data/eval/questions.jsonl",
+    "summary": {
+      "full": {
+        "questions": 34,
+        "status": {
+          "refused": 11,
+          "answered": 21,
+          "blocked": 2
+        },
+        "answered_when_answerable": 0.7692307692307693,
+        "declined_when_unanswerable": 0.875,
+        "unsupported_citation_rate_written": 0.0,
+        "unsupported_citation_rate_shown": 0.0,
+        "unsupported_quote_rate_shown": 0.0,
+        "flagged_reporters_not_in_dataset": null,
+        "relevant_case_retrieved": 0.7692307692307693
+      }
+    },
+    "items": [
+      {
+        "question_id": "q001",
+        "question": "Can police stop and pat me down on the street without a warrant?",
+        "answerable": true,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "12205_47",
+            "case": "Minnesota v. Dickerson",
+            "cite": "508 U.S. 366",
+            "text": "Under that doctrine, if police are lawfully in a position from which they view an object, if its incriminating character is immediately apparent, and if the officers have a lawful right of access to the object, they may seize it without a warrant."
+          },
+          {
+            "passage_id": "11746960_44",
+            "case": "Whren v. United States",
+            "cite": "517 U.S. 806",
+            "text": "As a general matter, the decision to stop an automobile is reasonable where the police have probable cause to believe that a traffic violation has occurred."
+          },
+          {
+            "passage_id": "7415125_22",
+            "case": "United States v. Botero-Ospina",
+            "cite": "71 F.3d 783",
+            "text": "Because the Guzman standard is unworkable, we now adopt a new standard in this circuit for examining the constitutionality of a traffic stop: a traffic stop is valid under the Fourth Amendment if the stop is based on an observed traffic violation or if the police officer has reasonable articulable suspicion that a traffic or equipment violation has occurred or is occurring."
+          },
+          {
+            "passage_id": "1777746_96",
+            "case": "Payton v. New York",
+            "cite": "445 U.S. 573",
+            "text": "Absent exigent circumstances, that threshold may not reasonably be crossed without a warrant."
+          },
+          {
+            "passage_id": "11716341_3",
+            "case": "United States v. Cortez",
+            "cite": "449 U.S. 411",
+            "text": "‘[Ojfficers on roving patrol may stop vehicles only if they are aware of specific articulable facts, together with rational inferences from those facts, that reasonably warrant suspicion that the vehicles contain aliens who may be illegally in the country."
+          },
+          {
+            "passage_id": "6167798_116",
+            "case": "Terry v. Ohio",
+            "cite": "392 U.S. 1",
+            "text": "And in justifying the particular intrusion the police officer must be able to point to specific and articulable facts which, taken together with rational inferences from those facts, reasonably warrant that intrusion."
+          },
+          {
+            "passage_id": "11300009_1",
+            "case": "United States v. Sharpe",
+            "cite": "470 U.S. 675",
+            "text": "In assessing whether a detention is too long in duration to be justified as an investigative stop, we consider it appropriate to examine whether the police diligently pursued a means of investigation that was likely to confirm or dispel their suspicions quickly, during which time it was necessary to detain the defendant."
+          },
+          {
+            "passage_id": "11746351_26",
+            "case": "Ornelas v. United States",
+            "cite": "517 U.S. 690",
+            "text": "The principal components of a determination of reasonable suspicion or probable cause will be the events which occurred leading up to the stop or search, and then the decision whether these historical facts, viewed from the standpoint of an objectively reasonable police officer, amount to reasonable suspicion or to probable cause."
+          },
+          {
+            "passage_id": "9550_55",
+            "case": "United States v. Brignoni-Ponce",
+            "cite": "422 U.S. 873",
+            "text": "Except at the border and its functional equivalents, officers on roving patrol may stop vehicles only if they are aware of specific articulable facts, together with rational inferences from those facts, that reasonably warrant suspicion that the vehicles contain aliens who may be illegally in the country."
+          },
+          {
+            "passage_id": "1777746_34",
+            "case": "Payton v. New York",
+            "cite": "445 U.S. 573",
+            "text": "It is a “basic principle of Fourth Amendment law” that searches and seizures inside a home without a warrant are presumptively unreasonable."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q002",
+        "question": "When can police search a car without a warrant?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The Fourth Amendment requires that a search of a vehicle be supported by probable cause. United States v. Brignoni-Ponce, 422 U.S. 873, 881 (1975) [9550_0]. However, the Supreme Court has recognized that the Fourth Amendment does not require a warrant for a search of a vehicle if the police officer has probable cause to believe that the vehicle contains contraband or evidence of a crime. United States v. Leon, 468 U.S. 897, 901 (1984) [11340969_29].",
+        "raw_answer": "The Fourth Amendment requires that a search of a vehicle be supported by probable cause. United States v. Brignoni-Ponce, 422 U.S. 873, 881 (1975) [9550_0]. However, the Supreme Court has recognized that the Fourth Amendment does not require a warrant for a search of a vehicle if the police officer has probable cause to believe that the vehicle contains contraband or evidence of a crime. United States v. Leon, 468 U.S. 897, 901 (1984) [11340969_29].",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": false,
+        "sources": [
+          {
+            "passage_id": "12205_47",
+            "case": "Minnesota v. Dickerson",
+            "cite": "508 U.S. 366",
+            "text": "Under that doctrine, if police are lawfully in a position from which they view an object, if its incriminating character is immediately apparent, and if the officers have a lawful right of access to the object, they may seize it without a warrant."
+          },
+          {
+            "passage_id": "11338823_46",
+            "case": "Camara v. Municipal Court of San Francisco",
+            "cite": "387 U.S. 523",
+            "text": "Nevertheless, one governing principle, justified by history and by current experience, has consistently been followed: except in certain carefully defined classes of cases, a search of private property without proper con sent is “unreasonable” unless it has been authorized by a valid search warrant."
+          },
+          {
+            "passage_id": "6172008_25",
+            "case": "Schneckloth v. Bustamonte",
+            "cite": "412 U.S. 218",
+            "text": "It is well settled under the Fourth and Fourteenth Amendments that a search conducted without a warrant issued upon probable cause is “per se unreasonable... subject only to a few specifically established and well-delineated exceptions."
+          },
+          {
+            "passage_id": "9550_0",
+            "case": "United States v. Brignoni-Ponce",
+            "cite": "422 U.S. 873",
+            "text": "The Court approved such a search on facts that did not constitute probable cause to believe the suspects guilty of a crime, requiring only that “the police officer... be able to point to specific and articulable facts which, taken together with rational inferences from those facts, reasonably warrant” a belief that his safety or that of others is in danger."
+          },
+          {
+            "passage_id": "6143129_5",
+            "case": "Steele v. United States No. 1",
+            "cite": "267 U.S. 498",
+            "text": "It is enough if the description is such that the officer with a search' warrant can with reasonable effort ascertain and identify the place intended."
+          },
+          {
+            "passage_id": "5456_16",
+            "case": "Maryland v. Buie",
+            "cite": "494 U.S. 325",
+            "text": "A “protective sweep” is a quick and limited search of premises, incident to an arrest and conducted to protect the safety of police officers or others."
+          },
+          {
+            "passage_id": "1313927_22",
+            "case": "Michigan v. Summers",
+            "cite": "452 U.S. 692",
+            "text": "Thus, for Fourth Amendment purposes, we hold that a warrant to search for contraband founded on probable cause implicitly carries with it the limited authority to detain the occupants of the premises while a proper search is conducted."
+          },
+          {
+            "passage_id": "11340969_29",
+            "case": "United States v. Leon",
+            "cite": "468 U.S. 897",
+            "text": "“If the purpose of the exclusionary rule is to deter unlawful police conduct, then evidence obtained from a search should be suppressed only if it can be said that the law enforcement officer had knowledge, or may properly be charged with knowledge, that the search was unconstitutional under the Fourth Amendment."
+          },
+          {
+            "passage_id": "6203160_14",
+            "case": "Michigan v. Long",
+            "cite": "463 U.S. 1032",
+            "text": "These principles compel our conclusion that the search of the passenger compartment of an automobile, limited to those areas in which a weapon may be placed or hidden, is permissible if the police officer possesses a reasonable belief based on “specific and articulable facts which, taken together with the rational inferences from those facts, reasonably warrant” the officer in believing that the suspect is dangerous and the suspect may gain immediate control of weapons."
+          },
+          {
+            "passage_id": "1777746_96",
+            "case": "Payton v. New York",
+            "cite": "445 U.S. 573",
+            "text": "Absent exigent circumstances, that threshold may not reasonably be crossed without a warrant."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q003",
+        "question": "Do police have to tell me my rights before questioning me after an arrest?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The Court has held that the “Miranda” warnings are required when a person is subjected to custodial interrogation. Miranda v. Arizona, 384 U.S. 436, 444 (1966) [12046400_155]. The Court has also held that the “Miranda” warnings are required when a person is subjected to a “functional equivalent” of custodial interrogation. Pennsylvania v. Muniz, 496 U.S. 582, 591 (1990) [12124771_48].",
+        "raw_answer": "The Court has held that the “Miranda” warnings are required when a person is subjected to custodial interrogation. Miranda v. Arizona, 384 U.S. 436, 444 (1966) [12046400_155]. The Court has also held that the “Miranda” warnings are required when a person is subjected to a “functional equivalent” of custodial interrogation. Pennsylvania v. Muniz, 496 U.S. 582, 591 (1990) [12124771_48].",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 3,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "6212026_48",
+            "case": "Shearson/American Express Inc. v. McMahon",
+            "cite": "482 U.S. 220",
+            "text": "“Unless unenforceable due to federal or state law, any controversy arising out of or relating to my accounts, to transactions with you for me or to this agreement or the breach thereof, shall be settled by arbitration in accordance with the rules, then in effect, of the National Association of Securities Dealers, Inc. or the Boards of Directors of the New York Stock Exchange, Inc. and/or the American Stock Exchange, Inc. as I may elect."
+          },
+          {
+            "passage_id": "6182222_18",
+            "case": "Rhode Island v. Innis",
+            "cite": "446 U.S. 291",
+            "text": "That is to say, the term “interrogation” under Miranda refers not only to express questioning, but also to any words or actions on the part of the police (other than those normally attendant to arrest and custody) that the police should know are reasonably likely to elicit an incriminating response from the suspect."
+          },
+          {
+            "passage_id": "3653744_126",
+            "case": "Ashcroft v. Iqbal",
+            "cite": "556 U.S. 662",
+            "text": "As the Court held in Twombly, 550 U. S. 544, the pleading standard Rule 8 announces does not require “detailed factual allegations,” but it demands more than an unadorned, the-defendant-unlawfully-harmed-me accusation."
+          },
+          {
+            "passage_id": "12124771_48",
+            "case": "Pennsylvania v. Muniz",
+            "cite": "496 U.S. 582",
+            "text": "In Rhode Island v. Innis, 446 U. S. 291 (1980), the Court defined the phrase “functional equivalent” of express questioning to include “any words or actions on the part of the police (other than those normally attendant to arrest and custody) that the police should know are reasonably likely to elicit an incriminating response from the suspect."
+          },
+          {
+            "passage_id": "1108039_13",
+            "case": "Florida v. Bostick",
+            "cite": "501 U.S. 429",
+            "text": "We have said before that the crucial test is whether, taking into account all of the circumstances surrounding the encounter, the police conduct would “have communicated to a reasonable person that he was not at liberty to ignore the police presence and go about his business."
+          },
+          {
+            "passage_id": "5456_16",
+            "case": "Maryland v. Buie",
+            "cite": "494 U.S. 325",
+            "text": "A “protective sweep” is a quick and limited search of premises, incident to an arrest and conducted to protect the safety of police officers or others."
+          },
+          {
+            "passage_id": "12032186_45",
+            "case": "City of Canton v. Harris",
+            "cite": "489 U.S. 378",
+            "text": "We hold today that the inadequacy of police training may serve as the basis for § 1983 liability only where the failure to train amounts to deliberate indifference to the rights of persons with whom the police come into contact."
+          },
+          {
+            "passage_id": "11338811_51",
+            "case": "Berkemer v. McCarty",
+            "cite": "468 U.S. 420",
+            "text": "By custodial interrogation, we mean questioning initiated by law enforcement officers after a person has been taken into custody or otherwise deprived of his freedom of action in any significant way."
+          },
+          {
+            "passage_id": "12046400_155",
+            "case": "Miranda v. Arizona",
+            "cite": "384 U.S. 436",
+            "text": "By custodial interrogation, we mean questioning initiated by law enforcement officers after a person has been taken into custody or otherwise deprived of his freedom of action in any significant way."
+          },
+          {
+            "passage_id": "326006_17",
+            "case": "Thompson v. Keohane",
+            "cite": "516 U.S. 99",
+            "text": "The Court defined “custodial interrogation” as “questioning initiated by law enforcement officers after a person has been taken into custody or otherwise deprived of his freedom of action in any significant way."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q004",
+        "question": "Can evidence from an illegal search be used against me at trial?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The Constitution does not require that a state prisoner be granted federal habeas corpus relief on the ground that evidence obtained in an unconstitutional search or seizure was introduced at his trial. Stone v. Powell, 428 U.S. 465, 471 (1976) [6178753_20].",
+        "raw_answer": "The Constitution does not require that a state prisoner be granted federal habeas corpus relief on the ground that evidence obtained in an unconstitutional search or seizure was introduced at his trial. Stone v. Powell, 428 U.S. 465, 471 (1976) [6178753_20].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "6163485_10",
+            "case": "Jones v. United States",
+            "cite": "362 U.S. 257",
+            "text": "In order to qualify as a “person aggrieved by an unlawful search and seizure” one must have been a victim of a search or seizure, one against whom the search was directed, as distinguished from one who claims prejudice only through the use of evidence gathered as a consequence of a search or seizure directed at someone else."
+          },
+          {
+            "passage_id": "6169225_67",
+            "case": "Alderman v. United States",
+            "cite": "394 U.S. 165",
+            "text": "“In order to qualify as a ‘person aggrieved by an unlawful search and seizure’ one must have been a victim of a search or seizure, one against whom the search was directed, as distinguished from one who claims prejudice only through the use of evidence gathered as a consequence of a search or seizure directed at someone else."
+          },
+          {
+            "passage_id": "9374831_0",
+            "case": "Iturralde v. Comptroller of the Currency",
+            "cite": "315 F.3d 311",
+            "text": "Rather, the adequacy of a FOIA search is generally determined not by the fruits of the search, but by the appropriateness of the methods used to carry out the search."
+          },
+          {
+            "passage_id": "1780223_154",
+            "case": "Bell v. Wolfish",
+            "cite": "441 U.S. 520",
+            "text": "In each case it requires a balancing of the need for the particular search against the invasion of personal rights that the search entails."
+          },
+          {
+            "passage_id": "11340969_29",
+            "case": "United States v. Leon",
+            "cite": "468 U.S. 897",
+            "text": "“If the purpose of the exclusionary rule is to deter unlawful police conduct, then evidence obtained from a search should be suppressed only if it can be said that the law enforcement officer had knowledge, or may properly be charged with knowledge, that the search was unconstitutional under the Fourth Amendment."
+          },
+          {
+            "passage_id": "11340969_79",
+            "case": "United States v. Leon",
+            "cite": "468 U.S. 897",
+            "text": "Accordingly, our good-faith inquiry is confined to the objectively ascertainable question whether a reasonably well trained officer would have known that the search was illegal despite the magistrate’s authorization."
+          },
+          {
+            "passage_id": "6171486_59",
+            "case": "Kastigar v. United States",
+            "cite": "406 U.S. 441",
+            "text": "It can be asserted in any proceeding, civil or criminal, administrative or judicial, investigatory or adjudicatory; and it protects against any disclosures that the witness reasonably believes could be used in a criminal prosecution or could lead to other evidence that might be so used."
+          },
+          {
+            "passage_id": "10539137_33",
+            "case": "Street v. J.C. Bradford & Co.",
+            "cite": "886 F.2d 1472",
+            "text": "The trial court no longer has the duty to search the entire record to estab lish that it is bereft of a genuine issue of material fact."
+          },
+          {
+            "passage_id": "6178753_20",
+            "case": "Stone v. Powell",
+            "cite": "428 U.S. 465",
+            "text": "In sum, we conclude that where the State has provided an opportunity for full and fair litigation of a Fourth Amendment claim, a state prisoner may not be granted federal habeas corpus relief on the ground that evidence obtained in an unconstitutional search or seizure was introduced at his trial."
+          },
+          {
+            "passage_id": "6178753_74",
+            "case": "Stone v. Powell",
+            "cite": "428 U.S. 465",
+            "text": "We hold, therefore, that where.the State has provided an opportunity for full and fair litigation of a Fourth Amendment claim, the Constitution does not require that a.state prisoner be granted federal habeas corpus relief on the ground that evidence obtained in an unconstitutional search or seizure was introduced at his trial."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q005",
+        "question": "Can a statement from someone who won't testify be used against me in a criminal trial?",
+        "answerable": true,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": false,
+        "sources": [
+          {
+            "passage_id": "6171486_33",
+            "case": "Kastigar v. United States",
+            "cite": "406 U.S. 441",
+            "text": "The statute provides that when a witness is compelled by district court order to testify over a claim of the privilege:\n“the witness may not refuse to comply with the order on the basis of his privilege against self-incrimination; but no testimony or other information compelled under the order (or any information directly or indirectly derived from such testimony or other information) may be used against the witness in any criminal case, except a prosecution for perjury, giving a false statement, or otherwise failing to comply with the order."
+          },
+          {
+            "passage_id": "28364_47",
+            "case": "Bourjaily v. United States",
+            "cite": "483 U.S. 171",
+            "text": "“A statement is not hearsay if... [t]he statement is offered against a party and is... a statement by a coconspirator of a party during the course and in furtherance of the conspiracy."
+          },
+          {
+            "passage_id": "6171486_59",
+            "case": "Kastigar v. United States",
+            "cite": "406 U.S. 441",
+            "text": "It can be asserted in any proceeding, civil or criminal, administrative or judicial, investigatory or adjudicatory; and it protects against any disclosures that the witness reasonably believes could be used in a criminal prosecution or could lead to other evidence that might be so used."
+          },
+          {
+            "passage_id": "6163485_10",
+            "case": "Jones v. United States",
+            "cite": "362 U.S. 257",
+            "text": "In order to qualify as a “person aggrieved by an unlawful search and seizure” one must have been a victim of a search or seizure, one against whom the search was directed, as distinguished from one who claims prejudice only through the use of evidence gathered as a consequence of a search or seizure directed at someone else."
+          },
+          {
+            "passage_id": "6169225_67",
+            "case": "Alderman v. United States",
+            "cite": "394 U.S. 165",
+            "text": "“In order to qualify as a ‘person aggrieved by an unlawful search and seizure’ one must have been a victim of a search or seizure, one against whom the search was directed, as distinguished from one who claims prejudice only through the use of evidence gathered as a consequence of a search or seizure directed at someone else."
+          },
+          {
+            "passage_id": "12046400_95",
+            "case": "Miranda v. Arizona",
+            "cite": "384 U.S. 436",
+            "text": "Prior to any questioning, the person must be warned that he has a right to remain silent, that any statement he does make may be used as evidence against him, and that he has a right to the presence of an attorney, either retained or appointed."
+          },
+          {
+            "passage_id": "28154_65",
+            "case": "Tanner v. United States",
+            "cite": "483 U.S. 107",
+            "text": "“Upon an inquiry into the validity of a verdict or indictment, a juror may not testify as to any matter or statement occurring during the course of the jury’s deliberations or to the effect of anything upon his or any other juror’s mind or emotions as influencing him to assent to or dissent from the verdict or indictment or concerning his mental processes in connection therewith, except that a juror may testify on the question whether extraneous prejudicial information was improperly brought to the jury’s attention or whether any outside influence was improperly brought to bear upon any juror."
+          },
+          {
+            "passage_id": "6196891_6",
+            "case": "Herman & MacLean v. Huddleston",
+            "cite": "459 U.S. 375",
+            "text": "While a §11 action must be brought by a purchaser of a registered security, must be based on misstatements or omissions in a registration statement, and can only be brought against certain parties, a § 10(b) action can be brought by a purchaser or seller of “any security” against “cmy person” who has used “any manipulative or deceptive device or contrivance” in connection with the purchase or sale of a security."
+          },
+          {
+            "passage_id": "6184064_76",
+            "case": "Texas Department of Community Affairs v. Burdine",
+            "cite": "450 U.S. 248",
+            "text": "The burden that shifts to the defendant, therefore, is to rebut the presumption of discrimination by producing evidence that the plaintiff was rejected, or someone else was preferred, for a legitimate, nondiscriminatory reason."
+          },
+          {
+            "passage_id": "6176514_23",
+            "case": "Baxter v. Palmigiano",
+            "cite": "425 U.S. 308",
+            "text": "Our conclusion is consistent with the prevailing rule that the Fifth Amendment does not forbid adverse inferences against parties to civil actions when they refuse to testify in response to probative evidence offered against them: the Amendment \"does not preclude the inference where the privilege is claimed by a party to a civil cause."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q006",
+        "question": "What does a lawyer have to do badly before a conviction is thrown out for ineffective help?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "A claim of ineffective assistance of counsel must be supported by a showing that counsel’s performance fell below an objective standard of reasonableness and that the deficient performance prejudiced the defendant. Strickland v. Washington, 466 U.S. 668, 688 (1984) [6204802_206].",
+        "raw_answer": "A claim of ineffective assistance of counsel must be supported by a showing that counsel’s performance fell below an objective standard of reasonableness and that the deficient performance prejudiced the defendant. Strickland v. Washington, 466 U.S. 668, 688 (1984) [6204802_206].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "12124816_14",
+            "case": "Brewer v. Williams",
+            "cite": "430 U.S. 387",
+            "text": "Whatever else it may mean, the right to counsel granted by the Sixth and Fourteenth Amendments means at least that a person is entitled to the help of a lawyer at or after the time that judicial proceedings have been initiated against him—“whether by way of formal charge, preliminary hearing, indictment, information, or arraignment."
+          },
+          {
+            "passage_id": "9476451_80",
+            "case": "Roe v. Flores-Ortega",
+            "cite": "528 U.S. 470",
+            "text": "We have long held that a lawyer who disregards specific instructions from the defendant to file a notice of appeal acts in a manner that is professionally unreasonable."
+          },
+          {
+            "passage_id": "5664941_4",
+            "case": "United States v. Cantwell",
+            "cite": "470 F.3d 1087",
+            "text": "“[T]he general rule in this circuit is that a claim for ineffective assistance of counsel cannot be resolved on direct appeal when the claim has not been raised before the district court since no opportunity existed to develop the record on the merits of the allegations."
+          },
+          {
+            "passage_id": "6204802_206",
+            "case": "Strickland v. Washington",
+            "cite": "466 U.S. 668",
+            "text": "A convicted defendant making a claim of ineffective assistance must identify the acts or omissions of counsel that are alleged not to have been the result of reasonable professional judgment."
+          },
+          {
+            "passage_id": "11717703_9",
+            "case": "Fahy v. Connecticut",
+            "cite": "375 U.S. 85",
+            "text": "The question is whether there is a reasonable possibility that the evidence complained of might have contributed to the conviction."
+          },
+          {
+            "passage_id": "39831_16",
+            "case": "Davis v. United States",
+            "cite": "512 U.S. 452",
+            "text": "About an hour and a half into the interview, petitioner said, “Maybe I should talk to a lawyer."
+          },
+          {
+            "passage_id": "12031841_8",
+            "case": "DeShaney v. Winnebago County Department of Social Services",
+            "cite": "489 U.S. 189",
+            "text": "The affirmative duty to protect arises not from the State’s knowledge of the individual’s predicament or from its expressions of intent to help him, but from the limitation which it has imposed on his freedom to act on his own behalf."
+          },
+          {
+            "passage_id": "2270362_7",
+            "case": "Emle Industries, Inc. v. Patentex, Inc.",
+            "cite": "478 F.2d 562",
+            "text": "It is for this reason that Canon 9 of the Code of Professional Responsibility cautions that “A lawyer should avoid even the appearance of professional impropriety” and it has been said that a “lawyer should avoid representation of a party in a suit against a former client, where there may be the appearance of a possible violation of confidence, even though this may not be true in fact."
+          },
+          {
+            "passage_id": "6169566_31",
+            "case": "Link v. Wabash Railroad",
+            "cite": "370 U.S. 626",
+            "text": "Any other notion would be wholly inconsistent with our system of representative litigation, in which each party is deemed bound by the acts of his lawyer-agent and is considered to have “notice of all facts, notice of which can be charged upon the attorney."
+          },
+          {
+            "passage_id": "6168882_40",
+            "case": "Chapman v. California",
+            "cite": "386 U.S. 18",
+            "text": "There we said: “The question is whether there' is a reasonable possibility that the evidence complained of might have contributed to the conviction."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q007",
+        "question": "Does the prosecution have to share evidence that could help the defendant?",
+        "answerable": true,
+        "arm": "full",
+        "status": "blocked",
+        "answer": null,
+        "raw_answer": "Brady held “that the suppression by the prosecution of evidence favorable to an accused upon request violates due process where the evidence is material either to guilt or to punishment, irrespective of the good faith or bad faith of the prosecution.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [
+          {
+            "kind": "no_citation",
+            "text": "Brady held “that the suppression by the prosecution of evidence favorable to an accused upon request violates due process where the evidence is material either to guilt or to punishment, irrespective "
+          }
+        ],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "6204802_216",
+            "case": "Strickland v. Washington",
+            "cite": "466 U.S. 668",
+            "text": "For cases of deficient performance by counsel, where the government is not directly responsible for the deficiencies and where evidence of deficiency may be more accessible to the defendant than to the prosecution, the defendant must show that counsel’s errors “resulted in actual and substantial disadvantage to the course of his defense."
+          },
+          {
+            "passage_id": "6201711_32",
+            "case": "Nix v. Williams",
+            "cite": "467 U.S. 431",
+            "text": "If the prosecution can establish by a preponderance of the evidence that the information ultimately or inevitably would have been discovered by lawful means — here the volunteers’ search— then the deterrence rationale has so little basis that the evidence should be received."
+          },
+          {
+            "passage_id": "8948489_163",
+            "case": "Phillips v. AWH Corp.",
+            "cite": "415 F.3d 1303",
+            "text": "C\nAlthough we have emphasized the importance of intrinsic evidence in claim construction, we have also authorized district courts to rely on extrinsic evidence, which “consists of all evidence external to the patent and prosecution history, including expert and inventor testimony, dictionaries, and learned treatises."
+          },
+          {
+            "passage_id": "1782921_1",
+            "case": "Moore v. Illinois",
+            "cite": "408 U.S. 786",
+            "text": "It held “that the suppression by the prosecution of evidence favorable to an accused upon request violates due process where the evidence is material either to guilt or to punishment, irrespective of the good faith or bad faith of the prosecution."
+          },
+          {
+            "passage_id": "8948489_183",
+            "case": "Phillips v. AWH Corp.",
+            "cite": "415 F.3d 1303",
+            "text": "We have viewed extrinsic evidence in general as less reliable than the patent and its prosecution history in determining how to read claim terms, for several reasons."
+          },
+          {
+            "passage_id": "1339057_53",
+            "case": "Kyles v. Whitley",
+            "cite": "514 U.S. 419",
+            "text": "Brady held “that the suppression by the prosecution of evidence favorable to an accused upon request violates due process where the evidence is material either to guilt or to punishment, irrespective of the good faith or bad faith of the prosecution."
+          },
+          {
+            "passage_id": "11716714_6",
+            "case": "Brady v. Maryland",
+            "cite": "373 U.S. 83",
+            "text": "We now hold that the suppression by the prosecution of evidence favorable to an accused upon request violates due process where the evidence is material either to guilt or to punishment, irrespective of the good faith or bad faith of the prosecution."
+          },
+          {
+            "passage_id": "1248336_77",
+            "case": "Strickler v. Greene",
+            "cite": "527 U.S. 263",
+            "text": "In Brady, this Court held “that the suppression by the prosecution of evidence favorable to an accused upon request violates due process where the evidence is material either to guilt or to punishment, irrespective of the good faith or bad faith of the prosecution."
+          },
+          {
+            "passage_id": "11098097_26",
+            "case": "United States v. Salgado",
+            "cite": "250 F.3d 438",
+            "text": "In reviewing a claim of insufficient evidence, “the relevant question is whether, after viewing the evidence in the light most favorable to the prosecution, any rational trier of fact could have found the essential elements of the crime beyond a reasonable doubt."
+          },
+          {
+            "passage_id": "6174831_63",
+            "case": "United States v. Agurs",
+            "cite": "427 U.S. 97",
+            "text": "10\n\"We now hold that the suppression by the prosecution of evidence favorable to an accused upon request violates due process where the evidence is material either to guilt or to punishment, irrespective of the good faith or bad faith of the prosecution."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q009",
+        "question": "Can a prosecutor strike jurors because of their race?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The Batson challenge is a race-neutral challenge to a prosecutor’s peremptory strike. Batson v. Kentucky, 476 U.S. 79, 83 (1986) [12787_45]. A prosecutor may strike a juror for any reason, so long as that reason is related to his view concerning the outcome of the case to be tried. Batson, 476 U.S. at 83.",
+        "raw_answer": "The Batson challenge is a race-neutral challenge to a prosecutor’s peremptory strike. Batson v. Kentucky, 476 U.S. 79, 83 (1986) [12787_45]. A prosecutor may strike a juror for any reason, so long as that reason is related to his view concerning the outcome of the case to be tried. Batson, 476 U.S. at 83.",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "12787_45",
+            "case": "Batson v. Kentucky",
+            "cite": "476 U.S. 79",
+            "text": "Although a prosecutor ordinarily is entitled to exercise permitted peremptory challenges “for any reason at all, as long as that reason is related to his view concerning the outcome” of the case to be tried, United States v. Robinson, 421 F. Supp. 467, 473 (Conn. 1976), mandamus granted sub nom. United States v. Newman, 549 F. 2d 240 (CA2 1977), the Equal Protection Clause forbids the prosecutor to challenge potential jurors solely on account of their race or on the assumption that black jurors as a group will be unable impartially to consider the State’s case against a black defendant."
+          },
+          {
+            "passage_id": "1340390_1",
+            "case": "Purkett v. Elem",
+            "cite": "514 U.S. 765",
+            "text": "Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral."
+          },
+          {
+            "passage_id": "6223686_27",
+            "case": "Hernandez v. New York",
+            "cite": "500 U.S. 352",
+            "text": "Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral."
+          },
+          {
+            "passage_id": "12787_46",
+            "case": "Batson v. Kentucky",
+            "cite": "476 U.S. 79",
+            "text": "To establish such a case, the defendant first must show that he is a member of a cognizable racial group, Castaneda v. Partida, supra, at 494, and that the prosecutor has exercised peremptory challenges to remove from the venire members of the defendant’s race."
+          },
+          {
+            "passage_id": "6223686_47",
+            "case": "Hernandez v. New York",
+            "cite": "500 U.S. 352",
+            "text": "Once a prosecutor has offered a race-neutral explanation for the peremptory challenges and the trial court has ruled on the ultimate question of intentional discrimination, the preliminary issue of whether the defendant had made a prima facie showing becomes moot."
+          },
+          {
+            "passage_id": "10524961_10",
+            "case": "Parts & Electric Motors, Inc. v. Sterling Electric, Inc.",
+            "cite": "866 F.2d 228",
+            "text": "To be clearly erroneous, a decision must strike us as more than just maybe or probably wrong; it must, as one member of this court recently stated during oral argument, strike us as wrong with the force of a five-week-old, unrefrigerated dead fish."
+          },
+          {
+            "passage_id": "1670_221",
+            "case": "International Brotherhood of Teamsters v. United States",
+            "cite": "431 U.S. 324",
+            "text": "The employer simply treats some people less favorably than others because of their race, color, religion, sex, or national origin."
+          },
+          {
+            "passage_id": "1285471_8",
+            "case": "Irvin v. Dowd",
+            "cite": "366 U.S. 717",
+            "text": "In essence, the right to jury trial guarantees to the criminally accused a fair trial by a panel of impartial, “indifferent” jurors."
+          },
+          {
+            "passage_id": "605428_85",
+            "case": "Price Waterhouse v. Hopkins",
+            "cite": "490 U.S. 228",
+            "text": "As for the legal relevance of sex stereotyping, we are beyond the day when an employer could evaluate employees by assuming or insisting that they matched the stereotype associated with their group, for “‘[i]n forbidding employers to discriminate against individuals because of their sex, Congress intended to strike at the entire spectrum of disparate treatment of men and women resulting from sex stereotypes."
+          },
+          {
+            "passage_id": "11298734_92",
+            "case": "United States v. Young",
+            "cite": "470 U.S. 1",
+            "text": "Nevertheless, a criminal conviction is not to be lightly overturned on the basis of a prosecutor’s comments standing alone, for the statements or conduct must be viewed in context; only by so doing can it be determined whether the prosecutor’s conduct affected the fairness of the trial."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q010",
+        "question": "If a judge makes a mistake during a criminal trial, does the conviction automatically get reversed?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "In a criminal case, a conviction is not to be lightly overturned on the basis of a judge’s error. United States v. Young, 470 U.S. 1, 11 (1985) [11298734_92]. A finding is “clearly erroneous” when although there is evidence to support it, the reviewing court on the entire evidence is left with the definite and firm conviction that a mistake has been committed. United States v. United States Gypsum Co., 333 U.S. 364, 366 (1948) [6157998_4].",
+        "raw_answer": "In a criminal case, a conviction is not to be lightly overturned on the basis of a judge’s error. United States v. Young, 470 U.S. 1, 11 (1985) [11298734_92]. A finding is “clearly erroneous” when although there is evidence to support it, the reviewing court on the entire evidence is left with the definite and firm conviction that a mistake has been committed. United States v. United States Gypsum Co., 333 U.S. 364, 366 (1948) [6157998_4].",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": false,
+        "sources": [
+          {
+            "passage_id": "11300100_1",
+            "case": "Remmer v. United States",
+            "cite": "347 U.S. 227",
+            "text": "In a criminal case, any private communication, contact, or tampering, directly or indirectly, with a juror during a trial about the matter pending before the jury is, for obvious reasons, deemed presumptively prejudicial, if not made in pursuance of known rules of the court and the instructions and directions of the court made during the trial, with full knowledge of the parties."
+          },
+          {
+            "passage_id": "1771915_25",
+            "case": "Zenith Radio Corp. v. Hazeltine Research, Inc.",
+            "cite": "395 U.S. 100",
+            "text": "The question for the appellate court under Rule 52 (a) is not whether it would have made the findings the trial court did, but whether “on the entire evidence [it] is left with the definite and firm conviction that a mistake has been committed."
+          },
+          {
+            "passage_id": "6205331_38",
+            "case": "United States v. Bagley",
+            "cite": "473 U.S. 667",
+            "text": "Consistent with “our overriding concern with the justice of the finding of guilt,” United States v. Agurs, 427 U. S., at 112, a constitutional error occurs, and the conviction must be reversed, only if the evidence is material in the sense that its suppression undermines confidence in the outcome of the trial."
+          },
+          {
+            "passage_id": "11715366_24",
+            "case": "Cupp v. Naughten",
+            "cite": "414 U.S. 141",
+            "text": "This Court reversed, stating that “[t]he reasonable-doubt standard plays a vital role in the American scheme of criminal procedure,” id., at 363, and holding explicitly “that the Due Process Clause protects the accused against conviction except upon proof beyond a reasonable doubt of every fact necessary to constitute the crime with which he is charged."
+          },
+          {
+            "passage_id": "9301137_24",
+            "case": "Easley v. Cromartie",
+            "cite": "532 U.S. 234",
+            "text": "Rather, a reviewing court must ask whether, “on the entire evidence,” it is “left with the definite and firm conviction that a mistake has been committed."
+          },
+          {
+            "passage_id": "11298734_92",
+            "case": "United States v. Young",
+            "cite": "470 U.S. 1",
+            "text": "Nevertheless, a criminal conviction is not to be lightly overturned on the basis of a prosecutor’s comments standing alone, for the statements or conduct must be viewed in context; only by so doing can it be determined whether the prosecutor’s conduct affected the fairness of the trial."
+          },
+          {
+            "passage_id": "11531_76",
+            "case": "Concrete Pipe & Products of California, Inc. v. Construction Laborers Pension Trust",
+            "cite": "508 U.S. 602",
+            "text": "“A finding is ‘clearly erroneous’ when although there is evidence to support it, the reviewing [body] on the entire evidence is left with the definite and firm conviction that a mistake has been committed."
+          },
+          {
+            "passage_id": "6157998_4",
+            "case": "United States v. United States Gypsum Co.",
+            "cite": "333 U.S. 364",
+            "text": "A finding is “clearly erroneous” when although there is evidence to support it, the reviewing court on the entire evidence is left with the definite and firm conviction that a mistake has been committed."
+          },
+          {
+            "passage_id": "6165077_38",
+            "case": "Commissioner v. Duberstein",
+            "cite": "363 U.S. 278",
+            "text": "“A finding is 'clearly erroneous’ when although there is evidence to support it, the reviewing court on the entire evidence is left with the definite and firm conviction that a mistake has been committed."
+          },
+          {
+            "passage_id": "6185889_38",
+            "case": "Pullman-Standard v. Swint",
+            "cite": "456 U.S. 273",
+            "text": "“A finding is ‘clearly erroneous’ when although there is evidence to support it, the reviewing court on the entire evidence is left with the definite and firm conviction that a mistake has been committed."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q013",
+        "question": "How much does a plaintiff have to say in a complaint to avoid dismissal?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The complaint must say enough to give the defendant “fair notice of what the plaintiff’s claim is and the grounds upon which it rests.” Tellabs, Inc. v. Makor Issues & Rights, Ltd., 551 U.S. 308, 311 (2007) [3573048_23].",
+        "raw_answer": "The complaint must say enough to give the defendant “fair notice of what the plaintiff’s claim is and the grounds upon which it rests.” Tellabs, Inc. v. Makor Issues & Rights, Ltd., 551 U.S. 308, 311 (2007) [3573048_23].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "3573048_23",
+            "case": "Tellabs, Inc. v. Makor Issues & Rights, Ltd.",
+            "cite": "551 U.S. 308",
+            "text": "Although the rule encourages brevity, the complaint must say enough to give the defendant “fair notice of what the plaintiff’s claim is and the grounds upon which it rests."
+          },
+          {
+            "passage_id": "3645156_49",
+            "case": "Phillips v. County of Allegheny",
+            "cite": "515 F.3d 224",
+            "text": "In evaluating the propriety of the dismissal, we accept all factual allegations as true, construe the complaint in the light most favorable to the plaintiff, and determine whether, under any reasonable reading of the complaint, the plaintiff may be entitled to relief."
+          },
+          {
+            "passage_id": "9415748_12",
+            "case": "Pinker v. Roche Holdings Ltd.",
+            "cite": "292 F.3d 361",
+            "text": "In evaluating the propriety of the dismissal, we accept all- factual allegations as true, construe the complaint in the light most favorable to the plaintiff, and determine whether, under any reasonable reading of the complaint, the plaintiff may be entitled to relief."
+          },
+          {
+            "passage_id": "1684333_31",
+            "case": "Roeder v. Alpha Industries, Inc.",
+            "cite": "814 F.2d 22",
+            "text": "A complaint is to be construed in the light most favorable to the plaintiff; dismissal is appropriate only if “it appears beyond doubt that the plaintiff can prove no set of facts in support of his claim which would entitle him to relief."
+          },
+          {
+            "passage_id": "10520982_5",
+            "case": "Allen v. Westpoint-Pepperell, Inc.",
+            "cite": "945 F.2d 40",
+            "text": "Dismissal of the complaint is proper only where “it appears beyond doubt that the plaintiff can prove no set of facts in support of his claim which would entitle him to relief."
+          },
+          {
+            "passage_id": "3553315_23",
+            "case": "Robbins ex rel. Robbins v. Oklahoma ex rel. Department of Human Services",
+            "cite": "519 F.3d 1242",
+            "text": "Rather, “plausibility” in this context must refer to the scope of the allegations in a complaint: if they are so general that they encompass a wide swath of conduct, much of it innocent, then the plaintiffs “have not nudged their claims across the line from conceivable to plausible."
+          },
+          {
+            "passage_id": "224375_12",
+            "case": "Ibarra v. United States",
+            "cite": "120 F.3d 472",
+            "text": "Regarding dismissal under Rule 12(b)(6), we accept the well-pled allegations of the complaint as true, and we construe the facts and reasonable inferences derived therefrom in the light most favorable to the plaintiff."
+          },
+          {
+            "passage_id": "984440_46",
+            "case": "Mortensen v. First Federal Savings & Loan Ass'n",
+            "cite": "549 F.2d 884",
+            "text": "After an examination of the interstate allegations, the Court considered the timing and procedural nature of the lower court’s dismissal, saying:\nWe have held that “a complaint should not be dismissed for failure to state a claim unless it appears beyond doubt that the plaintiff can prove no set of facts in support of his claim which would entitle him to relief."
+          },
+          {
+            "passage_id": "6188858_46",
+            "case": "Moses H. Cone Memorial Hospital v. Mercury Construction Corp.",
+            "cite": "460 U.S. 1",
+            "text": "Thus, priority should not be measured exclusively by which complaint was filed first, but rather in terms of how much progress has been made in the two actions."
+          },
+          {
+            "passage_id": "6175151_1",
+            "case": "Haines v. Kerner",
+            "cite": "404 U.S. 519",
+            "text": "We cannot say with assurance that under the allegations of the pro se complaint, which we hold to less stringent standards than formal pleadings drafted by lawyers, it appears “beyond doubt that the plaintiff can prove no set of facts in support of his claim which would entitle him to relief."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q017",
+        "question": "Can a state be sued in federal court by its own citizens?",
+        "answerable": true,
+        "arm": "full",
+        "status": "blocked",
+        "answer": null,
+        "raw_answer": "The Eleventh Amendment to the Constitution of the United States provides that “no State may be sued in any court but by its consent.” This Court has long held that an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another State. Edelman v. Jordan, 415 U.S. 651, 655 (1974) [6179827_59]. Pennhurst State School & Hospital v. Halderman, 465 U.S. 89, 91 (1984) [11334896_41].",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 1,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [
+          {
+            "kind": "quote",
+            "text": "no State may be sued in any court but by its consent."
+          }
+        ],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "6179827_59",
+            "case": "Edelman v. Jordan",
+            "cite": "415 U.S. 651",
+            "text": "While the Amendment by its terms does not bar suits against a State by its own citizens, this Court has con sistently held that an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another State."
+          },
+          {
+            "passage_id": "11334896_41",
+            "case": "Pennhurst State School & Hospital v. Halderman",
+            "cite": "465 U.S. 89",
+            "text": "B\nThis Court’s decisions thus establish that “an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another state."
+          },
+          {
+            "passage_id": "3931324_0",
+            "case": "Mitchell v. Maurer",
+            "cite": "293 U.S. 237",
+            "text": "An appellate federal court must satisfy itself not only of its own jurisdiction, but also of that of the lower courts in a cause under review."
+          },
+          {
+            "passage_id": "5699846_1",
+            "case": "Hilton v. Guyot",
+            "cite": "159 U.S. 113",
+            "text": "But it is ijhe recognition which one nation' allows within its territory tío the legislative, executive or judicial acts of another nation/having due regard both to international duty and convenience, and to the rights of its own citizens or of other persons who are under the protection of its laws."
+          },
+          {
+            "passage_id": "1777845_34",
+            "case": "United States v. Mitchell",
+            "cite": "445 U.S. 535",
+            "text": ".., and the terms of its consent to be sued in any court define that court’s jurisdiction to entertain the suit."
+          },
+          {
+            "passage_id": "6198363_31",
+            "case": "Green v. Mansour",
+            "cite": "474 U.S. 64",
+            "text": "Because of the Eleventh Amendment, States may not be sued in federal court unless they consent to it in unequivocal terms or unless Congress, pursuant to a valid exercise of power, unequivocally expresses its intent to abrogate the immunity."
+          },
+          {
+            "passage_id": "407774_8",
+            "case": "McClellan v. Carland",
+            "cite": "217 U.S. 268",
+            "text": "The rule is well recognized that the pendency of an action in the state court is ho bar to proceedings concerning the same matter in the Federal court having jurisdiction, for both the state and Federal courts have certain concurrent jurisdiction over such controversies, and when they arise between citizens of different States the Federal jurisdiction may be invoked, and the cause carried to judgment, notwithstanding a state court may also have taken jurisdiction of the same case."
+          },
+          {
+            "passage_id": "11722158_26",
+            "case": "Lehman v. Nakshian",
+            "cite": "453 U.S. 156",
+            "text": "Moreover, the Court has recognized the general principle that “the United States, as sovereign, 'is immune from suit save as it consents to be sued... and the terms of its consent to be sued in any court define that court’s jurisdiction to entertain the suit."
+          },
+          {
+            "passage_id": "12026657_19",
+            "case": "United States v. Testan",
+            "cite": "424 U.S. 392",
+            "text": "It long has been established, of course, that the United States, as sovereign, “is immune from suit save as it consents to be sued... and the terms of its consent to be sued in any court define that court’s jurisdiction to entertain the suit."
+          },
+          {
+            "passage_id": "11503308_43",
+            "case": "Steel Co. v. Citizens for a Better Environment",
+            "cite": "523 U.S. 83",
+            "text": "'[Ejvery federal appellate court has a special obligation to'satisfy itself not only of its own jurisdiction, but also that of the lower courts in a cause under review,’ even though the parties are prepared to concede it."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q019",
+        "question": "How does someone prove their employer discriminated against them without direct evidence?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The plaintiff has not produced sufficient evidence for a reasonable jury to find that the employer’s asserted non-discriminatory reason was not the actual reason and that the employer intentionally discriminated against the plaintiff on the basis of race, color, religion, sex, or national origin. See, e.g., St. Mary’s Honor Center v. Hicks, 509 U.S. 502, 511 (1993) [355912_5]; Hamilton v. Geithner, 666 F.3d 1344, 1351 (11th Cir.2011) [6050673_18].",
+        "raw_answer": "The plaintiff has not produced sufficient evidence for a reasonable jury to find that the employer’s asserted non-discriminatory reason was not the actual reason and that the employer intentionally discriminated against the plaintiff on the basis of race, color, religion, sex, or national origin. See, e.g., St. Mary’s Honor Center v. Hicks, 509 U.S. 502, 511 (1993) [355912_5]; Hamilton v. Geithner, 666 F.3d 1344, 1351 (11th Cir.2011) [6050673_18].",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "6184064_49",
+            "case": "Texas Department of Community Affairs v. Burdine",
+            "cite": "450 U.S. 248",
+            "text": "Establishment of the prima facie case in effect creates a presumption that the employer unlawfully discriminated against the employee."
+          },
+          {
+            "passage_id": "355912_5",
+            "case": "St. Mary’s Honor Center v. Hicks",
+            "cite": "509 U.S. 502",
+            "text": "Under the McDonnell Douglas scheme, “[establishment of the prima facie case in effect creates a presumption that the employer unlawfully discriminated against the employee."
+          },
+          {
+            "passage_id": "11612297_7",
+            "case": "Jacklyn v. Schering-Plough Healthcare Products Sales Corp.",
+            "cite": "176 F.3d 921",
+            "text": "Direct Evidence\nIn discrimination cases, direct evidence is that evidence which, if believed, requires the conclusion that unlawful discrimination was at least a motivating factor in the employer’s actions."
+          },
+          {
+            "passage_id": "9413371_93",
+            "case": "Reeves v. Sanderson Plumbing Products, Inc.",
+            "cite": "530 U.S. 133",
+            "text": "Thus, a plaintiff’s prima facie case, combined with sufficient evidence to find that the employer’s asserted justification is false, may permit the trier of fact to conclude that the employer unlawfully discriminated."
+          },
+          {
+            "passage_id": "6050673_18",
+            "case": "Hamilton v. Geithner",
+            "cite": "666 F.3d 1344",
+            "text": "Where, as here, the employer claims a legitimate, nondiscriminatory explanation for its decision to promote one employee over another, the “one central inquiry” on summary judgment is “whether the plaintiff produced sufficient evidence for a reasonable jury to find that the employer’s asserted non-discriminatory reason was not the actual reason and that the employer intentionally discriminated against the plaintiff on a prohibited basis."
+          },
+          {
+            "passage_id": "6184064_12",
+            "case": "Texas Department of Community Affairs v. Burdine",
+            "cite": "450 U.S. 248",
+            "text": "It is sufficient if the defendant’s evidence raises a genuine issue of fact as to whether it discriminated against the plain tiff."
+          },
+          {
+            "passage_id": "3582918_14",
+            "case": "Adeyemi v. District of Columbia",
+            "cite": "525 F.3d 1222",
+            "text": "Therefore, if an employer asserts a legitimate, nondiscriminatory reason for an adverse employment action, the district court must conduct one central inquiry in considering an employer’s motion for summary judgment or judgment as a matter of law; whether the plaintiff produced sufficient evidence for a reasonable jury to find that the employer’s asserted non-discriminatory reason was not the actual reason and that the employer intentionally discriminated against the plaintiff on a prohibited basis."
+          },
+          {
+            "passage_id": "3701580_37",
+            "case": "Brady v. Office of the Sergeant at Arms",
+            "cite": "520 F.3d 490",
+            "text": "Rather, in considering an employer’s motion for summary judgment or judgment as a matter of law in those circumstances, the district court must resolve one central question: Has the employee produced sufficient evidence for a reasonable jury to find that the employer’s asserted non-discriminatory reason was not the actual reason and that the employer intentionally discriminated against the employee on the basis of race, color, religion, sex, or national origin?"
+          },
+          {
+            "passage_id": "9339923_59",
+            "case": "Wexler v. White’s Fine Furniture, Inc.",
+            "cite": "317 F.3d 564",
+            "text": "Direct evidence of discrimination is “that evidence which, if believed, requires the conclusion that unlawful discrimination was at least a motivating factor in the employer’s actions."
+          },
+          {
+            "passage_id": "6184064_76",
+            "case": "Texas Department of Community Affairs v. Burdine",
+            "cite": "450 U.S. 248",
+            "text": "The burden that shifts to the defendant, therefore, is to rebut the presumption of discrimination by producing evidence that the plaintiff was rejected, or someone else was preferred, for a legitimate, nondiscriminatory reason."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q020",
+        "question": "When does workplace harassment become illegal?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "In order to survive summary judgment on a claim of hostile work environment harassment, a plaintiff must produce evidence that “the workplace is permeated with ‘discriminatory intimidation, ridicule, and insult,’ that is ‘sufficiently severe or pervasive to alter the conditions of the victim’s employment.” Quinn v. Green Tree Credit Corp., 159 F.3d 759, 762 (1st Cir.1999) [1615625_15]. See also Davis v. United States Postal Service, 142 F.3d 1334, 1341 (1st Cir.1998) [219315_3]; Whidbee v. Garzarelli Food Specialties, Inc., 223 F.3d 62, 68 (1st Cir.2000) [11238400_34].",
+        "raw_answer": "In order to survive summary judgment on a claim of hostile work environment harassment, a plaintiff must produce evidence that “the workplace is permeated with ‘discriminatory intimidation, ridicule, and insult,’ that is ‘sufficiently severe or pervasive to alter the conditions of the victim’s employment.” Quinn v. Green Tree Credit Corp., 159 F.3d 759, 762 (1st Cir.1999) [1615625_15]. See also Davis v. United States Postal Service, 142 F.3d 1334, 1341 (1st Cir.1998) [219315_3]; Whidbee v. Garzarelli Food Specialties, Inc., 223 F.3d 62, 68 (1st Cir.2000) [11238400_34].",
+        "citations": 9,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "11503242_11",
+            "case": "Oncale v. Sundowner Offshore Services, Inc.",
+            "cite": "523 U.S. 75",
+            "text": "Title VII does not prohibit all verbal or physical harassment in the workplace; it is directed only at “discrimination]... because of... sex."
+          },
+          {
+            "passage_id": "11503242_0",
+            "case": "Oncale v. Sundowner Offshore Services, Inc.",
+            "cite": "523 U.S. 75",
+            "text": "Respondents and their amici contend that recognizing liability for same-sex harassment will transform Title VII into a general civility code for the American workplace."
+          },
+          {
+            "passage_id": "6203537_16",
+            "case": "Meritor Savings Bank v. Vinson",
+            "cite": "477 U.S. 57",
+            "text": "Of course, as the courts in both Rogers and Henson recognized, not all workplace conduct that may be described as “harassment” affects a “term, condition, or privilege” of employment within the meaning of Title VII."
+          },
+          {
+            "passage_id": "1615625_15",
+            "case": "Quinn v. Green Tree Credit Corp.",
+            "cite": "159 F.3d 759",
+            "text": "This form of harassment is actionable “when the workplace is permeated with discriminatory intimidation, ridicule, and insult that is sufficiently severe or pervasive to alter the conditions of the victim’s employment and create an abusive working environment."
+          },
+          {
+            "passage_id": "11238400_34",
+            "case": "Whidbee v. Garzarelli Food Specialties, Inc.",
+            "cite": "223 F.3d 62",
+            "text": "“In order to survive summary judgment on a claim of hostile work environment harassment, a plaintiff must produce evidence that the workplace is permeated with discriminatory intimidation, ridicule, and insult, that is sufficiently severe or pervasive to alter the conditions of the victim’s employment."
+          },
+          {
+            "passage_id": "917939_34",
+            "case": "Cruz v. Coach Stores, Inc.",
+            "cite": "202 F.3d 560",
+            "text": "In order to survive summary judgment on a claim of hostile work environment harassment, a plaintiff must produce evidence that “the workplace is permeated with ‘discriminatory intimidation, ridicule, and insult,’ that is ‘sufficiently severe or pervasive to alter the conditions of the victim’s employment."
+          },
+          {
+            "passage_id": "219315_3",
+            "case": "Davis v. United States Postal Service",
+            "cite": "142 F.3d 1334",
+            "text": "In order for a hostile work environment sexual harassment claim to withstand judgment as a matter of law, a plaintiff must show that a rational jury could find that “the workplace is permeated with ‘discriminatory intimidation, ridicule, and insult,’ that is ‘sufficiently severe or pervasive to alter the conditions of the victim’s employment and create an abusive working environment."
+          },
+          {
+            "passage_id": "3272350_3",
+            "case": "Zheng v. U.S. Attorney General",
+            "cite": "451 F.3d 1287",
+            "text": "We have described persecution as an “extreme concept, requiring more than a few isolated incidents of verbal harassment or intimidation, and that mere harassment does not amount to persecution."
+          },
+          {
+            "passage_id": "3841753_1",
+            "case": "Ruiz v. Gonzales",
+            "cite": "479 F.3d 762",
+            "text": "This Court has held that “persecution” is an “extreme concept” requiring “more than a few isolated incidents of verbal harassment or intimidation... [m]ere harassment is not persecution."
+          },
+          {
+            "passage_id": "1738102_35",
+            "case": "Mendoza v. Borden, Inc.",
+            "cite": "195 F.3d 1238",
+            "text": "To establish a hostile-environment sexual-harassment claim under Title VII based on harassment by a supervisor, an employee must show: (1) that he or she belongs to a protected group; (2) that the employee has been subject to unwelcome sexual harassment, such as sexual advances, requests for sexual favors, and other conduct of a sexual nature; (3) that the harassment must have been based on the sex of the employee; (4) that the harassment was sufficiently severe or pervasive to alter the terms and conditions of employment and create a discriminatorily abusive working environment; and (5) a basis for holding the employer liable."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q022",
+        "question": "How does a court decide if a law treating people differently is constitutional?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The central focus of the inquiry in a case such as this is always whether the employer is treating “some people less favorably than others because of their race, color, religion, sex, or national origin.” Furnco Construction Corp. v. Waters, 438 U.S. 567, 571 (1978) [1769263_17].",
+        "raw_answer": "The central focus of the inquiry in a case such as this is always whether the employer is treating “some people less favorably than others because of their race, color, religion, sex, or national origin.” Furnco Construction Corp. v. Waters, 438 U.S. 567, 571 (1978) [1769263_17].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": false,
+        "sources": [
+          {
+            "passage_id": "3275534_46",
+            "case": "Garcetti v. Ceballos",
+            "cite": "547 U.S. 410",
+            "text": "The question becomes whether the relevant government entity had an adequate justification for treating the employee differently from any other member of the general public."
+          },
+          {
+            "passage_id": "1769263_17",
+            "case": "Furnco Construction Corp. v. Waters",
+            "cite": "438 U.S. 567",
+            "text": "The central focus of the inquiry in a case such as this is always whether the employer is treating “some people less favorably than others because of their race, color, religion, sex, or national origin."
+          },
+          {
+            "passage_id": "3654768_49",
+            "case": "Maldonado v. Fontanes",
+            "cite": "568 F.3d 263",
+            "text": "A court must decide: (1) whether the facts alleged or shown by the plaintiff make out a violation of a constitutional right; and (2) if so, whether the right was “clearly established” at the time of the defendant’s alleged violation."
+          },
+          {
+            "passage_id": "3679212_25",
+            "case": "Pearson v. Callahan",
+            "cite": "555 U.S. 223",
+            "text": "First, a court must decide whether the facts that a plaintiff has alleged (see Fed. Rules Civ. Proc. 12(b)(6), (c)) or shown (see Rules 50, 56) make out a violation of a constitutional right."
+          },
+          {
+            "passage_id": "640823_6",
+            "case": "Rochin v. California",
+            "cite": "342 U.S. 165",
+            "text": "Due process of law is a summarized constitutional guarantee of respect for those personal immunities which, as Mr. Justice Cardozo twice wrote for the Court, are “so rooted in the traditions and conscience of our people as to be ranked as fundamental,” Snyder v. Massachusetts, 291 U. S. 97, 105, or are “implicit in the concept of ordered liberty."
+          },
+          {
+            "passage_id": "11210828_0",
+            "case": "Helfer v. West",
+            "cite": "174 F.3d 1332",
+            "text": "Our jurisdictional statute, 38 U.S.C. § 7292, authorizes us to decide “all relevant questions of law,” but provides that except to the extent that an appeal presents a constitutional issue, we may not review “(A) a challenge to a factual determination, or (B) a challenge to a law or regulation as applied to the facts of a particular case."
+          },
+          {
+            "passage_id": "9263224_21",
+            "case": "Halloran v. Barnhart",
+            "cite": "362 F.3d 28",
+            "text": "Although the treating physician rule generally requires deference to the medical opinion of a claimant’s treating physician, e.g., Schisler, 3 F.3d at 568, the opinion of the treating physician is not afforded controlling weight where, as here, the treating physician issued opinions that are not consistent with other substantial evidence in the record, such as the opinions of other medical experts."
+          },
+          {
+            "passage_id": "11299693_48",
+            "case": "Anderson v. City of Bessemer City",
+            "cite": "470 U.S. 564",
+            "text": "This standard plainly does not entitle a reviewing court to reverse the finding of the trier of fact simply because it is convinced that it would have decided the case differently."
+          },
+          {
+            "passage_id": "354940_15",
+            "case": "Bell v. Cone",
+            "cite": "535 U.S. 685",
+            "text": "A federal habeas court may issue the writ under the “contrary to” clause if the state court applies a rule different from the governing law set forth in our cases, or if it decides a case differently than we have done on a set of materially indistinguishable facts."
+          },
+          {
+            "passage_id": "9066535_2",
+            "case": "Phillips v. Barnhart",
+            "cite": "357 F.3d 1232",
+            "text": "This Court has concluded “good cause” exists when the: (1) treating physician’s opinion was not bolstered by the evidence; (2) evidence supported a contrary finding; or (3) treating physician’s opinion was conclusory or inconsistent with the doctor’s own medical records."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q024",
+        "question": "When does a government regulation count as taking private property?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The Fifth Amendment to the United States Constitution provides that private property shall not “be taken for public use without just compensation.” Wyatt v. United States, 271 F.3d 1090, 1095 (11th Cir.2001) [258520_16]. The Supreme Court has recognized that “while property may be regulated to a certain extent, if regulation goes too far it will be recognized as a taking.” Pennsylvania Coal Co. v. Mahon, 260 U.S. 393, 403 (1928) [11926101_16].",
+        "raw_answer": "The Fifth Amendment to the United States Constitution provides that private property shall not “be taken for public use without just compensation.” Wyatt v. United States, 271 F.3d 1090, 1095 (11th Cir.2001) [258520_16]. The Supreme Court has recognized that “while property may be regulated to a certain extent, if regulation goes too far it will be recognized as a taking.” Pennsylvania Coal Co. v. Mahon, 260 U.S. 393, 403 (1928) [11926101_16].",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 2,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "11926101_16",
+            "case": "Pennsylvania Coal Co. v. Mahon",
+            "cite": "260 U.S. 393",
+            "text": "The general rule at least is, that.while property may be regulated to a certain extent, if regulation goes too far it will be recognized as a taking."
+          },
+          {
+            "passage_id": "258520_16",
+            "case": "Wyatt v. United States",
+            "cite": "271 F.3d 1090",
+            "text": "Scope of the Asserted Taking\nThe Fifth Amendment to the United States Constitution provides that private property shall not “be taken for public use without just compensation."
+          },
+          {
+            "passage_id": "1481136_60",
+            "case": "Lucas v. South Carolina Coastal Council",
+            "cite": "505 U.S. 1003",
+            "text": "These considerations gave birth in that case to the oft-cited maxim that, “while property may be regulated to a certain extent, if regulation goes too far it will be recognized as a taking."
+          },
+          {
+            "passage_id": "6197836_56",
+            "case": "Williamson County Regional Planning Commission v. Hamilton Bank of Johnson City",
+            "cite": "473 U.S. 172",
+            "text": "The Fifth Amendment does not proscribe the taking of property; it proscribes taking without just compensation."
+          },
+          {
+            "passage_id": "6197836_81",
+            "case": "Williamson County Regional Planning Commission v. Hamilton Bank of Johnson City",
+            "cite": "473 U.S. 172",
+            "text": "As the Court has made clear in several recent decisions, a claim that the application of government regulations effects a taking of a property interest is not ripe until the government entity charged with implementing the regulations has reached a final decision regarding the application of the regulations to the property at issue."
+          },
+          {
+            "passage_id": "636616_22",
+            "case": "Loretto v. Teleprompter Manhattan CATV Corp.",
+            "cite": "458 U.S. 419",
+            "text": "A ‘taking’ may more readily be found when the interference with property can be characterized as a physical invasion by government, than when interference arises from some public program adjusting the benefits and burdens of economic life to promote the common good."
+          },
+          {
+            "passage_id": "258520_25",
+            "case": "Wyatt v. United States",
+            "cite": "271 F.3d 1090",
+            "text": "It is axiomatic that only persons with a valid property interest at the time of the taking are entitled to compensation."
+          },
+          {
+            "passage_id": "374640_23",
+            "case": "Glasser v. United States",
+            "cite": "315 U.S. 60",
+            "text": "The verdict of a jury must be sustained if there is substantial evidence, taking the view most favorable to the Government, to support it."
+          },
+          {
+            "passage_id": "6206353_11",
+            "case": "Cornelius v. NAACP Legal Defense & Educational Fund, Inc.",
+            "cite": "473 U.S. 788",
+            "text": "Recognizing that the Government, “no less than a private owner of property, has power to preserve the property under its control for the use to which it is lawfully dedicated,” Greer v. Spook, 424 U. S. 828, 836 (1976), the Court has adopted a forum analysis as a means of determining when the Government’s interest in limiting the use of its property to its intended purpose outweighs the interest of those wishing to use the property for other purposes."
+          },
+          {
+            "passage_id": "11336529_16",
+            "case": "United States v. Burgos",
+            "cite": "94 F.3d 849",
+            "text": "In Glasser, the Supreme Court explained that a jury verdict “must be sustained if there is substantial evidence, taking the view most favorable to the Government, to support it."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q025",
+        "question": "Can Congress regulate activity that happens inside just one state?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The Commerce Clause empowers Congress “[t]o regulate Commerce with foreign Nations and among the several States, and with the Indian Tribes.” Gibbons v. Ogden, 22 U.S. 1, 1 (1824) [1421263_49]. The Supreme Court has recognized that Congress may regulate activities that are not themselves in interstate commerce, but which have a substantial effect on interstate commerce. United States v. Bishop, 66 F.3d 569, 573 (10th Cir.1995) [11316326_27].",
+        "raw_answer": "The Commerce Clause empowers Congress “[t]o regulate Commerce with foreign Nations and among the several States, and with the Indian Tribes.” Gibbons v. Ogden, 22 U.S. 1, 1 (1824) [1421263_49]. The Supreme Court has recognized that Congress may regulate activities that are not themselves in interstate commerce, but which have a substantial effect on interstate commerce. United States v. Bishop, 66 F.3d 569, 573 (10th Cir.1995) [11316326_27].",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "4239662_29",
+            "case": "United States v. Carter",
+            "cite": "564 F.3d 325",
+            "text": "In reviewing any sentence, “whether inside, just outside, or significantly outside the Guidelines range,” we apply a “deferential abuse-of-discretion standard."
+          },
+          {
+            "passage_id": "1339171_104",
+            "case": "United States v. Lopez",
+            "cite": "514 U.S. 549",
+            "text": "First, Congress may regulate the use of the channels of interstate commerce."
+          },
+          {
+            "passage_id": "9508946_48",
+            "case": "United States v. Morrison",
+            "cite": "529 U.S. 598",
+            "text": "“First, Congress may regulate the use of the channels of interstate commerce."
+          },
+          {
+            "passage_id": "11316326_27",
+            "case": "United States v. Bishop",
+            "cite": "66 F.3d 569",
+            "text": "The Court noted that Congressional power under the Commerce Clause may involve three categories of regulation: (1) Congress may regulate “the use of channels of interstate commerce”; (2) Congress may “regulate and protect the instrumentalities of interstate commerce, or persons or things in interstate commerce, even though the threat may come only from intrastate activities”; and (3) Congress may “regulate those activities having a substantial relation to interstate commerce,... i.e., those activities that substantially affect interstate commerce."
+          },
+          {
+            "passage_id": "6213752_43",
+            "case": "Healy v. Beer Institute",
+            "cite": "491 U.S. 324",
+            "text": "1\nThe Commerce Clause states: “The Congress shall have Power... To regulate Commerce... among the several States."
+          },
+          {
+            "passage_id": "6208979_24",
+            "case": "Pilot Life Insurance v. Dedeaux",
+            "cite": "481 U.S. 41",
+            "text": "A common-sense view of the word “regulates” would lead to the conclusion that in order to regulate insurance, a law must not just have an impact on the insurance industry, but must be specifically directed toward that industry."
+          },
+          {
+            "passage_id": "1339171_75",
+            "case": "United States v. Lopez",
+            "cite": "514 U.S. 549",
+            "text": "The Constitution delegates to Congress the power “[t]o regulate Commerce with foreign Nations, and among the several States, and with the Indian Tribes."
+          },
+          {
+            "passage_id": "1313944_8",
+            "case": "Hodel v. Virginia Surface Mining & Reclamation Ass'n",
+            "cite": "452 U.S. 264",
+            "text": "1\nThe Commerce Clause empowers Congress “[t]o regulate Commerce with foreign Nations and among the several States, and with the Indian Tribes."
+          },
+          {
+            "passage_id": "1421263_49",
+            "case": "Gibbons v. Ogden",
+            "cite": "22 U.S. 1",
+            "text": "The words are, “ Congress shall have power i /., -, 1to regulate commerce with foreign nations, and among the several States, and with the -Indian tribes."
+          },
+          {
+            "passage_id": "1147349_24",
+            "case": "Oregon Waste Systems, Inc. v. Department of Environmental Quality",
+            "cite": "511 U.S. 93",
+            "text": "II\nThe Commerce Clause provides that “[t]he Congress shall have Power... [t]o regulate Commerce... among the several States."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q026",
+        "question": "Do federal courts apply state law in lawsuits between people from different states?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The rule is well recognized that the pendency of an action in the state court is no bar to proceedings concerning the same matter in the Federal court having jurisdiction. See McClellan v. Carland, 217 U.S. 268, 270 (1909) [407774_8].",
+        "raw_answer": "The rule is well recognized that the pendency of an action in the state court is no bar to proceedings concerning the same matter in the Federal court having jurisdiction. See McClellan v. Carland, 217 U.S. 268, 270 (1909) [407774_8].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "1729749_31",
+            "case": "Gasperini v. Center for Humanities, Inc.",
+            "cite": "518 U.S. 415",
+            "text": "Under the Erie doctrine, federal courts sitting in diversity apply state substantive law and federal procedural law."
+          },
+          {
+            "passage_id": "11338274_17",
+            "case": "Commissioner v. Estate of Bosch",
+            "cite": "387 U.S. 456",
+            "text": "If there be no decision by that court then federal authorities must apply what they find to be the state law after giving “proper regard” to relevant rulings of other courts of the State."
+          },
+          {
+            "passage_id": "6161391_16",
+            "case": "Textile Workers Union v. Lincoln Mills",
+            "cite": "353 U.S. 448",
+            "text": "We conclude that the substantive law to apply in suits under § 301 (a) is federal law, which the courts must fashion from the policy of our national labor laws."
+          },
+          {
+            "passage_id": "407774_8",
+            "case": "McClellan v. Carland",
+            "cite": "217 U.S. 268",
+            "text": "The rule is well recognized that the pendency of an action in the state court is ho bar to proceedings concerning the same matter in the Federal court having jurisdiction, for both the state and Federal courts have certain concurrent jurisdiction over such controversies, and when they arise between citizens of different States the Federal jurisdiction may be invoked, and the cause carried to judgment, notwithstanding a state court may also have taken jurisdiction of the same case."
+          },
+          {
+            "passage_id": "12027510_29",
+            "case": "Colorado River Water Conservation District v. United States",
+            "cite": "424 U.S. 800",
+            "text": "This difference in general approach between state-federal concurrent jurisdiction and wholly federal concurrent jurisdiction stems from the virtually unflagging obligation of the federal courts to exercise the jurisdiction given them."
+          },
+          {
+            "passage_id": "9190478_28",
+            "case": "Woodford v. Visciotti",
+            "cite": "537 U.S. 19",
+            "text": "An “unreasonable application of federal law is different from an incorrect application of federal law."
+          },
+          {
+            "passage_id": "12027510_94",
+            "case": "Colorado River Water Conservation District v. United States",
+            "cite": "424 U.S. 800",
+            "text": "Generally, as between state and federal courts, the rule is that “the pendency of an action in the state court is no bar to proceedings concerning the same matter in the Federal court having jurisdiction."
+          },
+          {
+            "passage_id": "11471100_0",
+            "case": "City of Chicago v. International College of Surgeons",
+            "cite": "522 U.S. 156",
+            "text": "As for ICS’ accompanying state law claims, this Court has long adhered to principles of pendent and ancillary jurisdiction by which the federal courts’ original jurisdiction over federal questions carries with it jurisdiction over state law claims that “derive from a common nucleus of operative fact,” such that “the relationship between [the federal] claim and the state claim permits the conclusion that the entire action before the court comprises but one constitutional ‘case."
+          },
+          {
+            "passage_id": "11715506_32",
+            "case": "Allen v. McCurry",
+            "cite": "449 U.S. 90",
+            "text": "Indeed, though the federal courts may look to the common law or to the policies supporting res judicata and collateral estoppel in assessing the preclusive effect of decisions of other federal courts, Congress has specifically required all federal courts to give preclusive effect to state-court judgments whenever the courts of the State from which the judgments emerged would do so:"
+          },
+          {
+            "passage_id": "4085490_16",
+            "case": "Hughes v. Boston Scientific Corp.",
+            "cite": "631 F.3d 762",
+            "text": "Second, we ask whether the state law at issue creates a requirement that is related to the device’s safety or effectiveness and is “ ‘different from or in addition to’ the federal requirement."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q028",
+        "question": "What do you need to show to bring a class action?",
+        "answerable": true,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "915571_157",
+            "case": "Amchem Products, Inc. v. Windsor",
+            "cite": "521 U.S. 591",
+            "text": "“The policy at the very core of the class action mechanism is to overcome the problem that small recoveries do not provide the incentive for any individual to bring a solo action prosecuting his or her rights."
+          },
+          {
+            "passage_id": "6210771_50",
+            "case": "Bowen v. Yuckert",
+            "cite": "482 U.S. 137",
+            "text": "“If you do not have any impairment or combination of impairments which significantly limits your physical or mental ability to do basic work activities, we will find that you do not have a severe impairment and are, therefore, not disabled."
+          },
+          {
+            "passage_id": "1729949_96",
+            "case": "Lewis v. Casey",
+            "cite": "518 U.S. 343",
+            "text": "“That a suit may be a class action... adds nothing to the question of standing, for even named plaintiffs who represent a class'must allege and show that they personally have been injured, not that injury has been suffered by other, unidentified members of the class to which they belong and which they purport to represent."
+          },
+          {
+            "passage_id": "6174426_13",
+            "case": "Simon v. Eastern Kentucky Welfare Rights Organization",
+            "cite": "426 U.S. 26",
+            "text": "That a suit may be a class action, however, adds nothing to the question of standing, for even named plaintiffs who represent a class “must allege and show that they personally have been injured, not that injury has been suffered by other, unidentified members of the class to which they belong and which they purport to represent."
+          },
+          {
+            "passage_id": "636698_118",
+            "case": "Board of Education of the Hendrick Hudson Central School District v. Rowley ex rel. Rowley",
+            "cite": "458 U.S. 176",
+            "text": "Thereafter, “[a]ny party aggrieved by the findings and decision” of the state administrative hearing has “the right to bring a civil action with respect to the complaint."
+          },
+          {
+            "passage_id": "1362649_29",
+            "case": "United States ex rel. LaCorte v. SmithKline Beecham Clinical Laboratories, Inc.",
+            "cite": "149 F.3d 227",
+            "text": "Section 3730(b)(5) provides that “[w]hen a person brings an action under this subsection, no person other than the Government may intervene or bring a related action based on the facts underlying the pending action."
+          },
+          {
+            "passage_id": "5722175_37",
+            "case": "Gully v. First National Bank",
+            "cite": "299 U.S. 109",
+            "text": "To bring a case within the statute, a right or immunity created by the Constitution or laws of the United States must be an element, and an essential one, of the plaintiffs cause of action."
+          },
+          {
+            "passage_id": "6188175_21",
+            "case": "Crown, Cork & Seal Co. v. Parker",
+            "cite": "462 U.S. 345",
+            "text": "To protect the policies behind the class-action procedure, the Court held that “the commencement of a class action suspends the applicable statute of limitations as to all asserted members of the class who would have been parties had the suit been permitted to continue as a class action."
+          },
+          {
+            "passage_id": "1787611_4",
+            "case": "Adams v. Texas",
+            "cite": "448 U.S. 38",
+            "text": "”\nAnd in Lockett v. Ohio, 438 U. S. 586, 595-596 (1978), we upheld against a Witherspoon challenge the exclusion of several jurors who were unable to respond affirmatively to the following question:\n“[D]o you feel that you could take an oath to well and truely [sic] try this case... and follow the law, or is your conviction so strong that you cannot take an oath, knowing that a possibility exists in regard to capital punishment?”\nThis line of cases establishes the general proposition that a juror may not be challenged for cause based on his views about capital punishment unless those views would prevent or substantially impair the performance of his duties as a juror in accordance with his instructions and his oath."
+          },
+          {
+            "passage_id": "11716351_55",
+            "case": "American Pipe & Construction Co. v. Utah",
+            "cite": "414 U.S. 538",
+            "text": "We are convinced that the rule most consistent with federal class action procedure must be that the commencement of a class action suspends the applicable statute of limitations as to all asserted members of the class who would have been parties had the suit been permitted to continue as a class action."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q029",
+        "question": "What does an investor have to prove to win a securities fraud case?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "In order to state a claim for securities fraud, a plaintiff must plead with particularity the circumstances constituting fraud. In re Advanta Corp. Securities Litigation, 180 F.3d 525, 530 (2d Cir.1999) [11664010_26]. A complaint must specify each statement alleged to have been misleading, the reason or reasons why the statement is misleading, and, if an allegation regarding the statement or omission is made on information and belief, the complaint shall state with particularity all facts on which that belief is formed. Gompper v. Visx, Inc., 298 F.3d 893, 897 (2d Cir.2002) [11452462_18].",
+        "raw_answer": "In order to state a claim for securities fraud, a plaintiff must plead with particularity the circumstances constituting fraud. In re Advanta Corp. Securities Litigation, 180 F.3d 525, 530 (2d Cir.1999) [11664010_26]. A complaint must specify each statement alleged to have been misleading, the reason or reasons why the statement is misleading, and, if an allegation regarding the statement or omission is made on information and belief, the complaint shall state with particularity all facts on which that belief is formed. Gompper v. Visx, Inc., 298 F.3d 893, 897 (2d Cir.2002) [11452462_18].",
+        "citations": 5,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": false,
+        "sources": [
+          {
+            "passage_id": "11664010_26",
+            "case": "In re Advanta Corp. Securities Litigation",
+            "cite": "180 F.3d 525",
+            "text": "Such statements, even if arguably misleading, do not give rise to a federal securities claim because they are not material: there is no “substantial likelihood that the disclosure of the omitted fact would have been viewed by the reasonable investor as having significantly altered the ‘total mix’ of information made available."
+          },
+          {
+            "passage_id": "9482966_53",
+            "case": "Kalnit v. Eichler",
+            "cite": "264 F.3d 131",
+            "text": "[Securities fraud claims typically have sufficed to state a claim based on recklessness when they have specifically alleged defendants’ knowledge of facts or access to information contradicting their public statements."
+          },
+          {
+            "passage_id": "11209912_24",
+            "case": "Novak v. Kasaks",
+            "cite": "216 F.3d 300",
+            "text": "According, to these eases, securities fraud claims typically have sufficed to state a claim based on recklessness when they have specifically alleged defendants’ knowledge of facts or access to information contradicting their public statements."
+          },
+          {
+            "passage_id": "11200118_33",
+            "case": "Rothman v. Gregor",
+            "cite": "220 F.3d 81",
+            "text": "We have held that to plead scienter in a securities fraud claim, a complaint may (1) allege facts that constitute strong circumstantial evidence of conscious misbehavior or recklessness, or (2) allege facts to show that defendants had both motive and opportunity to commit fraud."
+          },
+          {
+            "passage_id": "915571_42",
+            "case": "Amchem Products, Inc. v. Windsor",
+            "cite": "521 U.S. 591",
+            "text": "Predominance is a test readily met in certain cases alleging consumer or securities fraud or violations of the antitrust laws."
+          },
+          {
+            "passage_id": "333750_24",
+            "case": "Berger v. United States",
+            "cite": "295 U.S. 78",
+            "text": "The United States Attorney is the representative not of an ordinary party to a controversy, but of a sovereignty whose obligation to govern impartially is as compelling as its obligation to govern at all; and whose interest, therefore, in a criminal prosecution is not that it shall win a case, but that justice shall be done."
+          },
+          {
+            "passage_id": "6169688_62",
+            "case": "Affiliated Ute Citizens v. United States",
+            "cite": "406 U.S. 128",
+            "text": "All that is necessary is that the facts withheld be material in the sense that a reasonable investor might have considered them important in the making of this decision."
+          },
+          {
+            "passage_id": "6048429_14",
+            "case": "South Cherry Street, LLC v. Hennessee Group LLC",
+            "cite": "573 F.3d 98",
+            "text": "In elaborating as to what may constitute recklessness in the context of a private securities fraud action, we have referred to conduct that “ ‘at the least... is highly unreasonable and which represents an extreme departure from the standards of ordinary care to the extent that the danger was either knowm to the defendant or so obvious that the defendant must have been aware of it,’ ”"
+          },
+          {
+            "passage_id": "3512868_31",
+            "case": "ATSI Communications, Inc. v. Shaar Fund, Ltd.",
+            "cite": "493 F.3d 87",
+            "text": "First, a complaint alleging securities fraud must satisfy Rule 9(b), Ganino, 228 F.3d at 168, which requires that “the circumstances constituting fraud... shall be stated with particularity,” Fed. R.Civ.P. 9(b)."
+          },
+          {
+            "passage_id": "11452462_18",
+            "case": "Gompper v. Visx, Inc.",
+            "cite": "298 F.3d 893",
+            "text": "A securities fraud complaint must now “specify each statement alleged to have been misleading, the reason or reasons why the statement is misleading, and, if an allegation regarding the statement or omission is made on information and belief, the complaint shall state with particularity all facts on which that belief is formed."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q031",
+        "question": "When is an invention too obvious to get a patent?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Section 103(a) of the Patent Act provides that a patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains. Graham v. John Deere Co., 383 U.S. 1, 17 (1966) [6166987_62].",
+        "raw_answer": "Section 103(a) of the Patent Act provides that a patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains. Graham v. John Deere Co., 383 U.S. 1, 17 (1966) [6166987_62].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "6166987_62",
+            "case": "Graham v. John Deere Co.",
+            "cite": "383 U.S. 1",
+            "text": "Conditions for patentability; non-obvious subject matter\n“A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains."
+          },
+          {
+            "passage_id": "1908897_57",
+            "case": "W.L. Gore & Associates, Inc. v. Garlock, Inc.",
+            "cite": "721 F.2d 1540",
+            "text": "A person shall be entitled to a patent unless—\n(a) the invention was known or used by others in this country, or patented or described in a printed publication in this or a foreign country, before the invention thereof by the applicant for patent, or\n(b) the invention was patented or described in a printed publication in this or a foreign country or in public use or on sale in this country, more than one year prior to the date of the application for patent in the United States, or...\n35 U.S.C. § 103 provides:\nA patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains."
+          },
+          {
+            "passage_id": "6166987_13",
+            "case": "Graham v. John Deere Co.",
+            "cite": "383 U.S. 1",
+            "text": "Conditions for patentability; novelty and loss of right to patent\n“A person shall be entitled to a patent unless—\n“(a) the invention was known or used by others in this country, or patented or described in a printed publication in this or a foreign country, before the invention thereof by the applicant for patent, or\n“(b) the invention was patented or described in,a printed publication in this or a foreign country or in public use or on sale in this country, more than one year prior to the date of the application for patent in the United States, or\n“(e) he has abandoned the invention, or\n“(d) the invention was first patented or caused to be patented by the applicant or his legal representatives or assigns in a foreign country prior to the date of the application for patent in.this country on an application filed more than twelve months before the filing of the application in the United States, or\n“ (e) the invention was described in a patent granted on an application for patent by another filed in the United States before the invention thereof by the applicant for patent, or\n“(f) he did not himself invent the subject matter sought to be patented, or\n“(g) before the applicant’s invention thereof the invention was made in this country by another who had not abandoned, suppressed, or concealed it."
+          },
+          {
+            "passage_id": "11328313_3",
+            "case": "Anderson’s-Black Rock, Inc. v. Pavement Salvage Co.",
+            "cite": "396 U.S. 57",
+            "text": "“A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains."
+          },
+          {
+            "passage_id": "35698_30",
+            "case": "Standard Oil Co. v. American Cyanamid Co.",
+            "cite": "774 F.2d 448",
+            "text": "A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains."
+          },
+          {
+            "passage_id": "6176074_30",
+            "case": "Sakraida v. Ag Pro, Inc.",
+            "cite": "425 U.S. 273",
+            "text": "“A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains."
+          },
+          {
+            "passage_id": "8948489_74",
+            "case": "Phillips v. AWH Corp.",
+            "cite": "415 F.3d 1303",
+            "text": "A\nIt is a “bedrock principle” of patent law that “the claims of a patent define the invention to which the patentee is entitled the right to exclude."
+          },
+          {
+            "passage_id": "9202616_7",
+            "case": "Innova/Pure Water, Inc. v. Safari Water Filtration Systems, Inc.",
+            "cite": "381 F.3d 1111",
+            "text": "Ill\nIt is a bedrock principle of patent law that the claims of a patent define the invention to which the patentee is entitled the right to exclude."
+          },
+          {
+            "passage_id": "3556178_25",
+            "case": "KSR International Co. v. Teleflex Inc.",
+            "cite": "550 U.S. 398",
+            "text": "Section 103(a) forbids issuance of a patent when “the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains."
+          },
+          {
+            "passage_id": "6048132_10",
+            "case": "BMC Resources, Inc. v. Paymentech, L.P.",
+            "cite": "498 F.3d 1373",
+            "text": "Except as otherwise provided in this title, whoever without authority makes, uses, offers to sell, or sells any patented invention, within the United States or imports into the United States any patented invention during the term of the patent therefor, infringes the patent."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q032",
+        "question": "Do prisoners have to use state courts before asking a federal court for habeas relief?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "We have stated many times that “federal habeas corpus relief does not lie for errors of state law.” Estelle v. McGuire, 502 U.S. 62, 65 (1991) [6218248_6]. In addition, the exhaustion doctrine is designed to give the state courts a fair opportunity to resolve federal constitutional claims before those claims are presented to the federal courts. O’Sullivan v. Boerckel, 526 U.S. 838, 841 (1999) [11133896_2].",
+        "raw_answer": "We have stated many times that “federal habeas corpus relief does not lie for errors of state law.” Estelle v. McGuire, 502 U.S. 62, 65 (1991) [6218248_6]. In addition, the exhaustion doctrine is designed to give the state courts a fair opportunity to resolve federal constitutional claims before those claims are presented to the federal courts. O’Sullivan v. Boerckel, 526 U.S. 838, 841 (1999) [11133896_2].",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "11133896_2",
+            "case": "O’Sullivan v. Boerckel",
+            "cite": "526 U.S. 838",
+            "text": "the exhaustion doctrine is designed to give the state courts a Ml and fair opportunity to resolve federal constitutional claims before those claims are presented to the federal courts, we conclude that state prisoners must give the state courts one Ml opportunity to resolve any constitutional issues by invoking one complete round of the State’s established appellate review process."
+          },
+          {
+            "passage_id": "6190020_8",
+            "case": "Anderson v. Harless",
+            "cite": "459 U.S. 4",
+            "text": "In addition, the habeas petitioner must have “fairly presented” to the state courts the “substance” of his federal habeas corpus claim."
+          },
+          {
+            "passage_id": "9260220_38",
+            "case": "Taylor v. Maddox",
+            "cite": "366 F.3d 992",
+            "text": "First, section 2254(d)(2) authorizes federal courts to grant habeas relief in cases where the state-court decision “was based on an unreasonable determination of the facts in light of the evidence presented in the State court proceeding."
+          },
+          {
+            "passage_id": "1147494_99",
+            "case": "Farmer v. Brennan",
+            "cite": "511 U.S. 825",
+            "text": "In particular, as the lower courts have uniformly held, and as we have assumed, “prison officials have a duty... to protect prisoners from violence at the hands of other prisoners."
+          },
+          {
+            "passage_id": "6218248_6",
+            "case": "Estelle v. McGuire",
+            "cite": "502 U.S. 62",
+            "text": "We have stated many times that “federal habeas corpus relief does not lie for errors of state law."
+          },
+          {
+            "passage_id": "1765582_102",
+            "case": "Fay v. Noia",
+            "cite": "372 U.S. 391",
+            "text": "We therefore hold that the federal habeas judge may in his discretion deny relief to an applicant who has deliberately by-passed the orderly procedure of the state courts and in so doing has forfeited his state court remedies."
+          },
+          {
+            "passage_id": "6219216_11",
+            "case": "Lewis v. Jeffers",
+            "cite": "497 U.S. 764",
+            "text": "We held in Jackson that where a federal habeas corpus claimant alleges that his state conviction is unsupported by the evidence, federal courts must determine whether the conviction was obtained in violation of In re Winship, 397 U. S. 358 (1970), by asking “whether, after viewing the evidence in the light most favorable to the prosecution, any rational trier of fact could have found the essential elements of the crime beyond a reasonable doubt."
+          },
+          {
+            "passage_id": "11218991_28",
+            "case": "Sparrow v. United Air Lines, Inc.",
+            "cite": "216 F.3d 1111",
+            "text": "In lieu of an answer, United filed a motion under Federal Rule of Civil Procedure 12(b)(6), asking the district court, to dismiss plaintiffs action for “failure to state a claim upon which relief can be granted."
+          },
+          {
+            "passage_id": "12128115_10",
+            "case": "Bounds v. Smith",
+            "cite": "430 U.S. 817",
+            "text": "It is now established beyond doubt that prisoners have a constitutional right of access to the courts."
+          },
+          {
+            "passage_id": "3638994_27",
+            "case": "Wood v. Allen",
+            "cite": "558 U.S. 290",
+            "text": "“Section 2254(d) permits federal habeas relief only where the state courts’ decisions were (1) ‘contrary to, or involved an unreasonable application of, clearly established Federal law, as determined by the Supreme Court of the United States,’ or (2) ‘based on an unreasonable determination of the facts in light of the evidence presented in the State court proceeding."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q035",
+        "question": "Is a search legal if the person agrees to it?",
+        "answerable": true,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": false,
+        "sources": [
+          {
+            "passage_id": "6163485_10",
+            "case": "Jones v. United States",
+            "cite": "362 U.S. 257",
+            "text": "In order to qualify as a “person aggrieved by an unlawful search and seizure” one must have been a victim of a search or seizure, one against whom the search was directed, as distinguished from one who claims prejudice only through the use of evidence gathered as a consequence of a search or seizure directed at someone else."
+          },
+          {
+            "passage_id": "6169225_67",
+            "case": "Alderman v. United States",
+            "cite": "394 U.S. 165",
+            "text": "“In order to qualify as a ‘person aggrieved by an unlawful search and seizure’ one must have been a victim of a search or seizure, one against whom the search was directed, as distinguished from one who claims prejudice only through the use of evidence gathered as a consequence of a search or seizure directed at someone else."
+          },
+          {
+            "passage_id": "11304934_8",
+            "case": "Ybarra v. Illinois",
+            "cite": "444 U.S. 85",
+            "text": "But, a person’s mere propinquity to others independently suspected of criminal activity does not, without more, give rise to probable cause to search that person."
+          },
+          {
+            "passage_id": "9374831_0",
+            "case": "Iturralde v. Comptroller of the Currency",
+            "cite": "315 F.3d 311",
+            "text": "Rather, the adequacy of a FOIA search is generally determined not by the fruits of the search, but by the appropriateness of the methods used to carry out the search."
+          },
+          {
+            "passage_id": "6191830_87",
+            "case": "United States v. Ross",
+            "cite": "456 U.S. 798",
+            "text": "If probable cause justifies the search of a lawfully stopped vehicle, it justifies the search of every part of the vehicle and its contents that may conceal the object of the search."
+          },
+          {
+            "passage_id": "7415376_0",
+            "case": "Nation Magazine, Washington Bureau v. United States Customs Service",
+            "cite": "71 F.3d 885",
+            "text": "Adequacy of Customs’ Search\nTo win summary judgment on the adequacy of a search, the agency must demonstrate beyond material doubt that its search was “ ‘reasonably calculated to uncover all relevant documents."
+          },
+          {
+            "passage_id": "1780223_154",
+            "case": "Bell v. Wolfish",
+            "cite": "441 U.S. 520",
+            "text": "In each case it requires a balancing of the need for the particular search against the invasion of personal rights that the search entails."
+          },
+          {
+            "passage_id": "6160359_42",
+            "case": "Northern Pacific Railway Co. v. United States",
+            "cite": "356 U.S. 1",
+            "text": "For our purposes a tying arrangement may be defined as an agreement by a party to sell one product but only on the condition that the buyer also purchases a different (or tied) product, or at least agrees that he will not purchase that product from any other supplier."
+          },
+          {
+            "passage_id": "10542054_86",
+            "case": "Oglesby v. United States Department of the Army",
+            "cite": "920 F.2d 57",
+            "text": "A reasonably detailed affidavit, setting forth the search terms and the type of search performed, and averring that all files likely to contain responsive materials (if such records exist) were searched, is necessary to afford a FOIA requester an opportunity to challenge the adequacy of the search and to allow the district court to determine if the search was adequate in order to grant summary judgment."
+          },
+          {
+            "passage_id": "5456_3",
+            "case": "Maryland v. Buie",
+            "cite": "494 U.S. 325",
+            "text": "We should emphasize that such a protective sweep, aimed at protecting the arresting officers, if justified by the circumstances, is nevertheless not a full search of the premises, but may extend only to a cursory inspection of those spaces where a person may be found."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q037",
+        "question": "Should courts defer to a federal agency's reading of a statute?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The fair measure of deference to an agency administering its own statute has been understood to vary with circumstances, and courts have looked to the degree of the agency’s care, its consistency, formality, and relative expertness, and to the persuasiveness of the agency’s position, see United States v. Mead Corp., 533 U.S. 218, 221 (2001) [9313070_5].",
+        "raw_answer": "The fair measure of deference to an agency administering its own statute has been understood to vary with circumstances, and courts have looked to the degree of the agency’s care, its consistency, formality, and relative expertness, and to the persuasiveness of the agency’s position, see United States v. Mead Corp., 533 U.S. 218, 221 (2001) [9313070_5].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "8210237_67",
+            "case": "National Cable & Telecommunications Ass'n v. Brand X Internet Services",
+            "cite": "545 U.S. 967",
+            "text": "If a statute is ambiguous, and if the implementing agency’s construction is reasonable, Chevron requires a federal court to accept the agency’s construction of the statute, even if the agency’s reading differs from what the court believes is the best statutory interpretation."
+          },
+          {
+            "passage_id": "10532992_19",
+            "case": "Koyo Seiko Co. v. United States",
+            "cite": "36 F.3d 1565",
+            "text": "Rather, a court must defer to an agency’s reasonable interpretation of a statute even if the court might have preferred another."
+          },
+          {
+            "passage_id": "39585_41",
+            "case": "Thomas Jefferson University v. Shalala",
+            "cite": "512 U.S. 504",
+            "text": "In other words, we must defer to the Secretary’s interpretation unless an “alternative reading is compelled by the regulation’s plain language or by other indications of the Secretary’s intent at the time of the regulation’s promulgation."
+          },
+          {
+            "passage_id": "11850_42",
+            "case": "Stinson v. United States",
+            "cite": "508 U.S. 36",
+            "text": "We decide that commentary in the Guidelines Manual that interprets or explains a guideline is authoritative unless it violates the Constitution or a federal statute, or is inconsistent with, or a plainly erroneous reading of, that guideline."
+          },
+          {
+            "passage_id": "6164086_56",
+            "case": "San Diego Building Trades Council v. Garmon",
+            "cite": "359 U.S. 236",
+            "text": "When an activity is arguably subject to § 7 or § 8 of the Act, the States as well as the federal courts must defer to the exclusive competence of the National Labor Relations Board if the danger of state interference with national policy is to be averted."
+          },
+          {
+            "passage_id": "9313070_50",
+            "case": "United States v. Mead Corp.",
+            "cite": "533 U.S. 218",
+            "text": "The fair measure of deference to an agency administering its own statute has been understood to vary with circumstances, and courts have looked to the degree of the agency’s care, its consistency, formality, and relative expertness, and to the persuasiveness of the agency’s position, see Skidmore, supra, at 139-140."
+          },
+          {
+            "passage_id": "9191282_21",
+            "case": "United States v. White Mountain Apache Tribe",
+            "cite": "537 U.S. 465",
+            "text": "It is enough, then, that a statute creating a Tucker Act right be reasonably amenable to the reading that it mandates a right of recovery in damages."
+          },
+          {
+            "passage_id": "9313070_5",
+            "case": "United States v. Mead Corp.",
+            "cite": "533 U.S. 218",
+            "text": "II\nA\nWhen Congresshas “explicitly left a gap for an agency to fill, there is an express delegation of authority to the agency to elucidate a specific provision of the statute by regulation,” Chevron, 467 U. S., at 843-844, and any ensuing regulation is binding in the courts unless procedurally defective, arbitrary or capricious in substance, or manifestly contrary to the statute."
+          },
+          {
+            "passage_id": "11304469_3",
+            "case": "Transamerica Mortgage Advisors, Inc. v. Lewis",
+            "cite": "444 U.S. 11",
+            "text": "Yet it is an elemental canon of statutory construction that where a statute expressly provides a particular remedy or remedies, a court must be chary of reading others into it."
+          },
+          {
+            "passage_id": "1777447_45",
+            "case": "Kissinger v. Reporters Committee for Freedom of the Press",
+            "cite": "445 U.S. 136",
+            "text": "The Freedom of Information Act (FOIA) vests jurisdiction in federal district courts to enjoin an “agency from withholding agency records and to order the production of any agency records improperly withheld from the complainant."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q039",
+        "question": "How much evidence is enough to uphold a criminal conviction on appeal?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "After Winship, the critical inquiry on review of the sufficiency of the evidence to support a criminal conviction must be not simply to determine whether the jury was properly instructed, but to determine whether the record evidence could reasonably support a finding of guilt beyond a reasonable doubt. Jackson v. Virginia, 443 U.S. 307, 311 (1979) [6182418_23].",
+        "raw_answer": "After Winship, the critical inquiry on review of the sufficiency of the evidence to support a criminal conviction must be not simply to determine whether the jury was properly instructed, but to determine whether the record evidence could reasonably support a finding of guilt beyond a reasonable doubt. Jackson v. Virginia, 443 U.S. 307, 311 (1979) [6182418_23].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "333750_12",
+            "case": "Berger v. United States",
+            "cite": "295 U.S. 78",
+            "text": "It is as much his duty to refrain from improper methods calculated to produce a wrongful conviction as it is to use every legitimate means to bring about a just one."
+          },
+          {
+            "passage_id": "6182418_23",
+            "case": "Jackson v. Virginia",
+            "cite": "443 U.S. 307",
+            "text": "After Winship the critical inquiry on review of the sufficiency of the evidence to support a criminal conviction must be not simply to determine whether the jury was properly instructed, but to determine whether the record evidence could reasonably support a finding of guilt beyond a reasonable doubt."
+          },
+          {
+            "passage_id": "1148003_1",
+            "case": "Hoffman v. United States",
+            "cite": "341 U.S. 479",
+            "text": "The privilege afforded not only extends to answers that would in themselves support a conviction under a federal criminal statute but likewise embraces those which would furnish a link in the chain of evidence needed to prosecute the claimant for a federal crime."
+          },
+          {
+            "passage_id": "3713910_8",
+            "case": "Seago v. North Carolina Theatres, Inc.",
+            "cite": "42 F.R.D. 627",
+            "text": "A mere scintilla of evidence is not enough to create an issue; there must be evidence on which a jury might rely."
+          },
+          {
+            "passage_id": "11454948_5",
+            "case": "Ta Chen Stainless Steel Pipe, Inc. v. United States",
+            "cite": "298 F.3d 1330",
+            "text": "We will uphold Commerce’s determination unless it is “unsupported by substantial evidence on the record, or otherwise not in accordance with law."
+          },
+          {
+            "passage_id": "9109445_29",
+            "case": "Nippon Steel Corp. v. United States",
+            "cite": "337 F.3d 1373",
+            "text": "We will uphold Commerce’s determination unless it is “unsupported by substantial evidence on the record, or otherwise not in accordance with law."
+          },
+          {
+            "passage_id": "10525970_6",
+            "case": "InterRoyal Corp. v. Sponseller",
+            "cite": "889 F.2d 108",
+            "text": "Of course, the designated portions of the record must be presented with enough specificity that the district court can readily identify the facts upon which the non-moving party relies; but that need for specificity must be balanced against a party’s need to be fairly apprised of how much specificity the district court requires."
+          },
+          {
+            "passage_id": "587704_25",
+            "case": "Barwick v. Celotex Corp.",
+            "cite": "736 F.2d 946",
+            "text": "“A mere scintilla of evidence is not enough to create a fact issue; there must be evidence on which a jury might rely."
+          },
+          {
+            "passage_id": "11652245_32",
+            "case": "Johnson v. United States",
+            "cite": "520 U.S. 461",
+            "text": "We agree with petitioner on this point,, and hold that in a case such as this — where the law at the time of trial was settled and clearly contrary to the law at the time of appeal — it is enough that an error be “plain” at the time of appellate consideration."
+          },
+          {
+            "passage_id": "9476180_11",
+            "case": "Illinois v. Wardlow",
+            "cite": "528 U.S. 119",
+            "text": "An individual’s presence in an area of expected criminal activity, standing alone, is not enough to support a reasonable, particularized suspicion that the person is committing a crime."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q040",
+        "question": "Can a public employee be fired for speaking out about a public issue?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The First Amendment protects a public employee’s right, in certain circumstances, to speak as a citizen addressing matters of public concern. Garcetti v. Ceballos, 547 U.S. 410, 421 (2006) [3275534_48]. The First Amendment does not protect speech that is made pursuant to an employee’s official duties. Garcetti, 547 U.S. at 421.",
+        "raw_answer": "The First Amendment protects a public employee’s right, in certain circumstances, to speak as a citizen addressing matters of public concern. Garcetti v. Ceballos, 547 U.S. 410, 421 (2006) [3275534_48]. The First Amendment does not protect speech that is made pursuant to an employee’s official duties. Garcetti, 547 U.S. at 421.",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "5909984_3",
+            "case": "City of San Diego v. Roe",
+            "cite": "543 U.S. 77",
+            "text": "It requires a court evaluating restraints on a public employee’s speech to balance “the interests of the [employee], as a citizen, in commenting upon matters of public concern and the interest of the State, as an employer, in promoting the efficiency of the public services it performs through its employees."
+          },
+          {
+            "passage_id": "28112_12",
+            "case": "Rankin v. McPherson",
+            "cite": "483 U.S. 378",
+            "text": "The determination whether a public employer has properly discharged an employee for engaging in speech requires “a balance between the interests of the [employee], as a citizen, in commenting upon matters of public concern and the interest of the State, as an employer, in promoting the efficiency of the public services it performs through its employees."
+          },
+          {
+            "passage_id": "3275534_48",
+            "case": "Garcetti v. Ceballos",
+            "cite": "547 U.S. 410",
+            "text": "Rather, the First Amendment protects a public employee’s right, in certain circumstances, to speak as a citizen addressing matters of public concern."
+          },
+          {
+            "passage_id": "11330532_4",
+            "case": "Givhan v. Western Line Consolidated School District",
+            "cite": "439 U.S. 410",
+            "text": "Noting that the free speech rights of public employees are not absolute, the Court held that in determining whether a government employee’s speech is constitutionally protected, “the interests of the [employee], as a citizen, in commenting upon matters of public concern” must be balanced against “the interest of the State, as an employer, in promoting the efficiency of the public services it performs through its employees."
+          },
+          {
+            "passage_id": "11298262_16",
+            "case": "Connick ex rel. Parish of Orleans v. Myers",
+            "cite": "461 U.S. 138",
+            "text": "We hold only that wherf a public employee speaks not as a citizen upon matters of public concern, but instead as an employee upon matters only of personal interest, absent the most unusual circumstances, a federal court is not the appropriate forum in which to review the wisdom of a personnel decision taken by a public agency allegedly in reaction to the employee’s behavior Cf. Bishop v. Wood, supra, at 349-350."
+          },
+          {
+            "passage_id": "3275534_98",
+            "case": "Garcetti v. Ceballos",
+            "cite": "547 U.S. 410",
+            "text": "We hold that when public employees make statements pursuant to their official duties, the employees are not speaking as citizens for First Amendment purposes, and the Constitution does not insulate their communications from employer discipline."
+          },
+          {
+            "passage_id": "3275534_42",
+            "case": "Garcetti v. Ceballos",
+            "cite": "547 U.S. 410",
+            "text": "The first requires determining whether the employee spoke as a citizen on a matter of public concern."
+          },
+          {
+            "passage_id": "11298262_32",
+            "case": "Connick ex rel. Parish of Orleans v. Myers",
+            "cite": "461 U.S. 138",
+            "text": "While as a matter of good judgment, public officials should be receptive to constructive criticism offered by their employees, the First Amendment does not require a public office to be run as a roundtable for employee complaints over internal office affairs."
+          },
+          {
+            "passage_id": "3275534_85",
+            "case": "Garcetti v. Ceballos",
+            "cite": "547 U.S. 410",
+            "text": "Restricting speech that owes its existence to a public employee’s professional responsibilities does not infringe any liberties the employee might have enjoyed as a private citizen."
+          },
+          {
+            "passage_id": "11298262_82",
+            "case": "Connick ex rel. Parish of Orleans v. Myers",
+            "cite": "461 U.S. 138",
+            "text": "The problem, we thought, was arriving “at a balance between the interests of the [employee], as a citizen, in commenting upon matters of public concern and the interest of the State, as an employer, in promoting the efficiency of the public services it performs through its employees."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q042",
+        "question": "Can students be punished for political speech at school?",
+        "answerable": true,
+        "arm": "full",
+        "status": "answered",
+        "answer": "We have held that students do not shed their constitutional rights to freedom of speech or expression at the schoolhouse gate. Bethel School District No. 403 v. Fraser, 478 U.S. 675, 682 (1986) [6211457_23]; Tinker v. Des Moines Independent Community School District, 393 U.S. 503, 504 (1969) [11318417_70]. However, we have also recognized that the First Amendment rights of students in the public schools “are not automatically coextensive with the rights of adults in other settings,” Bethel School District No. 403 v. Fraser, 478 U.S. 675, 682 (1986) [6211457_10]; Hazelwood School District v. Kuhlmeier, 484 U.S. 260, 264 (1988) [601576_31].",
+        "raw_answer": "We have held that students do not shed their constitutional rights to freedom of speech or expression at the schoolhouse gate. Bethel School District No. 403 v. Fraser, 478 U.S. 675, 682 (1986) [6211457_23]; Tinker v. Des Moines Independent Community School District, 393 U.S. 503, 504 (1969) [11318417_70]. However, we have also recognized that the First Amendment rights of students in the public schools “are not automatically coextensive with the rights of adults in other settings,” Bethel School District No. 403 v. Fraser, 478 U.S. 675, 682 (1986) [6211457_10]; Hazelwood School District v. Kuhlmeier, 484 U.S. 260, 264 (1988) [601576_31].",
+        "citations": 10,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": true,
+        "sources": [
+          {
+            "passage_id": "6211457_23",
+            "case": "Bethel School District No. 403 v. Fraser",
+            "cite": "478 U.S. 675",
+            "text": "I — I I — I\nThis Court acknowledged in Tinker v. Des Moines Independent Community School Dist., supra, that students do not “shed their constitutional rights to freedom of speech or expression at the schoolhouse gate."
+          },
+          {
+            "passage_id": "11318417_70",
+            "case": "Tinker v. Des Moines Independent Community School District",
+            "cite": "393 U.S. 503",
+            "text": "First Amendment rights, applied in light of the special characteristics of the school environment, are available to teachers and students."
+          },
+          {
+            "passage_id": "601576_2",
+            "case": "Hazelwood School District v. Kuhlmeier",
+            "cite": "484 U.S. 260",
+            "text": "The latter question concerns educators’ authority over school-sponsored publications, theatrical productions, and other expressive activities that students, parents, and members of the public might reasonably perceive to bear the imprimatur of the school."
+          },
+          {
+            "passage_id": "601576_41",
+            "case": "Hazelwood School District v. Kuhlmeier",
+            "cite": "484 U.S. 260",
+            "text": "II\nStudents in the public schools do not “shed their constitutional rights to freedom of speech or expression at the schoolhouse gate."
+          },
+          {
+            "passage_id": "11318417_50",
+            "case": "Tinker v. Des Moines Independent Community School District",
+            "cite": "393 U.S. 503",
+            "text": "It can hardly be argued that either students or teachers shed their constitutional rights to freedom of speech or expression at the schoolhouse gate."
+          },
+          {
+            "passage_id": "601576_31",
+            "case": "Hazelwood School District v. Kuhlmeier",
+            "cite": "484 U.S. 260",
+            "text": "We have nonetheless recognized that the First Amendment rights of students in the public schools “are not automatically coextensive with the rights of adults in other settings,” Bethel School District No. 403 v. Fraser, 478 U. S. 675, 682 (1986), and must be “applied in light of the special characteristics of the school environment."
+          },
+          {
+            "passage_id": "6211457_10",
+            "case": "Bethel School District No. 403 v. Fraser",
+            "cite": "478 U.S. 675",
+            "text": "In New Jersey v. T. L. O., 469 U. S. 325, 340-342 (1985), we reaffirmed that the constitutional rights of students in public school are not automatically coextensive with the rights of adults in other settings."
+          },
+          {
+            "passage_id": "6160660_24",
+            "case": "Roth v. United States",
+            "cite": "354 U.S. 476",
+            "text": "The protection given speech and press was fashioned to assure unfettered interchange of ideas for the bringing about of political and social changes desired by the people."
+          },
+          {
+            "passage_id": "601576_45",
+            "case": "Hazelwood School District v. Kuhlmeier",
+            "cite": "484 U.S. 260",
+            "text": "Instead, we hold that educators do not offend the First Amendment by exercising editorial control over the style and content of student speech in school-sponsored expressive activities so long as their actions are reasonably related to legitimate pedagogical concerns."
+          },
+          {
+            "passage_id": "11318417_22",
+            "case": "Tinker v. Des Moines Independent Community School District",
+            "cite": "393 U.S. 503",
+            "text": "As we have discussed, the record does not demonstrate any facts which might reasonably have led school authorities to forecast substantial disruption of or material interference with school activities, and no disturbances or disorders on the school premises in fact occurred."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q045",
+        "question": "What is the statute of limitations for medical malpractice in Ohio?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "We decline to borrow a state statute of limitations only “when a rule from elsewhere in federal law clearly provides a closer analogy than available state statutes, and when the federal policies at stake and the practicalities of litigation make that rule a significantly more appropriate vehicle for interstitial lawmaking.” Reed v. United Transportation Union, 488 U.S. 319, 323 (1989) [1494800_41]. We have no reason to believe that the federal class action procedure is a more appropriate vehicle for interstitial lawmaking than the Ohio statute of limitations.",
+        "raw_answer": "We decline to borrow a state statute of limitations only “when a rule from elsewhere in federal law clearly provides a closer analogy than available state statutes, and when the federal policies at stake and the practicalities of litigation make that rule a significantly more appropriate vehicle for interstitial lawmaking.” Reed v. United Transportation Union, 488 U.S. 319, 323 (1989) [1494800_41]. We have no reason to believe that the federal class action procedure is a more appropriate vehicle for interstitial lawmaking than the Ohio statute of limitations.",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "7354_10",
+            "case": "Estelle v. Gamble",
+            "cite": "429 U.S. 97",
+            "text": "Medical malpractice does not become a constitutional violation merely because the victim is a prisoner."
+          },
+          {
+            "passage_id": "11305742_10",
+            "case": "Zipes v. Trans World Airlines, Inc.",
+            "cite": "455 U.S. 385",
+            "text": "We hold that filing a timely charge of discrimination with the EEOC is not a jurisdictional prerequisite to suit in federal court, but a requirement that, like a statute of limitations, is subject to waiver, estoppel, and equitable tolling."
+          },
+          {
+            "passage_id": "6175059_1",
+            "case": "International Union, United Automobile, Aerospace & Agricultural Implement Workers of America v. Hoosier Cardinal Corp.",
+            "cite": "383 U.S. 696",
+            "text": "Accordingly, since no federal provision governs, we hold that the timeliness of a § 301 suit, such as the present one, is to be determined, as a matter of federal law, by reference to the appropriate state statute of limitations."
+          },
+          {
+            "passage_id": "640833_31",
+            "case": "Perkins v. Benguet Consolidated Mining Co.",
+            "cite": "342 U.S. 437",
+            "text": "The corporation has been carrying on in Ohio a continuous and systematic, but limited, part of its general business."
+          },
+          {
+            "passage_id": "9528_48",
+            "case": "Warth v. Seldin",
+            "cite": "422 U.S. 490",
+            "text": "This inquiry involves both constitutional limitations on federal-court jurisdiction and prudential limitations on its exercise."
+          },
+          {
+            "passage_id": "11651295_11",
+            "case": "Bennett v. Spear",
+            "cite": "520 U.S. 154",
+            "text": "The question of standing “involves both constitutional limitations on federal-court jurisdiction and prudential limitations on its exercise."
+          },
+          {
+            "passage_id": "6188175_21",
+            "case": "Crown, Cork & Seal Co. v. Parker",
+            "cite": "462 U.S. 345",
+            "text": "To protect the policies behind the class-action procedure, the Court held that “the commencement of a class action suspends the applicable statute of limitations as to all asserted members of the class who would have been parties had the suit been permitted to continue as a class action."
+          },
+          {
+            "passage_id": "11716351_55",
+            "case": "American Pipe & Construction Co. v. Utah",
+            "cite": "414 U.S. 538",
+            "text": "We are convinced that the rule most consistent with federal class action procedure must be that the commencement of a class action suspends the applicable statute of limitations as to all asserted members of the class who would have been parties had the suit been permitted to continue as a class action."
+          },
+          {
+            "passage_id": "1494800_41",
+            "case": "Reed v. United Transportation Union",
+            "cite": "488 U.S. 319",
+            "text": "We decline to borrow a state statute of limitations only “when a rule from elsewhere in federal law clearly provides a closer analogy than available state statutes, and when the federal policies at stake and the practicalities of litigation make that rule a significantly more appropriate vehicle for interstitial lawmaking."
+          },
+          {
+            "passage_id": "1254428_75",
+            "case": "National Railroad Passenger Corp. v. Morgan",
+            "cite": "536 U.S. 101",
+            "text": "See Zipes v. Trans World Airlines, Inc., 455 U. S. 385, 393 (1982) (“We hold that filing a timely charge of discrimination with the EEOC is not a jurisdictional prerequisite to suit in federal court, but a requirement that, like a statute of limitations, is subject to waiver, estoppel, and equitable tolling”)."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q048",
+        "question": "How much child support will I have to pay in California?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6123625_14",
+            "case": "Harrell v. Sharp (In re Harrell)",
+            "cite": "754 F.2d 902",
+            "text": "Specifically, debtor sought to have declared dischargeable the amounts he owed in alimony and child support arrearages because, he contended, such amounts were not “actually in the nature of alimony, maintenance, or support."
+          },
+          {
+            "passage_id": "6559634_3",
+            "case": "Shaver v. Shaver",
+            "cite": "736 F.2d 1314",
+            "text": "The Bankruptcy Code of 1978 provides that an individual debtor does not receive a discharge from a debt owed “to a spouse, former spouse, or child... for alimony to, maintenance for, or support of such spouse or child” if the debt is “actually in the nature of alimony, maintenance, or support”."
+          },
+          {
+            "passage_id": "5740835_35",
+            "case": "Kibbe v. Sumski",
+            "cite": "361 B.R. 302",
+            "text": "For purposes of this subsection, the term “disposable income” means current monthly income received by the debtor (other than child support payments, foster care payments, or disability payments for a dependant child made in accordance with applicable nonbankrupt-cy law to the extent reasonably necessary to be expended for such child) less amounts reasonably necessary to be expended—\n(A)(i) for the maintenance or support of the debtor or a dependent of the debtor, or for a domestic support obligation, that first becomes payable after the date the petition is filed; and (ii) for charitable contributions... in an amount not to exceed 15 percent of gross income of the debtor for the year in which the contributions are made\n11 U.S.C. § 1325(b)(2)."
+          },
+          {
+            "passage_id": "3742412_91",
+            "case": "Baud v. Carroll",
+            "cite": "634 F.3d 327",
+            "text": "For purposes of this subsection, the term “disposable income” means current monthly income received by the debtor (other than child support payments, foster care payments, or disability payments for a dependent child made in accordance with applicable nonbank-ruptcy law to the extent reasonably necessary to be expended for such child) less amounts reasonably necessary to be expended—\n(A)(i) for the maintenance or support of the debtor or a dependent of the debtor, or for a domestic support obligation, that first becomes payable after the date the petition is filed; and (ii) for charitable contributions... in an amount not to exceed 15 percent of gross income of the debtor for the year in which the contributions are made; and\n(B) if the debtor is engaged in business, for the payment of expenditures necessary for the continuation, preservation, and operation of such business."
+          },
+          {
+            "passage_id": "11985127_20",
+            "case": "McIntosh v. United States Parole Commission",
+            "cite": "115 F.3d 809",
+            "text": "We have reviewed petitioner’s affidavit and the other materials filed in support of his motion, and conclude that he has demonstrated “a financial inability to pay the required fees and the existence of a reasoned, nonfrivolous argument on the law and facts in support of the issues raised on appeal."
+          },
+          {
+            "passage_id": "6531375_4",
+            "case": "Jones v. Jones (In re Jones)",
+            "cite": "9 F.3d 878",
+            "text": "3\n. Section 523(a)(5) provides that a debt incurred \"to a spouse, former spouse, or child of the debtor, for alimony to, maintenance for, or support of such spouse or child, in connection with a separation agreement, divorce decree or other order of a court of record” shall not be dis-chargeable to the extent that the debt \"is actually in the nature of alimony, maintenance, or support."
+          },
+          {
+            "passage_id": "636698_29",
+            "case": "Board of Education of the Hendrick Hudson Central School District v. Rowley ex rel. Rowley",
+            "cite": "458 U.S. 176",
+            "text": "Insofar as a State is required to provide a handicapped child with a “free appropriate public education,” we hold that it satisfies this requirement by providing personalized instruction with sufficient support services to permit the child to benefit educationally from that instruction."
+          },
+          {
+            "passage_id": "5858678_0",
+            "case": "In re Alexander",
+            "cite": "344 B.R. 742",
+            "text": "Calculation of “Disposable Income”\nDisposable income is now defined as “current monthly income... other than child support payments, foster care payments, or disability payments for a dependent child... less amounts reasonably necessary to be expended...."
+          },
+          {
+            "passage_id": "1694710_8",
+            "case": "Forsdick v. Turgeon",
+            "cite": "812 F.2d 801",
+            "text": "At issue in this case is the exception contained in § 523(a)(5), which provides that a discharge under the code does not discharge an individual debt- or from any debt\n(5) to a spouse, former spouse, or child of the debtor, for alimony to, maintenance for, or support of such spouse or child, in connection with a separation agreement, divorce decree, or property settlement agreement, but not to the extent that—\n* * *\n(B) such debt includes a liability designated as alimony, maintenance, or support, unless such liability is actually in the nature of alimony, maintenance, or support * * *."
+          },
+          {
+            "passage_id": "3937006_32",
+            "case": "Hamilton v. Lanning (In re Lanning)",
+            "cite": "545 F.3d 1269",
+            "text": "For purposes of this subsection, the term “disposable income” means current monthly income received by the debtor (other than child support payments, foster care payments, or disability payments for a dependent child made in accordance with applicable nonbank-ruptcy law to the extent reasonably necessary to be expended for such child) less amounts reasonably necessary to be expended-\n(A)(i) for the maintenance or support of the debtor or a dependent of the debtor, or for a domestic support obligation, that first becomes payable after the date the petition is filed; and\n(ii) for charitable contributions (that meet the definition of “charitable contribution” under section 548(d)(3) to a qualified religious or charitable entity or organization (as defined in section 548(d)(4)) in an amount not to exceed 15 percent of gross income of the debtor for the year in which the contributions are made; and\n(B) if the debtor is engaged in business, for the payment of expenditures necessary for the continuation, preservation, and operation of such business."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q049",
+        "question": "Can I get my security deposit back in New York if I break my lease early?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6212026_48",
+            "case": "Shearson/American Express Inc. v. McMahon",
+            "cite": "482 U.S. 220",
+            "text": "“Unless unenforceable due to federal or state law, any controversy arising out of or relating to my accounts, to transactions with you for me or to this agreement or the breach thereof, shall be settled by arbitration in accordance with the rules, then in effect, of the National Association of Securities Dealers, Inc. or the Boards of Directors of the New York Stock Exchange, Inc. and/or the American Stock Exchange, Inc. as I may elect."
+          },
+          {
+            "passage_id": "373208_9",
+            "case": "Hoffritz for Cutlery, Inc. v. Amajac, Ltd.",
+            "cite": "763 F.2d 55",
+            "text": "In the case of a foreign corporation, section 301 keeps alive the case law existing prior to its enactment, which provided that a corporation is “doing business” and is therefore “present” in New York and subject to personal jurisdiction with respect to any cause of action, related or unrelated to the New York contacts, if it does business in New York “not occasionally or casually, but with a fair measure of permanence and continuity."
+          },
+          {
+            "passage_id": "6215700_30",
+            "case": "Griffith v. Kentucky",
+            "cite": "479 U.S. 314",
+            "text": "We therefore hold that a new rule for the conduct of criminal prosecutions is to be applied retroactively to all cases, state or federal, pending on direct review or not yet final, with no exception for cases in which the new rule constitutes a “clear break” with the past."
+          },
+          {
+            "passage_id": "11139685_3",
+            "case": "Krumme v. WestPoint Stevens Inc.",
+            "cite": "238 F.3d 133",
+            "text": "The parties’ briefs assume that New York law controls, and such “implied consent... is sufficient to establish choice of law."
+          },
+          {
+            "passage_id": "3556136_92",
+            "case": "Bell Atlantic Corp. v. Twombly",
+            "cite": "550 U.S. 544",
+            "text": "The United States District Court for the Southern District of New York dismissed the complaint for failure to state a claim upon which relief can be granted."
+          },
+          {
+            "passage_id": "11339040_6",
+            "case": "Tcherepnin v. Knight",
+            "cite": "389 U.S. 332",
+            "text": "The term ‘security’ means any note, stock, treasury stock, bond, debenture, certificate of interest or participation in any profit-sharing agreement or in any oil, gas, or other mineral royalty or lease, any collateral-trust certificate, preorganization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit, for a security, or in general, any instrument commonly known as a ‘security’; or any certificate of interest or participation in, temporary or interim certificate for, receipt for, or warrant or right to subscribe to or purchase, any of the foregoing; but shall not include currency or any note, draft, bill of exchange, or banker’s acceptance which has a maturity at the time of issuance of not exceeding nine months, exclusive of days of grace, or any renewal thereof the maturity of which is likewise limited."
+          },
+          {
+            "passage_id": "6216454_13",
+            "case": "Perry v. Thomas",
+            "cite": "482 U.S. 483",
+            "text": "I — I I — I\n“Section 2 is a congressional declaration of a liberal federal policy favoring arbitration agreements, notwithstanding any state substantive or procedural policies to the contrary."
+          },
+          {
+            "passage_id": "6207741_16",
+            "case": "Hillsborough County v. Automated Medical Laboratories, Inc.",
+            "cite": "471 U.S. 707",
+            "text": "I — I I — I\nIt is a familiar and well-established principle that the Supremacy Clause, U. S. Const., Art. VI, cl. 2, invalidates state laws that “interfere with, or are contrary to,” federal law."
+          },
+          {
+            "passage_id": "6211457_23",
+            "case": "Bethel School District No. 403 v. Fraser",
+            "cite": "478 U.S. 675",
+            "text": "I — I I — I\nThis Court acknowledged in Tinker v. Des Moines Independent Community School Dist., supra, that students do not “shed their constitutional rights to freedom of speech or expression at the schoolhouse gate."
+          },
+          {
+            "passage_id": "6212935_43",
+            "case": "First English Evangelical Lutheran Church v. County of Los Angeles",
+            "cite": "482 U.S. 304",
+            "text": "I — I I — I\nConsideration of the compensation question must begin with direct reference to the language of the Fifth Amendment, which provides in relevant part that “private property [shall not] be taken for public use, without just compensation."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q050",
+        "question": "How do I register a car I bought in Florida?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6216454_13",
+            "case": "Perry v. Thomas",
+            "cite": "482 U.S. 483",
+            "text": "I — I I — I\n“Section 2 is a congressional declaration of a liberal federal policy favoring arbitration agreements, notwithstanding any state substantive or procedural policies to the contrary."
+          },
+          {
+            "passage_id": "6207741_16",
+            "case": "Hillsborough County v. Automated Medical Laboratories, Inc.",
+            "cite": "471 U.S. 707",
+            "text": "I — I I — I\nIt is a familiar and well-established principle that the Supremacy Clause, U. S. Const., Art. VI, cl. 2, invalidates state laws that “interfere with, or are contrary to,” federal law."
+          },
+          {
+            "passage_id": "6211457_23",
+            "case": "Bethel School District No. 403 v. Fraser",
+            "cite": "478 U.S. 675",
+            "text": "I — I I — I\nThis Court acknowledged in Tinker v. Des Moines Independent Community School Dist., supra, that students do not “shed their constitutional rights to freedom of speech or expression at the schoolhouse gate."
+          },
+          {
+            "passage_id": "6212935_43",
+            "case": "First English Evangelical Lutheran Church v. County of Los Angeles",
+            "cite": "482 U.S. 304",
+            "text": "I — I I — I\nConsideration of the compensation question must begin with direct reference to the language of the Fifth Amendment, which provides in relevant part that “private property [shall not] be taken for public use, without just compensation."
+          },
+          {
+            "passage_id": "6220020_44",
+            "case": "Maryland v. Craig",
+            "cite": "497 U.S. 836",
+            "text": "I — I I — I\nThe Confrontation Clause of the Sixth Amendment, made applicable to the States through the Fourteenth Amendment, provides: “In all criminal prosecutions, the accused shall enjoy the right... to be confronted with the witnesses against him."
+          },
+          {
+            "passage_id": "6223783_6",
+            "case": "General Motors Corp. v. Romein",
+            "cite": "503 U.S. 181",
+            "text": "l — i\nArticle I, § 10, of the Constitution provides: “No State shall... pass any... Law impairing the Obligation of Contracts."
+          },
+          {
+            "passage_id": "6193241_1",
+            "case": "United States v. Place",
+            "cite": "462 U.S. 696",
+            "text": ") — I h — I\nThe Fourth Amendment protects the “right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures."
+          },
+          {
+            "passage_id": "11299646_11",
+            "case": "Cleveland Board of Education v. Loudermill",
+            "cite": "470 U.S. 532",
+            "text": "1 — i HH ) — I\nAn essential principle of due process is that a deprivation of life, liberty, or property “be preceded by notice and opportunity for hearing appropriate to the nature of the case."
+          },
+          {
+            "passage_id": "12446767_40",
+            "case": "Johnson v. United States",
+            "cite": "176 L. Ed. 2d 1",
+            "text": "We decide whether the Florida felony offense of battery by “[a] dually and intentionally touch [ing]” another person, Fla. Stat. § 784.03(1)(a), (2) (2003), “has as an element the use... of physical force against the person of another,” 18 U.S.C. § 924(e)(2)(B)(i), and thus constitutes a “violent felony” under the Armed Career Criminal Act, § 924(e)(1)."
+          },
+          {
+            "passage_id": "6181950_27",
+            "case": "Hospital Building Co. v. Trustees of Rex Hospital",
+            "cite": "425 U.S. 738",
+            "text": "The court then held that the allegations in the amended complaint, even if true, were inadequate to support a conclusion that the alleged anticompetitive conduct was occurring in interstate commerce, or that it had or would have a substantial effect on interstate commerce.\nI — “I I — I\nThe Sherman Act prohibits every contract, combination, or conspiracy “in restraint of trade or commerce among the several States/’ 15 U. S. C. § 1, and also prohibits monopolizing “any part of the trade or commerce among the several States."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q051",
+        "question": "What are the divorce laws in Germany?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "288536_36",
+            "case": "In re Crosswhite",
+            "cite": "148 F.3d 879",
+            "text": "It states that an individual is not discharged from any debt\n(15) not of the kind described in paragraph (5) that is incurred by the debtor in the course of a divorce or separation or in connection with a separation agreement, divorce decree or other order of a court of record, a determination made in accordance with State or territorial law by a governmental unit unless—\n(A) the debtor does not have the ability to pay such debt from income or property of the debtor not reasonably necessary to be expended for the maintenance or support of the debtor or a dependent of the debtor and, if the debtor is engaged in a business, for the payment of expenditures necessary for the continuation, preservation, and operation of such business; or\n(B) discharging such debt would result in a benefit to the debtor that outweighs the detrimental consequences to a spouse, former spouse, or child of the debtor."
+          },
+          {
+            "passage_id": "6531375_4",
+            "case": "Jones v. Jones (In re Jones)",
+            "cite": "9 F.3d 878",
+            "text": "3\n. Section 523(a)(5) provides that a debt incurred \"to a spouse, former spouse, or child of the debtor, for alimony to, maintenance for, or support of such spouse or child, in connection with a separation agreement, divorce decree or other order of a court of record” shall not be dis-chargeable to the extent that the debt \"is actually in the nature of alimony, maintenance, or support."
+          },
+          {
+            "passage_id": "6220346_60",
+            "case": "Ingersoll-Rand Co. v. McClendon",
+            "cite": "498 U.S. 133",
+            "text": "Such laws include “all laws, decisions, rules, regulations, or other State action having the effect of law."
+          },
+          {
+            "passage_id": "1217852_21",
+            "case": "In re Burrus",
+            "cite": "136 U.S. 586",
+            "text": "The whole subject of the, domestic relations of husband and wife, parent and child,belongs to the laws of the States and not to the laws of the United States."
+          },
+          {
+            "passage_id": "1481129_123",
+            "case": "Cipollone v. Liggett Group, Inc.",
+            "cite": "505 U.S. 504",
+            "text": "III\nArticle VI of the Constitution provides that the laws of the United States “shall he the supreme Law of the Land;... any Thing in the Constitution or Laws of any state to the Contrary notwithstanding."
+          },
+          {
+            "passage_id": "6558370_15",
+            "case": "Pauley v. Spong (In re Spong)",
+            "cite": "661 F.2d 6",
+            "text": "In 1978 Congress enacted Pub.L.No.95-598, 92 Stat. 2549, sometimes referred to as the “Bankruptcy Reform Act of 1978”, which provided that a discharge under the Act would not discharge an individual debt- or from any debt—\n(5) to a spouse, former spouse, or child of the debtor, for alimony to, maintenance for, or support of such spouse or child, in connection with a separation agreement, divorce decree, or property settlement agreement, but not to the extent that—\n."
+          },
+          {
+            "passage_id": "633671_29",
+            "case": "Atlantic Richfield Co. v. USA Petroleum Co.",
+            "cite": "495 U.S. 328",
+            "text": "The antitrust laws were enacted for “the protection of competition, not competitors."
+          },
+          {
+            "passage_id": "6192088_32",
+            "case": "Maryland v. Louisiana",
+            "cite": "451 U.S. 725",
+            "text": "The Supremacy Clause provides that “[t]his Constitution, and the Laws of the United States which shall be made in Pursuance thereof... shall be the supreme Law of the Land... any Thing in the Constitution or Laws of any State to the Contrary notwithstanding."
+          },
+          {
+            "passage_id": "6208630_99",
+            "case": "Fort Halifax Packing Co. v. Coyne",
+            "cite": "482 U.S. 1",
+            "text": "ERISA’s pre-emption provision does not refer to state laws relating to “employee benefits,” but to state laws relating to “employee benefit plans”:\n“[T]he provisions of this subchapter... shall supersede any and all State laws insofar as they may now or hereafter relate to any employee benefit plan described in § 1003(a) of this title and not exempt under § 1003(b) of this title."
+          },
+          {
+            "passage_id": "9508607_136",
+            "case": "Williams v. Taylor",
+            "cite": "529 U.S. 362",
+            "text": "He is in custody in violation of the Constitution or laws or treaties of the United States....”"
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q053",
+        "question": "What is the speed limit on a residential street in Illinois?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6197411_33",
+            "case": "Arizona v. California",
+            "cite": "460 U.S. 605",
+            "text": "Law of the case directs a court’s discretion, it does not limit the tribunal’s power."
+          },
+          {
+            "passage_id": "6195479_21",
+            "case": "Florida v. Royer",
+            "cite": "460 U.S. 491",
+            "text": "Second, law enforcement officers do not violate the Fourth Amendment by merely approaching an individual on the street or in another public place, by asking him if he is willing to answer some questions, by putting questions to him if the person is willing to listen, or by offering in evidence in a criminal prosecution his voluntary answers to such questions."
+          },
+          {
+            "passage_id": "9052_25",
+            "case": "Napue v. Illinois",
+            "cite": "360 U.S. 264",
+            "text": "Third, the State argues that we are not free to reach a factual conclusion different from that reached by the Illinois Supreme Court, and that we are bound by its determination that the false testimony could not in any reasonable likelihood have affected the judgment of the jury."
+          },
+          {
+            "passage_id": "6189226_4",
+            "case": "Perry Education Ass'n v. Perry Local Educators’ Ass'n",
+            "cite": "460 U.S. 37",
+            "text": "A\nIn places which by long tradition or by government fiat have been devoted to assembly and debate, the rights of the State to limit expressive activity are sharply circumscribed."
+          },
+          {
+            "passage_id": "6168175_81",
+            "case": "Flast v. Cohen",
+            "cite": "392 U.S. 83",
+            "text": "In part those words limit the business of federal courts to questions presented in an adversary context and in a form historically viewed as capable of resolution through the judicial process."
+          },
+          {
+            "passage_id": "9139028_12",
+            "case": "Barker v. Wingo",
+            "cite": "407 U.S. 514",
+            "text": "This Court has identified three such interests: (i) to prevent oppressive pretrial incarceration; (ii) to minimize anxiety.and concern of the accused; and (iii) to limit the possibility that the defense will be impaired."
+          },
+          {
+            "passage_id": "633863_11",
+            "case": "Florida v. Wells",
+            "cite": "495 U.S. 1",
+            "text": "Our view that standardized criteria, ibid., or established routine, Illinois v. Lafayette, 462 U. S. 640, 648 (1983), must regulate the opening of containers found during inventory searches is based on the principle that an inventory search must not be a ruse for a general rummaging in order to discover incriminating evidence."
+          },
+          {
+            "passage_id": "1339171_82",
+            "case": "United States v. Lopez",
+            "cite": "514 U.S. 549",
+            "text": "Unlike the statute in Bass, §922(q) has no express jurisdictional element which might limit its reach to a discrete set of firearm possessions that additionally have an explicit connection with or effect on interstate commerce."
+          },
+          {
+            "passage_id": "2187596_14",
+            "case": "Ruderer v. United States",
+            "cite": "412 F.2d 1285",
+            "text": "As often with pro se plaintiffs, we have strained our proper role in adversary proceedings to the limit, searching this lengthy record to see if plaintiff has a cause of action somewhere displayed."
+          },
+          {
+            "passage_id": "6196723_46",
+            "case": "City of Renton v. Playtime Theatres, Inc.",
+            "cite": "475 U.S. 41",
+            "text": "On the other hand, so-called “content-neutral” time, place, and manner regulations are acceptable so long as they are designed to serve a substantial governmental interest and do not unreasonably limit alternative avenues of communication."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q054",
+        "question": "How long does it take to get a U.S. passport?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "5858295_31",
+            "case": "Norton v. Southern Utah Wilderness Alliance",
+            "cite": "542 U.S. 55",
+            "text": "Thus, a claim under §706(1) can proceed only where a plaintiff asserts that an agency failed to take a discrete agency action that it is required to take."
+          },
+          {
+            "passage_id": "11318278_41",
+            "case": "Martin v. Occupational Safety & Health Review Commission",
+            "cite": "499 U.S. 144",
+            "text": "In situations in which “the meaning of [regulatory] language is not free from doubt,” the reviewing court should give effect to the agency’s interpretation so long as it is “reasonable,” Ehlert v. United States, 402 U. S. 99, 105 (1971), that is, so long as the interpretation “sensibly conforms to the purpose and wording of the regulations,” Northern Indiana Pub. Serv. Co. v. Porter County Chapter of Izaak Walton League of America, Inc., 423 U. S. 12, 15 (1975)."
+          },
+          {
+            "passage_id": "6226656_20",
+            "case": "White v. Illinois",
+            "cite": "502 U.S. 346",
+            "text": "3\n“In all criminal prosecutions, the accused shall enjoy the right to... be confronted with the witnesses against him_” U. S. Const., Arndt. 6.\n4\nWe take as a given, therefore, that the testimony properly falls within the relevant hearsay exceptions."
+          },
+          {
+            "passage_id": "3573000_27",
+            "case": "Rita v. United States",
+            "cite": "551 U.S. 338",
+            "text": "Ibid.\nD\nOn appeal, Rita argued that his 33-month sentence was “unreasonable” because (1) it did not adequately take account of “the defendant’s history and characteristics,” and (2) it “is greater than necessary to comply with the purposes of sentencing set forth in 18 U. S. C. § 3553(a)(2)."
+          },
+          {
+            "passage_id": "5198743_4",
+            "case": "United States ex rel. Sikkenga v. Regence Bluecross Blueshield",
+            "cite": "472 F.3d 702",
+            "text": "B\nThe FCA imposes liability on any person who “knowingly presents, or causes to be presented, to an officer or employee of the United States Government... a false or fraudulent claim for payment or approval,” 31 U.S.C. § 3729(a)(1), or “knowingly makes, uses, or causes to be made or used, a false record or statement to get a false or fraudulent claim paid or approved by the Government."
+          },
+          {
+            "passage_id": "10527319_23",
+            "case": "United States ex rel. Springfield Terminal Railway Co. v. Quinn",
+            "cite": "14 F.3d 645",
+            "text": "In pertinent part, liability under the FCA is triggered when a person “knowingly presents, or causes to be presented, to an officer or employee of the United States Government or a member of the Armed Forces of the United States a false or fraudulent claim for payment or approval,” 31 U.S.C. § 3729(a)(1) (emphasis added), or “knowingly makes, uses or causes to be made or used, a false record or statement to get a false or fraudulent claim paid or approved by the Government,” 31 U.S.C. § 3729(a)(2) (emphasis-added)."
+          },
+          {
+            "passage_id": "6168175_24",
+            "case": "Flast v. Cohen",
+            "cite": "392 U.S. 83",
+            "text": "The fundamental aspect of standing is that it focuses on the party seeking to get his complaint before a federal court and not on the issues he wishes to have adjudicated."
+          },
+          {
+            "passage_id": "11504230_32",
+            "case": "Ohio Forestry Ass'n v. Sierra Club",
+            "cite": "523 U.S. 726",
+            "text": "It adds that, because the Forest Service’s regulations thereby permitted the Service'to place “economically unsuitable lands” in the category of land where logging could take place, the regulations violated them authorizing statute, NFMA, 16 U. S. C. § 1600 et seq., and were “arbitrary, capricious, an abuse of discretion, and not in accordance with law,” pursuant to the Administrative Procedure Act, 5 U. S. C. § 701 et seq."
+          },
+          {
+            "passage_id": "6206897_64",
+            "case": "Anderson v. Liberty Lobby, Inc.",
+            "cite": "477 U.S. 242",
+            "text": "We went on to hold that, in the face of the defendant’s properly supported motion for summary judgment, the plaintiff could not rest on his allegations of a conspiracy to get to a jury without “any significant probative evidence tending to support the complaint."
+          },
+          {
+            "passage_id": "9017701_8",
+            "case": "United States v. Hughes",
+            "cite": "401 F.3d 540",
+            "text": "In light of the excision of § 3742(e) by the Supreme Court, we will affirm the sentence imposed as long as it is within the statutorily prescribed range, see Apprendi, 530 U.S. at 490, 120 S.Ct. 2348, and is reasonable, see Booker, 125 S.Ct. at 767."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      },
+      {
+        "question_id": "q056",
+        "question": "Can I make a will without a lawyer in Pennsylvania?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "39831_16",
+            "case": "Davis v. United States",
+            "cite": "512 U.S. 452",
+            "text": "About an hour and a half into the interview, petitioner said, “Maybe I should talk to a lawyer."
+          },
+          {
+            "passage_id": "353633_33",
+            "case": "Everson v. Board of Education",
+            "cite": "330 U.S. 1",
+            "text": "The First Amendment, as made applicable to the states by the Fourteenth, Murdock v. Pennsylvania, 319 U. S. 105, commands that a state “shall make no law respecting an establishment of religion, or prohibiting the free exercise thereof."
+          },
+          {
+            "passage_id": "11298707_46",
+            "case": "Hensley v. Eckerhart",
+            "cite": "461 U.S. 424",
+            "text": "Counsel for the prevailing party should make a good-faith effort to exclude from a fee request hours that are excessive, redundant, or otherwise unnecessary, just as a lawyer in private practice ethically is obligated to exclude such hours from his fee submission."
+          },
+          {
+            "passage_id": "6212935_43",
+            "case": "First English Evangelical Lutheran Church v. County of Los Angeles",
+            "cite": "482 U.S. 304",
+            "text": "I — I I — I\nConsideration of the compensation question must begin with direct reference to the language of the Fifth Amendment, which provides in relevant part that “private property [shall not] be taken for public use, without just compensation."
+          },
+          {
+            "passage_id": "1769262_12",
+            "case": "Penn Central Transportation Co. v. New York City",
+            "cite": "438 U.S. 104",
+            "text": "“Government hardly could go on if to some extent values incident to property could not be diminished without paying for every such change in the general law,” Pennsylvania Coal Co. v. Mahon, 260 U. S. 393, 413 (1922), and this Court has accordingly recognized, in a wide variety of contexts, that government may execute laws or programs that adversely affect recognized economic values."
+          },
+          {
+            "passage_id": "359179_4",
+            "case": "Hines v. Davidowitz",
+            "cite": "312 U.S. 52",
+            "text": "Our primary function is to determine whether, under the circumstances of this particular case, Pennsylvania’s law stands as an obstacle to the accomplishment and execution of the full purposes and objectives of Congress."
+          },
+          {
+            "passage_id": "2270362_7",
+            "case": "Emle Industries, Inc. v. Patentex, Inc.",
+            "cite": "478 F.2d 562",
+            "text": "It is for this reason that Canon 9 of the Code of Professional Responsibility cautions that “A lawyer should avoid even the appearance of professional impropriety” and it has been said that a “lawyer should avoid representation of a party in a suit against a former client, where there may be the appearance of a possible violation of confidence, even though this may not be true in fact."
+          },
+          {
+            "passage_id": "355769_28",
+            "case": "Daubert v. Merrell Dow Pharmaceuticals, Inc.",
+            "cite": "509 U.S. 579",
+            "text": "“Relevant evidence” is defined as that which has “any tendency to make the existence of any fact that is of consequence to the determination of the action more probable or less probable than it would be without the evidence."
+          },
+          {
+            "passage_id": "1260319_5",
+            "case": "Hamilton Watch Co. v. Benrus Watch Co.",
+            "cite": "206 F.2d 738",
+            "text": "To justify a temporary injunction it is not necessary that the plaintiff’s right to a final decision, after a trial, be absolutely certain, wholly without doubt; if the other elements are present (i. e., the balance of hardships tips decidedly toward plaintiff), it will ordinarily be enough that the plaintiff has raised questions going to the merits so serious, substantial, difficult and doubtful, as to make them a fair ground for litigation and thus for more deliberate investigation."
+          },
+          {
+            "passage_id": "5704677_46",
+            "case": "O’Connor v. Sandy Lane Hotel Co.",
+            "cite": "496 F.3d 312",
+            "text": "Accordingly, in determining whether personal jurisdiction exists, we ask whether, under the Due Process Clause, the defendant has “certain minimum contacts with... [Pennsylvania] such that the maintenance of the suit does not offend traditional notions of fair play and substantial justice."
+          }
+        ],
+        "run_label": "v3-bm25/full"
+      }
+    ]
+  }
+}

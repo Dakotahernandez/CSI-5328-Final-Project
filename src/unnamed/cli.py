@@ -569,6 +569,38 @@ def train_prepare_retriever() -> None:
     console.print(counts)
 
 
+@train_app.command("mine-negatives")
+def train_mine_negatives() -> None:
+    """Find a close-but-wrong passage for each training pair, with an existing retriever."""
+    from unnamed.rag.retriever import DenseRetriever
+    from unnamed.train.retriever import mine_negatives, read_pairs
+
+    cfg = state.config()
+    rcfg = cfg.train.retriever
+    folder = cfg.paths.data_processed / "retriever"
+    with db_module.session(cfg.paths.database, read_only=True) as conn:
+        rows = conn.execute(
+            "SELECT chunk_id, case_id, text FROM chunks ORDER BY chunk_id"
+        ).fetchall()
+    passages = [(row["chunk_id"], row["text"]) for row in rows]
+    ranker = DenseRetriever(
+        str(_model_output(cfg, rcfg.negatives_from)), passages, cfg.embedding.device,
+        cfg.paths.vectors,
+    )
+    mined, skipped = mine_negatives(
+        read_pairs(folder / "train.jsonl"),
+        ranker,
+        {row["chunk_id"]: row["case_id"] for row in rows},
+        dict(passages),
+        rcfg,
+        cfg.seed,
+    )
+    with (folder / "train_negatives.jsonl").open("w", encoding="utf-8") as out:
+        for pair in mined:
+            out.write(json.dumps(pair, ensure_ascii=False) + "\n")
+    console.print({"pairs_with_negative": len(mined), "skipped": skipped})
+
+
 @train_app.command("retriever")
 def train_retriever_cmd() -> None:
     """Fine-tune the retriever on the prepared pairs."""
@@ -576,9 +608,11 @@ def train_retriever_cmd() -> None:
     from unnamed.train.retriever import train_retriever
 
     cfg = state.config()
+    rcfg = cfg.train.retriever
+    pairs_file = "train_negatives.jsonl" if rcfg.hard_negatives else "train.jsonl"
     summary = train_retriever(
-        cfg.embedding.model,
-        cfg.paths.data_processed / "retriever" / "train.jsonl",
+        rcfg.base_model or cfg.embedding.model,
+        cfg.paths.data_processed / "retriever" / pairs_file,
         _model_output(cfg, cfg.train.retriever.output),
         cfg.train.retriever,
         cfg.seed,
@@ -602,7 +636,51 @@ def train_prepare_generator(
         raise typer.Exit(code=1)
     out = cfg.paths.data_processed / "generator" / f"{split}.jsonl"
     pattern = cfg.verify.citation_markers.pattern
-    console.print(prepare_examples(rows, out, cfg.train.generator, pattern, cfg.seed))
+    questions = None
+    if cfg.train.generator.context == "question":
+        from unnamed.train.questions import read_questions
+
+        path = cfg.paths.data_processed / "generator" / f"questions-{split}.jsonl"
+        questions = read_questions(path)
+        if not questions:
+            console.print(
+                f"[red]No questions in {escape(str(path))}.[/red] On a GPU machine run: "
+                f"unnamed train write-questions --split {split}"
+            )
+            raise typer.Exit(code=1)
+    console.print(
+        prepare_examples(rows, out, cfg.train.generator, pattern, cfg.seed, questions)
+    )
+
+
+@train_app.command("write-questions")
+def train_write_questions(
+    split: str = typer.Option("train", "--split", help="CLERC generation split: train or test."),
+    batch_size: int = typer.Option(16, "--batch-size", help="Prompts per batch."),
+) -> None:
+    """Have base Gemma write a plain question for each training paragraph. Needs a GPU."""
+    from unnamed.data.download import CLERC, local_path
+    from unnamed.rag.generate import TransformersGenerator
+    from unnamed.train.questions import write_questions
+
+    cfg = state.config()
+    rows = local_path(cfg.paths.data_raw, CLERC, f"generation/{split}.jsonl")
+    if not rows.exists():
+        console.print(f"[red]Missing {rows}.[/red] Run: unnamed data download --training")
+        raise typer.Exit(code=1)
+    # Base Gemma, no adapter; questions are short.
+    generation = cfg.generation.model_copy(update={"max_new_tokens": 60, "temperature": 0.0})
+    generator = TransformersGenerator(generation, adapter=None)
+    out = cfg.paths.data_processed / "generator" / f"questions-{split}.jsonl"
+    summary = write_questions(
+        rows,
+        out,
+        lambda prompts: generator.generate_many(prompts, batch_size),
+        paragraph_chars=cfg.train.generator.context_chars,
+        batch_size=batch_size * 4,
+        on_progress=lambda done, total: console.print(f"{done}/{total} questions"),
+    )
+    console.print(summary)
 
 
 @train_app.command("generator")
@@ -733,9 +811,12 @@ def eval_retrieval(
     model: list[str] | None = typer.Option(
         None, "--model", help="Dense model to score; defaults to the base and trained models."
     ),
+    hybrid: bool = typer.Option(
+        False, "--hybrid", help="Also score each dense model fused with BM25."
+    ),
 ) -> None:
     """Score Recall@k for BM25 and dense retrievers on the held-out pairs."""
-    from unnamed.eval.retrieval import recall_at_k
+    from unnamed.eval.retrieval import recall_at_k, reciprocal_rank_fusion
     from unnamed.rag.bm25 import Bm25Index
     from unnamed.rag.retriever import DenseRetriever
     from unnamed.runs import save_run
@@ -753,16 +834,22 @@ def eval_retrieval(
     passages = [(row["chunk_id"], row["text"]) for row in rows]
 
     bm25 = Bm25Index(passages, cfg.retrieval.stopwords)
-    scores = {
-        "bm25": recall_at_k(
-            ([hit for hit, _ in bm25.search(query, top)] for query in queries), gold, ks
-        )
-    }
+    # Deeper lists for fusion, so a passage just below the cut can still be lifted into it.
+    depth = max(top, 100) if hybrid else top
+    bm25_ranked = [[hit for hit, _ in bm25.search(query, depth)] for query in queries]
+    scores = {"bm25": recall_at_k((ranked[:top] for ranked in bm25_ranked), gold, ks)}
     trained = _model_output(cfg, cfg.train.retriever.output)
     names = model or [cfg.embedding.model, *([str(trained)] if trained.exists() else [])]
     for name in names:
         ranker = DenseRetriever(name, passages, cfg.embedding.device, cfg.paths.vectors)
-        scores[name] = recall_at_k(ranker.rank_all(queries, top), gold, ks)
+        dense_ranked = ranker.rank_all(queries, depth)
+        scores[name] = recall_at_k((ranked[:top] for ranked in dense_ranked), gold, ks)
+        if hybrid:
+            fused = (
+                reciprocal_rank_fusion([lexical, dense], top=top)
+                for lexical, dense in zip(bm25_ranked, dense_ranked, strict=True)
+            )
+            scores[f"hybrid: bm25 + {name}"] = recall_at_k(fused, gold, ks)
 
     table = Table(title=f"Retrieval on {split} ({len(pairs)} queries)", header_style="bold")
     table.add_column("Retriever", overflow="fold")
@@ -784,16 +871,29 @@ def eval_generation(
     sample: int | None = typer.Option(None, "--sample", help="Override eval.generation_sample."),
     label: str = typer.Option("untrained", "--label",
                               help="Name for this model setup, used when comparing runs."),
+    sources: str = typer.Option(
+        "retrieved", "--sources",
+        help="retrieved, or irrelevant: each question gets an unrelated question's results.",
+    ),
 ) -> None:
     """Measure refusals and unsupported sources, and save answers for hand-judging."""
     from unnamed.data.download import LEPARD, local_path
-    from unnamed.eval.generation import ARMS, known_citations, run_questions, summarize
+    from unnamed.eval.generation import (
+        ARMS,
+        irrelevant_sources,
+        known_citations,
+        run_questions,
+        summarize,
+    )
     from unnamed.eval.gold import load_questions
     from unnamed.rag.generate import GeneratorError, build_generator
     from unnamed.runs import save_run
 
     cfg = state.config()
     names = [name.strip() for name in arms.split(",")]
+    if sources not in {"retrieved", "irrelevant"}:
+        console.print("[red]--sources must be retrieved or irrelevant.[/red]")
+        raise typer.Exit(code=1)
     unknown = [name for name in names if name not in ARMS]
     if unknown:
         console.print(f"[red]Unknown arms: {unknown}.[/red] Choose from {sorted(ARMS)}")
@@ -812,11 +912,14 @@ def eval_generation(
     known = known_citations(local_path(cfg.paths.data_raw, LEPARD, cfg.data.lepard_rows))
     with db_module.session(cfg.paths.database, read_only=True) as conn:
         try:
+            retrieve = _retrieve_for(cfg, conn)
+            if sources == "irrelevant":
+                retrieve = irrelevant_sources(chosen, retrieve, cfg.seed)
             items = run_questions(
                 chosen,
                 names,
                 generator,
-                _retrieve_for(cfg, conn),
+                retrieve,
                 known,
                 refusal=cfg.train.generator.refusal,
                 marker_pattern=cfg.verify.citation_markers.pattern,
@@ -831,7 +934,14 @@ def eval_generation(
         item["run_label"] = f"{label}/{item['arm']}"
     summary = summarize(items)
     _emit_json(summary)
-    payload = {"label": label, "split": split, "summary": summary, "items": items}
+    payload = {
+        "label": label,
+        "split": split,
+        "questions": str(path),
+        "sources": sources,
+        "summary": summary,
+        "items": items,
+    }
     console.print(f"Run record: {save_run(cfg, 'eval generation', payload)}")
 
 

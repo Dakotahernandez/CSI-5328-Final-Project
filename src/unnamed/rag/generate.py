@@ -77,24 +77,45 @@ class TransformersGenerator:
         self._model = model.eval()
 
     def generate(self, prompt: str) -> str:
-        import torch
+        return self.generate_many([prompt])[0]
 
-        text = self._tokenizer.apply_chat_template(
+    def generate_many(self, prompts: list[str], batch_size: int = 16) -> list[str]:
+        replies: list[str] = []
+        for start in range(0, len(prompts), batch_size):
+            replies += generate_batch(
+                self._model, self._tokenizer, prompts[start : start + batch_size], self._cfg
+            )
+        return replies
+
+
+def generate_batch(
+    model: Any, tokenizer: Any, prompts: list[str], cfg: GenerationConfig
+) -> list[str]:
+    """Answer several prompts at once. Padding goes on the left, so every prompt ends
+    right where its answer begins."""
+    import torch
+
+    texts = [
+        tokenizer.apply_chat_template(
             [{"role": "user", "content": prompt}], tokenize=False, add_generation_prompt=True
         )
-        inputs = self._tokenizer(text, add_special_tokens=False, return_tensors="pt")
-        inputs = inputs.to(self._model.device)
-        sampling = self._cfg.temperature > 0
-        with torch.inference_mode():
-            output = self._model.generate(
-                **inputs,
-                max_new_tokens=self._cfg.max_new_tokens,
-                do_sample=sampling,
-                **({"temperature": self._cfg.temperature, "top_p": self._cfg.top_p}
-                   if sampling else {}),
-            )
-        new_tokens = output[0][inputs["input_ids"].shape[1] :]
-        return self._tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+        for prompt in prompts
+    ]
+    tokenizer.padding_side = "left"
+    inputs = tokenizer(texts, add_special_tokens=False, return_tensors="pt", padding=True)
+    inputs = inputs.to(model.device)
+    sampling = cfg.temperature > 0
+    with torch.inference_mode():
+        output = model.generate(
+            **inputs,
+            max_new_tokens=cfg.max_new_tokens,
+            do_sample=sampling,
+            **({"temperature": cfg.temperature, "top_p": cfg.top_p} if sampling else {}),
+        )
+    new_tokens = output[:, inputs["input_ids"].shape[1] :]
+    return [
+        tokenizer.decode(tokens, skip_special_tokens=True).strip() for tokens in new_tokens
+    ]
 
 
 def build_generator(cfg: Config) -> Generator | None:

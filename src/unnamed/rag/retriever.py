@@ -80,7 +80,9 @@ class DenseRetriever:
 def dense_model_name(cfg: Config) -> str:
     """The named model, else the trained retriever if it exists, else the base model."""
     if cfg.retrieval.dense_model:
-        return cfg.retrieval.dense_model
+        named = Path(cfg.retrieval.dense_model)
+        local = named if named.is_absolute() else cfg.project_root / named
+        return str(local) if local.exists() else cfg.retrieval.dense_model
     trained = Path(cfg.train.retriever.output)
     trained = trained if trained.is_absolute() else cfg.project_root / trained
     return str(trained) if trained.exists() else cfg.embedding.model
