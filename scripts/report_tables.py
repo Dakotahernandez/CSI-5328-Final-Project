@@ -198,7 +198,8 @@ def generation_table() -> list[str]:
         lines.append(
             f"With no sources ({label}, {arm}), {flagged} reporter citations couldn't be "
             f"checked; {missing} of them ({_pct(rate)}) aren't in LePaRD's citation list "
-            "either, so are likely invented."
+            "either. That list is only a rough filter: each of those was looked up by hand "
+            "in `docs/report/citation_check.md`."
         )
     return [*lines, ""]
 
@@ -247,6 +248,53 @@ def paired_table() -> list[str]:
         "",
         "Only questions one setup answered and the other didn't count. With so few, "
         "p below 0.05 needs at least 6 of them, all one way.",
+        "",
+    ]
+
+
+# Hard tests, where refusing is right: base Gemma against v3 on the same questions.
+HARD_PAIRS = [
+    ("nearmiss-base-trained", "nearmiss-v3-trained", "Answer's cases removed"),
+    ("indomain-base-trained", "indomain-v3-trained", "In-domain unanswerable"),
+]
+
+
+def hard_paired_table() -> list[str]:
+    """Exact McNemar tests on the hard tests: which model answered when it shouldn't."""
+    items: dict[tuple[str, str], dict[str, bool]] = {}
+    for record in _records("eval generation"):
+        results = record["results"]
+        for item in results["items"]:
+            items.setdefault((results["label"], item["arm"]), {})[item["question_id"]] = (
+                item["status"] == "answered"
+            )
+    rows = []
+    for base, trained, test in HARD_PAIRS:
+        for arm in ("rag", "full"):
+            first, second = items.get((base, arm)), items.get((trained, arm))
+            if first is None or second is None:
+                continue
+            shared = first.keys() & second.keys()
+            only_first = sum(first[q] and not second[q] for q in shared)
+            only_second = sum(second[q] and not first[q] for q in shared)
+            rows.append(
+                f"| {test} | {arm} | {len(shared)} | {sum(first[q] for q in shared)} "
+                f"| {sum(second[q] for q in shared)} | {only_first} | {only_second} "
+                f"| {mcnemar_exact(only_first, only_second):.2f} |"
+            )
+    if not rows:
+        return []
+    return [
+        "**Hard tests, base Gemma vs. v3** (questions answered when refusing was right; "
+        "exact McNemar test)",
+        "",
+        "| Test | Mode | Questions | Base answered | v3 answered | Only base answered "
+        "| Only v3 answered | p |",
+        "|---|---|---|---|---|---|---|---|",
+        *rows,
+        "",
+        "An answer here isn't always wrong: with the answer's cases removed, another case "
+        "may still answer the question, which is what hand-judging settles.",
         "",
     ]
 
@@ -308,6 +356,7 @@ def main() -> None:
         *training_table(),
         *generation_table(),
         *paired_table(),
+        *hard_paired_table(),
         *judgment_table(),
     ]
     out.parent.mkdir(parents=True, exist_ok=True)

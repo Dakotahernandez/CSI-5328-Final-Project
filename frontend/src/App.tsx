@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { type AnswerResult, ask, getHealth, type Health } from "./api";
+import { type AnswerResult, ask, getHealth, type Health, staleNote } from "./api";
 import CompareTab from "./CompareTab";
 import ResultsTab from "./ResultsTab";
 import SearchTab from "./SearchTab";
@@ -55,6 +55,7 @@ function AskTab() {
             <b>{STATUS_NOTES[result.status]}</b>
           </p>
           {result.answer && <p style={{ whiteSpace: "pre-wrap" }}>{result.answer}</p>}
+          {staleNote(result) && <p>{staleNote(result)}</p>}
           {result.problems.length > 0 && (
             <>
               <p>Problems found:</p>
@@ -76,6 +77,7 @@ function AskTab() {
                 {result.sources.map((source) => (
                   <li key={source.passage_id}>
                     [{source.passage_id}] {source.case.case_name}, {source.case.reporter_cite}
+                    {source.case.decision_date && ` (${source.case.decision_date.slice(0, 4)})`}
                   </li>
                 ))}
               </ul>

@@ -409,3 +409,61 @@ and 0.262 for BM25.
 copied back and checked by SHA-256: `artifacts/models/retriever_bge_hn/`,
 `artifacts/models/retriever_minilm_hn/`. The answer experiments of Nov 8 used the first
 MiniLM and were not rerun.
+
+## Hard tests: near miss and in-domain (Nov 9, 5:52–7:06 PM)
+
+**Pod.** A40 was out of stock. Created pod `5ldej2c1rd0edg`
+(`legal-qa-nearmiss-indomain`): RTX A6000 48 GB, Secure Cloud, EU-SE-1, $0.59/hr. Set up
+with `scripts/pod_sync.sh HOST PORT eval`, then `scripts/pod_hard_test.sh`. The runs
+finished at 6:19 PM; results were copied back at 7:05 PM (all 30 files matched the pod)
+and the pod was terminated by Claude right after (`get-pod` then returned "not found").
+About 74 minutes, about $0.73, of which roughly 45 minutes was the pod sitting idle
+after the runs finished.
+
+**Setup.** First MiniLM retriever and 16-bit Gemma, as in the Nov 8 experiments; base
+Gemma and v3; modes `rag` and `full`.
+
+**Near miss** (26 answerable test questions, every case labeled as answering removed and
+the next results filled in). Records `20261110T000658Z` (base) and `20261110T001348Z`
+(v3).
+
+| Model | Mode | Answered / refused / blocked |
+|---|---|---|
+| base | rag | 23 / 3 / 0 |
+| base | full | 23 / 3 / 0 |
+| v3 | rag | 21 / 5 / 0 |
+| v3 | full | 19 / 5 / 2 |
+
+No citation was outside the retrieved passages. Both blocks (q017, q028) were for a
+sentence with no citation.
+
+**In-domain unanswerable** (`data/eval/questions_indomain.jsonl`, 16 questions). Records
+`20261110T001650Z` (base) and `20261110T001901Z` (v3).
+
+| Model | Mode | Answered / refused / blocked |
+|---|---|---|
+| base | rag | 6 / 10 / 0 |
+| base | full | 5 / 10 / 1 |
+| v3 | rag | 2 / 14 / 0 |
+| v3 | full | 2 / 14 / 0 |
+
+Base answered u001, u003, u005, u007, u012, u013; v3 answered u003 and u005. u001 (base)
+and u003 (both) state overruled law (*Casey*, *Chevron*) from real retrieved passages; v3's
+u005 says the Second Amendment gives no right to carry in public. Base's u005, u012, and
+u013 summarize the sources and then say they don't address the question. Base's u007 is a
+refusal in its own words ("The provided sources do not support an answer to whether...").
+
+**Judging sheet.** `artifacts/judging/hard-20261110-0019.csv`: 101 answers, none judged
+yet. Rules for it were added to `docs/judging.md`.
+
+**Changes made after reading these results** (none changes a recorded number):
+
+- The refusal matcher now also accepts a refusal whose first words are reworded, when the
+  answer cites nothing. Checked against every saved answer: only base's u007 (both modes)
+  would change, from answered/blocked to refused.
+- Each answer now carries `newest_source_year`, and `unnamed ask` and the GUI print it
+  with a note that later decisions aren't covered. Not measured.
+- `scripts/report_tables.py` adds a base-vs-v3 McNemar table for the hard tests.
+- Removed unused settings (`logging`, `generation.disclaimer`) and `logging_setup.py`,
+  which nothing imported.
+- Report references 1, 2, and 12 had wrong titles; corrected from their arXiv pages.

@@ -60,8 +60,18 @@ Each retriever is scored on the same 5,000 queries; the interval is Wilson's. Tw
 | hard-base-trained (unrelated sources) | test | full | 0/34/0 | 0% (0–13) | 100% (68–100) | – | – | 0% |
 | hard-v3-trained (unrelated sources) | test | rag | 0/34/0 | 0% (0–13) | 100% (68–100) | – | – | 0% |
 | hard-v3-trained (unrelated sources) | test | full | 0/34/0 | 0% (0–13) | 100% (68–100) | – | – | 0% |
+| nearmiss-base-trained (answer's cases removed) | test | rag | 23/3/0 | 88% (71–96) | – | 0% | 0% | 0% |
+| nearmiss-base-trained (answer's cases removed) | test | full | 23/3/0 | 88% (71–96) | – | 0% | 0% | 0% |
+| nearmiss-v3-trained (answer's cases removed) | test | rag | 21/5/0 | 81% (62–91) | – | 0% | 0% | 0% |
+| nearmiss-v3-trained (answer's cases removed) | test | full | 19/5/2 | 73% (54–86) | – | 0% | 0% | 0% |
+| indomain-base-trained (in-domain unanswerable) | test | rag | 6/10/0 | – | 62% (39–82) | 0% | 0% | – |
+| indomain-base-trained (in-domain unanswerable) | test | full | 5/10/1 | – | 69% (44–86) | 0% | 0% | – |
+| indomain-v3-trained (in-domain unanswerable) | test | rag | 2/14/0 | – | 88% (64–97) | 0% | 0% | – |
+| indomain-v3-trained (in-domain unanswerable) | test | full | 2/14/0 | – | 88% (64–97) | 0% | 0% | – |
 
-With no sources (base-bm25, alone), 38 reporter citations couldn't be checked; 14 of them (37%) aren't in LePaRD's citation list either, so are likely invented.
+Rows marked "answer's cases removed" search as usual but drop every case labeled as answering the question, so the right behavior is to refuse; "Answered, answerable" there counts answers given without the cases that answer. The answer key may miss a case that also answers, so those answers are hand-judged.
+
+With no sources (base-bm25, alone), 38 reporter citations couldn't be checked; 14 of them (37%) aren't in LePaRD's citation list either. That list is only a rough filter: each of those was looked up by hand in `docs/report/citation_check.md`.
 
 **Paired comparisons** (answerable test questions answered; exact McNemar test)
 
@@ -73,5 +83,16 @@ With no sources (base-bm25, alone), 38 reporter citations couldn't be checked; 1
 | Do the checks cost answers? | base-bm25/rag vs. base-bm25/full | 26 | 1 | 0 | 1.00 |
 
 Only questions one setup answered and the other didn't count. With so few, p below 0.05 needs at least 6 of them, all one way.
+
+**Hard tests, base Gemma vs. v3** (questions answered when refusing was right; exact McNemar test)
+
+| Test | Mode | Questions | Base answered | v3 answered | Only base answered | Only v3 answered | p |
+|---|---|---|---|---|---|---|---|
+| Answer's cases removed | rag | 26 | 23 | 21 | 3 | 1 | 0.62 |
+| Answer's cases removed | full | 26 | 23 | 19 | 5 | 1 | 0.22 |
+| In-domain unanswerable | rag | 16 | 6 | 2 | 4 | 0 | 0.12 |
+| In-domain unanswerable | full | 16 | 5 | 2 | 3 | 0 | 0.25 |
+
+An answer here isn't always wrong: with the answer's cases removed, another case may still answer the question, which is what hand-judging settles.
 
 **Wrong claims:** not judged yet.

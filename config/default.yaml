@@ -67,9 +67,6 @@ generation:
   # 4-bit quantization goes through bitsandbytes, which is CUDA-only.
   # `unnamed doctor` errors if this is true on a non-CUDA device.
   quantize_4bit: false
-  disclaimer: >-
-    This tool is a research prototype. This is not legal advice. Every citation
-    must be verified against the primary source before any reliance.
 
 # ---------------------------------------------------------------------------
 # Verification: every citation and quote in an answer must be in the retrieved
@@ -145,8 +142,3 @@ eval:
   split_seed_fraction: 0.4
   recall_at_k: [1, 5, 10]
   generation_sample: 50
-
-logging:
-  level: INFO
-  format: rich
-  file: artifacts/unnamed.log

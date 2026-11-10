@@ -751,7 +751,14 @@ def ask_cmd(
     for problem in result.problems:
         console.print(f"[yellow]{problem.kind}[/yellow] {escape(problem.text)}")
     for source in result.sources:
-        console.print(escape(f"[{source.passage_id}] {source.case.case_name}"))
+        year = (source.case.decision_date or "")[:4]
+        line = f"[{source.passage_id}] {source.case.case_name}"
+        console.print(escape(f"{line} ({year})" if year else line))
+    if result.status == "answered" and result.newest_source_year:
+        console.print(
+            f"[yellow]Newest source: {result.newest_source_year}.[/yellow] Later decisions may "
+            "have changed this law; the checks can't tell."
+        )
 
 
 @eval_app.command("retrieval")

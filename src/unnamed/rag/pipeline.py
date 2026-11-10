@@ -11,7 +11,7 @@ import re
 from collections.abc import Callable
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 
 from unnamed.rag.generate import Generator
 from unnamed.rag.prompts import NO_SOURCES_PROMPT, build_prompt
@@ -34,6 +34,21 @@ class AnswerResult(BaseModel):
     citations: int
     quotes: int
 
+    @computed_field
+    @property
+    def newest_source_year(self) -> int | None:
+        """Year of the newest case among the sources, when any has a date.
+
+        The checks confirm a source was retrieved, not that it is still good law, so
+        a reader needs to know how old the newest source is.
+        """
+        years = [
+            int(source.case.decision_date[:4])
+            for source in self.sources
+            if source.case.decision_date and source.case.decision_date[:4].isdigit()
+        ]
+        return max(years, default=None)
+
 
 def _words(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
@@ -44,13 +59,16 @@ def _is_refusal(text: str, refusal: str, marker_pattern: str) -> bool:
 
     Gemma varies the ending: "The sources do not support a definition of hearsay." It may
     also lead in: "Based on the sources provided, the sources do not support an answer."
+    Or reword the start: "The provided sources do not support an answer to whether ...",
+    so the uncited case matches without the refusal's first word.
     An answer that cites a source and says one part isn't supported is still an answer.
     """
     opening = _words(refusal)[:-2]
     words = _words(text)
     if words[: len(opening)] == opening:
         return True
-    said = f" {' '.join(opening)} " in f" {' '.join(words)} "
+    core = opening[1:] if len(opening) > 2 else opening
+    said = f" {' '.join(core)} " in f" {' '.join(words)} "
     return said and not re.search(marker_pattern, text)
 
 

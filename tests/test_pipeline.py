@@ -169,6 +169,36 @@ def test_refusal_after_a_lead_in_is_a_refusal():
     assert result.status == "refused"
 
 
+def test_refusal_with_a_reworded_start_is_a_refusal():
+    # Base Gemma on an in-domain question (u007): counted as an answer before the fix.
+    result, _ = _ask(
+        "The provided sources do not support an answer to whether Congress can ban an app."
+    )
+    assert result.status == "refused"
+    assert result.answer == REFUSAL
+
+
+def test_newest_source_year_is_the_latest_dated_source():
+    def dated(passage_id, date):
+        source = _source()
+        return source.model_copy(
+            update={
+                "passage_id": passage_id,
+                "case": source.case.model_copy(update={"decision_date": date}),
+            }
+        )
+
+    sources = [dated("100_3", "1984-06-25"), dated("100_4", "1871-12"), dated("100_5", None)]
+    result, _ = _ask("It is an out of court statement [100_3].", retrieve=lambda _q: sources)
+    assert result.newest_source_year == 1984
+    assert result.model_dump()["newest_source_year"] == 1984
+
+
+def test_newest_source_year_is_none_without_dates():
+    result, _ = _ask("It is an out of court statement [100_3].")
+    assert result.newest_source_year is None
+
+
 def test_answer_that_cites_and_notes_a_gap_is_an_answer():
     result, _ = _ask(
         f"It is an out of court statement [100_3]. {REFUSAL[:-len(' an answer.')]} more."

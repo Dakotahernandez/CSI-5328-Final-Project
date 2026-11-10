@@ -25,6 +25,9 @@ flowchart LR
   is missing.
 - **Source checks** — deterministic; reject any citation or quote not in the retrieved text.
 
+The checks prove a source is real and was retrieved, not that it is still good law. The
+passages end in 2016, so each answer is shown with the year of its newest source.
+
 ## Evaluation
 
 - **Test set** — 57 plain-language legal questions of our own (43 answerable, 14
@@ -79,10 +82,14 @@ artifacts/
 
 ## Status
 
-Everything in the pipeline is built and has run: data loading, BM25 and the trained
-retrievers, Gemma training (v1–v3), the source checks, the answer experiments, and the
-report tables. Left to do: judge the answers by hand (`docs/judging.md`), run the near-miss
-and in-domain tests on a GPU pod (`scripts/pod_hard_test.sh`), and finish the report.
+Everything in the pipeline is built and every experiment has run: data loading, BM25 and
+the trained retrievers, Gemma training (v1–v3), the source checks, the answer experiments,
+the three hard tests, and the report tables. Left to do, all by hand:
+
+- Judge the answers on the two sheets in `artifacts/judging/` (`docs/judging.md`), then
+  fill in the report's last **[TODO]** items.
+- Review and approve the 16 in-domain questions in `data/eval/questions_indomain.jsonl`.
+- Make the presentation (`docs/presentation/` is empty).
 
 ## Setup
 

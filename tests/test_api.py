@@ -116,6 +116,8 @@ def test_supported_answer_comes_back_with_its_sources(tmp_path):
     body = response.json()
     assert body["status"] == "answered"
     assert body["sources"][0]["passage_id"] == "10_0"
+    # The seeded case has no date, so there is no year to warn about.
+    assert body["newest_source_year"] is None
 
 
 def test_rejected_answer_text_never_leaves_the_server(tmp_path):

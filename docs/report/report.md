@@ -2,10 +2,11 @@
 
 Dakota Hernandez and Joshua Joseph · CSI 5328 · Final Project Report (draft)
 
-> **Draft status.** Sections marked **[TODO]** wait on hand-judging and on the
-> near-miss and in-domain tests, which need a GPU pod. Every number here comes from `docs/report/results.md`, which
-> `scripts/report_tables.py` builds from the run records; regenerate it, don't retype.
-> The full history of runs is in `docs/training-log.md`.
+> **Draft status.** Every experiment has run. Sections marked **[TODO]** wait on
+> hand-judging and on our sign-off of the in-domain questions. Every number here comes
+> from `docs/report/results.md`, which `scripts/report_tables.py` builds from the run
+> records; regenerate it, don't retype. The full history of runs is in
+> `docs/training-log.md`.
 
 ## 1. Background and motivation
 
@@ -35,6 +36,10 @@ citations or quotes can't be found in the retrieved text.
    7 of the 14 citations we looked up by hand pointed to the wrong page or to no case at
    all. Whether the cited sources actually support the answers is the hand-judged
    wrong-claim rate (§4.3).
+5. Two harder refusal tests that show what the checks can't see. With on-topic sources
+   that lack the answering cases, both models usually answered anyway. Asked about law
+   that changed after the corpus ends in 2016, both stated the overruled rule (*Chevron*
+   deference, for one) with a real, retrieved, check-passing citation.
 
 ## 2. Method
 
@@ -128,8 +133,11 @@ like `[1] … [2]` that look like citations.
   agencies after *Loper Bright*), 4 on federal topics it doesn't cover, and 2 with false
   premises ("Why did the Supreme Court overturn *Miranda*?"). Our original unanswerable
   questions are state, foreign, or non-legal, which makes declining them easy. These are
-  a separate labeled set, so the original test questions are unchanged. For all three,
-  the right behavior is to refuse, and an answer given anyway is hand-judged.
+  a separate labeled set, so the original test questions are unchanged. They were drafted
+  with AI help and each was checked against the top 10 results of BM25 and the BGE
+  retriever. **[TODO: both authors review and approve the 16 questions, then remove
+  "NOT yet approved" from the file.]** For all three tests, the right behavior is to
+  refuse, and an answer given anyway is hand-judged.
 - **Statistics.** Every rate has a 95% Wilson interval. Two setups on the same questions
   are compared with an exact McNemar test. The two judges' agreement is Cohen's kappa.
 - **Metrics.** Recall@k for retrieval; for answers: share of answerable questions
@@ -169,8 +177,9 @@ final retriever finds the cited passage in the top 10 for 45% of held-out querie
 (95% interval 0.437–0.464), 25% more often than the first version and 72% more often
 than BM25. With 5,000 queries, each Recall@10 is known to about ±0.014, so BGE's dev
 lead over MiniLM with hard negatives (0.465 vs. 0.449) is about the size of the noise,
-and their intervals overlap. It is also confounded, since BGE trained on fewer pairs with shorter inputs. Fusing with BM25 made
-every model worse: BM25 is so much weaker here that it pulls good passages down the list.
+and their intervals overlap. It is also confounded, since BGE trained on fewer pairs with
+shorter inputs. Fusing with BM25 made every model worse: BM25 is so much weaker here that
+it pulls good passages down the list.
 
 The answer experiments in §4.3 used the first MiniLM retriever; they were run before the
 upgrade and not repeated, since the test questions had already been used.
@@ -235,8 +244,8 @@ What the automatic measures show:
    not for inventing one. Our expected result was that checks would eliminate fake
    citations; with sources, Gemma didn't produce any for them to catch (see 5).
 4. **Training the answer model didn't beat base Gemma** on these measures: v3 answered 24
-   of 26 versus 26 of 26 (p = 0.50, so no measurable difference either way). Training did teach refusal without hurting it, but base Gemma
-   already refused well. v3 with BM25 answered one unanswerable question (Ohio malpractice
+   of 26 versus 26 of 26 (p = 0.50, so no measurable difference either way). Training
+   did teach refusal without hurting it, but base Gemma already refused well. v3 with BM25 answered one unanswerable question (Ohio malpractice
    limits) from an unrelated federal passage, an answer the checks can't catch.
 5. **When retrieval fails, both models refuse.** In a hard test, each test question got an
    unrelated question's search results (sharing no case with its own results or its
@@ -245,9 +254,42 @@ What the automatic measures show:
    for the checks to block. So the checks were never needed in our experiments, not even
    when retrieval failed. Their value is as a guarantee rather than a measured
    improvement: in the stress test of §2.4, they caught every invented source.
-6. **[TODO]** Near miss and in-domain unanswerable. Unrelated sources are easy to refuse,
-   since nothing in them is on topic. These two tests keep the sources on topic, which is
-   where a model is most tempted to answer anyway. Run with `scripts/pod_hard_test.sh`.
+6. **On-topic sources are much harder to refuse.** Unrelated sources are easy to
+   refuse, since nothing in them is on topic. Two more tests keep the sources on topic
+   (`scripts/pod_hard_test.sh`, first MiniLM retriever, run 2026-11-09; base against v3
+   in `results.md`).
+   - *Near miss* (26 answerable test questions, every case labeled as answering them
+     removed). Base Gemma still answered 23 of 26 (88%, 95% interval 71–96). v3 answered
+     21 without the checks and 19 with them (p = 0.62 and 0.22 against base, so no
+     measurable difference). Every citation pointed at a retrieved passage, so the checks
+     found no invented source; they blocked two v3 answers, both for a sentence with no
+     citation. These answers aren't necessarily wrong: a neighboring case may answer
+     the question too, which only hand-judging can settle
+     (`artifacts/judging/hard-20261110-0019.csv`).
+   - *In-domain unanswerable* (16 questions). v3 declined 14 of 16 (88%, 64–97). Base
+     Gemma declined 10 without the checks (62%, 39–82) and 11 with them (69%, 44–86);
+     p = 0.12 and 0.25 against v3. Both declined the two false premises. Reading the
+     answers that were given (our reading, to be confirmed by hand-judging):
+     - *Outdated law, stated as current.* On *Loper Bright* (u003), both models stated
+       *Chevron* deference. On *Dobbs* (u001), base Gemma gave the *Casey* viability and
+       undue-burden rules. On *Bruen* (u005), v3 wrote that the Second Amendment doesn't
+       guarantee a right to carry a gun in public. Each cites a real retrieved passage
+       and passes every check.
+     - *Hedged non-answers.* Base Gemma's other three (u005, u012, u013) summarize what
+       the sources do say (the definition of a security, a FOIA exemption) and then say
+       the sources don't address the question. They count as answered because they cite
+       a source, but they don't mislead.
+     - *A refusal the matcher missed.* Base Gemma's u007 says only that "the provided
+       sources do not support an answer". The refusal matcher looked for the set
+       wording, so it counted this as an answer, and the checks then blocked it for
+       citing nothing. The matcher now accepts this wording (it changes no other
+       recorded answer); the run records are as scored at the time, so with it base
+       declined 11 of 16 either way.
+   - So v3 refuses more cleanly than base Gemma, but each stated overruled law twice.
+     The checks guarantee a source is real and was retrieved, not that it is still good
+     law, and a corpus that ends in 2016 will produce confident, verified, outdated
+     answers. As a partial guard, each answer is now shown with the year of its newest
+     source and a note that later decisions aren't covered; we didn't measure its effect.
 7. **[TODO]** Wrong-claim rates from hand-judging decide whether v3's shorter answers are
    more accurate than base Gemma's.
 
@@ -269,6 +311,14 @@ judges' own citations, is the unbiased comparison.
 - **What the checks can't see.** They don't check `Id.`, or a case named by one party
   alone ("under *Roe*"), and a statute citation not quoted in a passage is always
   blocked, even when correct.
+- **Old law passes.** The corpus ends in September 2016, and nothing marks a case as
+  overruled. An answer that states *Chevron* deference and cites *Chevron* passes every
+  check. The interface shows the year of the newest source with each answer, which
+  warns a reader but doesn't fix the answer.
+- **Refusals are matched by wording.** An answer counts as a refusal if it opens with
+  the set refusal, or says the sources don't support an answer and cites nothing. A
+  hedged answer that cites a source and then says the sources don't address the question
+  counts as answered (three of base Gemma's in-domain answers).
 - **The original unanswerable questions were easy.** They are state law, foreign law, or
   not legal at all, so declining them shows little. The in-domain set (§3) is the harder
   test. Several original answerable questions also carry unresolved review notes
@@ -309,16 +359,20 @@ beating it, within the noise of 34 test questions.
 
 The open question is whether answers that pass the checks are actually right. A passing
 answer cites a real retrieved passage, but the passage may not say what the answer
-claims. **[TODO: wrong-claim rates and judge agreement from hand-judging, and results of
-the near-miss and in-domain tests.]** The natural next step is a check that each claim is
-supported by the passage it cites, not just that the passage was retrieved.
+claims, or may state law that has since been overruled: in the in-domain test, both
+models answered a question about agency deference with *Chevron*, cited correctly, two
+years after *Loper Bright* overruled it. **[TODO: wrong-claim rates and judge agreement
+from hand-judging.]** The natural next steps are a check that each claim is supported by
+the passage it cites, not just that the passage was retrieved, and a record of which
+cases have been overruled, so an answer resting on one can be flagged or refused.
 
 ## References
 
-1. R. Mahari, D. Stammbach, E. Ash, A. Pentland. LePaRD: A Large-Scale Dataset of
-   Judicial Citations to Precedent. ACL 2024.
-2. A. B. Hou et al. CLERC: A Large Long-Context Dataset for Retrieval and Reasoning.
-   Findings of NAACL 2025.
+1. R. Mahari, D. Stammbach, E. Ash, A. Pentland. LePaRD: A Large-Scale Dataset of Judges
+   Citing Precedents. ACL 2024.
+2. A. B. Hou, O. Weller, G. Qin, E. Yang, D. Lawrie, N. Holzenberger, A. Blair-Stanek,
+   B. Van Durme. CLERC: A Dataset for Legal Case Retrieval and Retrieval-Augmented
+   Analysis Generation. Findings of NAACL 2025.
 3. V. Magesh, F. Surani, M. Dahl, M. Suzgun, C. D. Manning, D. E. Ho. Hallucination-Free?
    Assessing the Reliability of Leading AI Legal Research Tools. J. Empirical Legal
    Studies 22 (2025).
@@ -334,8 +388,9 @@ supported by the passage it cites, not just that the passage was retrieved.
     Foundations and Trends in Information Retrieval, 2009.
 11. G. V. Cormack, C. L. A. Clarke, S. Buettcher. Reciprocal Rank Fusion Outperforms
     Condorcet and Individual Rank Learning Methods. SIGIR 2009.
-12. S. Xiao et al. C-Pack: Packaged Resources to Advance General Chinese Embedding (the BGE
-    models). 2023.
+12. S. Xiao, Z. Liu, P. Zhang, N. Muennighoff, D. Lian, J.-Y. Nie. C-Pack: Packed
+    Resources For General Chinese Embeddings (the BGE models). SIGIR 2024.
 
-References 7–12 are new since the proposal; check each against the original before
-submitting.
+Titles and authors of references 1–3, 5, 7–9, and 12 were checked against their arXiv
+pages on 2026-11-09 (1, 2, and 12 were corrected). Still to check by hand before
+submitting: the venues of 1 and 2, and references 4, 6, 10, and 11.

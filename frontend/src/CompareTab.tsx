@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { type CompareResponse, compare } from "./api";
+import { type CompareResponse, compare, staleNote } from "./api";
 
 const ARM_NAMES = {
   alone: "Gemma alone (no sources)",
@@ -59,6 +59,7 @@ export default function CompareTab() {
             <b>{STATUS[result.status]}</b>
           </p>
           {result.answer && <p style={{ whiteSpace: "pre-wrap" }}>{result.answer}</p>}
+          {staleNote(result) && <p>{staleNote(result)}</p>}
           {result.problems.length > 0 && (
             <ul>
               {result.problems.map((problem) => (

@@ -97,7 +97,6 @@ class GenerationConfig(_Base):
     top_p: float = Field(0.9, gt=0.0, le=1.0)
     # bitsandbytes is CUDA-only; `doctor` rejects this on non-CUDA devices.
     quantize_4bit: bool = False
-    disclaimer: str
 
 
 class CitationMarkerConfig(_Base):
@@ -197,12 +196,6 @@ class EvalConfig(_Base):
     generation_sample: int = Field(50, gt=0)
 
 
-class LoggingConfig(_Base):
-    level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
-    format: Literal["rich", "plain", "json"] = "rich"
-    file: Path | None = Path("artifacts/unnamed.log")
-
-
 # --------------------------------------------------------------------------- #
 # Root
 # --------------------------------------------------------------------------- #
@@ -218,7 +211,6 @@ class Config(_Base):
     verify: VerifyConfig = Field(default_factory=VerifyConfig)
     train: TrainConfig = Field(default_factory=TrainConfig)
     eval: EvalConfig = Field(default_factory=EvalConfig)
-    logging: LoggingConfig = Field(default_factory=LoggingConfig)
 
     # Populated by load_config(); not read from YAML.
     project_root: Path = Field(default=PROJECT_ROOT, exclude=True)

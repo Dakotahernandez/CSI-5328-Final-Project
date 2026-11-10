@@ -29,7 +29,14 @@ export type AnswerResult = {
   answer: string | null;
   sources: SearchResult[];
   problems: { kind: string; text: string }[];
+  // Year of the newest case among the sources. The checks don't know about later law.
+  newest_source_year: number | null;
 };
+
+export const staleNote = (result: AnswerResult) =>
+  result.status === "answered" && result.newest_source_year
+    ? `Newest source: ${result.newest_source_year}. Later decisions may have changed this law; the checks can't tell.`
+    : null;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
