@@ -67,6 +67,20 @@ def generator(cfg: Annotated[Config, Depends(config)]) -> Generator | None:
     return _cached_generator(cfg.model_dump_json())
 
 
+@lru_cache(maxsize=1)
+def _support_check(signature: str) -> Any:
+    """The trained support check, when it is turned on and has been trained."""
+    cfg = Config.model_validate_json(signature)
+    if not cfg.verify.support_check.enabled:
+        return None
+    from unnamed.rag.retriever import dense_model_name
+    from unnamed.verify.support_model import build_support_check
+
+    path = cfg.verify.support_check.model
+    path = path if path.is_absolute() else PROJECT_ROOT / path
+    return build_support_check(path, dense_model_name(cfg), cfg.verify.citation_markers.pattern)
+
+
 def _public(result: AnswerResult) -> AnswerResult:
     """What a person may see: no raw answer, and no answer text inside a problem."""
     problems = [
@@ -97,6 +111,7 @@ def ask(
             refusal=cfg.train.generator.refusal,
             marker_pattern=cfg.verify.citation_markers.pattern,
             use_checks=cfg.verify.citation_markers.enabled,
+            supported=_support_check(cfg.model_dump_json()),
         ))
     except GeneratorError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc

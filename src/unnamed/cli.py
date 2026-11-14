@@ -649,6 +649,52 @@ def train_write_questions(
     console.print(summary)
 
 
+@train_app.command("distill-answers")
+def train_distill_answers(
+    limit: int | None = typer.Option(None, "--limit", min=1, help="Use only the first N rows."),
+    batch_size: int = typer.Option(16, "--batch-size", help="Prompts per batch."),
+) -> None:
+    """Build the training set from base Gemma's own answers, kept only when their
+    sources support them. Needs a GPU."""
+    from unnamed.data.download import CLERC, local_path
+    from unnamed.rag.generate import TransformersGenerator
+    from unnamed.runs import save_run
+    from unnamed.train.distill import distill
+    from unnamed.train.questions import read_questions
+
+    cfg = state.config()
+    rows_path = local_path(cfg.paths.data_raw, CLERC, "generation/train.jsonl")
+    folder = cfg.paths.data_processed / "generator"
+    questions = read_questions(folder / "questions-train.jsonl")
+    if not rows_path.exists() or not questions:
+        console.print(
+            "[red]Needs CLERC's training split and the written questions.[/red] Run: unnamed "
+            "data download --training, then unnamed train write-questions"
+        )
+        raise typer.Exit(code=1)
+    with rows_path.open(encoding="utf-8") as handle:
+        rows = [json.loads(line) for line in handle]
+    rows = [row | {"question": questions[i]} for i, row in enumerate(rows) if i in questions]
+    rows = rows[:limit]
+    # Base Gemma, no adapter, and not sampling, as when it answers test questions.
+    generator = TransformersGenerator(
+        cfg.generation.model_copy(update={"temperature": 0.0}), adapter=None
+    )
+    summary = distill(
+        rows,
+        folder / "train-distilled.jsonl",
+        folder / "distill-replies.jsonl",
+        lambda prompts: generator.generate_many(prompts, batch_size),
+        cfg.train.generator,
+        cfg.verify.citation_markers.pattern,
+        cfg.seed,
+        batch_size=batch_size * 4,
+        on_progress=lambda done, total: console.print(f"{done}/{total} answers"),
+    )
+    console.print(summary)
+    console.print(f"Run record: {save_run(cfg, 'train distill-answers', summary)}")
+
+
 @train_app.command("generator")
 def train_generator_cmd() -> None:
     """Train the Gemma 4 LoRA adapter. Needs the CUDA machine."""
@@ -663,7 +709,9 @@ def train_generator_cmd() -> None:
     summary = train_generator(
         model,
         tokenizer,
-        cfg.paths.data_processed / "generator" / "train.jsonl",
+        cfg.paths.data_processed / "generator" / (
+            "train-distilled.jsonl" if cfg.train.generator.targets == "distilled" else "train.jsonl"
+        ),
         _model_output(cfg, cfg.train.generator.output),
         cfg.train.generator,
         cfg.seed,
@@ -707,6 +755,24 @@ def query_cmd(
         console.print("No passages found.")
 
 
+def _support_check(cfg: Config) -> Any:
+    """The trained support check, when it is turned on and has been trained."""
+    if not cfg.verify.support_check.enabled:
+        return None
+    from unnamed.rag.retriever import dense_model_name
+    from unnamed.verify.support_model import build_support_check
+
+    path = cfg.verify.support_check.model
+    path = path if path.is_absolute() else cfg.project_root / path
+    check = build_support_check(path, dense_model_name(cfg), cfg.verify.citation_markers.pattern)
+    if check is None:
+        console.print(
+            "[yellow]verify.support_check is on, but no trained model was found.[/yellow] "
+            "Run: python scripts/support_check.py"
+        )
+    return check
+
+
 @app.command("ask")
 def ask_cmd(
     question: str = typer.Argument(..., help="Legal question in natural language."),
@@ -738,6 +804,7 @@ def ask_cmd(
                 refusal=cfg.train.generator.refusal,
                 marker_pattern=cfg.verify.citation_markers.pattern,
                 use_checks=checks and retrieval and cfg.verify.citation_markers.enabled,
+                supported=_support_check(cfg),
             )
         except GeneratorError as exc:
             console.print(f"[red]{escape(str(exc))}[/red]")
@@ -749,7 +816,11 @@ def ask_cmd(
     blocked_note = "The answer failed the source checks, so it isn't shown."
     console.print(escape(result.answer or blocked_note))
     for problem in result.problems:
-        console.print(f"[yellow]{problem.kind}[/yellow] {escape(problem.text)}")
+        note = (
+            "the trained check found it isn't supported by what it cites"
+            if problem.kind == "unsupported" else problem.text
+        )
+        console.print(f"[yellow]{problem.kind}[/yellow] {escape(note)}")
     for source in result.sources:
         year = (source.case.decision_date or "")[:4]
         line = f"[{source.passage_id}] {source.case.case_name}"
@@ -933,21 +1004,102 @@ def eval_judging_sheet(
     console.print(f"Don't open {escape(str(key))} until judging is done.")
 
 
+_JUDGMENT_KEYS = {"c": "correct", "p": "partial", "w": "wrong"}
+
+
+@eval_app.command("judge")
+def eval_judge(
+    sheet: Path = typer.Argument(..., help="The judging sheet to fill in."),
+    judge: str = typer.Option(..., "--judge", help="Your name or initials, recorded on each row."),
+    limit: int | None = typer.Option(
+        None, "--limit", min=1,
+        help="Only the first N distinct answers, for the agreement step.",
+    ),
+) -> None:
+    """Judge a sheet one answer at a time. Saves after each answer, so you can stop
+    and pick up later. An answer that appears on several rows is judged once."""
+    from unnamed.eval.judging import group_rows, read_sheet, record, split_sources, write_sheet
+
+    cfg = state.config()
+    try:
+        rows = read_sheet(sheet)
+    except (FileNotFoundError, ValueError) as exc:
+        console.print(f"[red]{escape(str(exc))}[/red]")
+        raise typer.Exit(code=1) from exc
+    groups = group_rows(rows)[:limit]
+    pending = [group for group in groups if not group.judged]
+    console.print(
+        f"{len(groups)} distinct answers on {sum(len(g.rows) for g in groups)} rows; "
+        f"{len(groups) - len(pending)} already judged. Rules: docs/judging.md."
+    )
+
+    def plain(text: str) -> None:
+        console.print(text, markup=False, highlight=False)
+
+    done = 0
+    for number, group in enumerate(pending, 1):
+        cited, others = split_sources(
+            group.sources, group.answer, cfg.verify.citation_markers.pattern
+        )
+        console.rule(f"Answer {number} of {len(pending)} left")
+        console.print("[bold]Question[/bold]")
+        plain(group.question)
+        console.print("\n[bold]Answer[/bold]")
+        plain(group.answer)
+        if cited:
+            console.print("\n[bold]Sources it cites[/bold]")
+            plain("\n\n".join(cited))
+        if others:
+            console.print(
+                f"\n[bold]Other sources[/bold] ({len(others)}; s shows them in full)"
+                if cited else "\n[bold]Sources[/bold]"
+            )
+            plain("\n".join(block.splitlines()[0] for block in others) if cited
+                  else "\n\n".join(others))
+        choice = ""
+        while True:
+            choice = typer.prompt(
+                "c = correct, p = partial, w = wrong, s = show every source, "
+                "k = skip, q = save and quit"
+            ).strip().lower()
+            if choice == "s":
+                plain("\n\n".join(others))
+            elif choice in {"k", "q"}:
+                break
+            elif _JUDGMENT_KEYS.get(choice, choice) in _JUDGMENT_KEYS.values():
+                note = typer.prompt("Note (Enter for none)", default="", show_default=False)
+                record(group, _JUDGMENT_KEYS.get(choice, choice), judge, note.strip())
+                write_sheet(sheet, rows)
+                done += 1
+                break
+            else:
+                console.print("[yellow]Type c, p, w, s, k, or q.[/yellow]")
+        if choice == "q":
+            break
+    left = sum(not group.judged for group in groups)
+    console.print(
+        f"Judged {done} now; {left} of {len(groups)} left. Saved to {escape(str(sheet))}."
+    )
+
+
 @eval_app.command("score-judgments")
 def eval_score_judgments(
-    sheet: Path = typer.Argument(..., help="The filled-in judging sheet."),
+    sheets: list[Path] = typer.Argument(..., help="The filled-in judging sheets."),
 ) -> None:
-    """Turn a filled-in judging sheet into wrong-claim rates."""
+    """Turn filled-in judging sheets into wrong-claim rates, in one run record."""
     from unnamed.eval.generation import score_judgments
     from unnamed.runs import save_run
 
     cfg = state.config()
+    scores: dict[str, Any] = {}
     try:
-        scores = score_judgments(sheet, sheet.with_suffix(".key.json"))
+        for sheet in sheets:
+            scores |= score_judgments(sheet, sheet.with_suffix(".key.json"))
     except (FileNotFoundError, ValueError) as exc:
         console.print(f"[red]{escape(str(exc))}[/red]")
         raise typer.Exit(code=1) from exc
-    _emit_json(scores)
+    _emit_json({arm: {k: v for k, v in s.items() if k != "by_question"}
+                for arm, s in scores.items()})
     console.print(f"Run record: {save_run(cfg, 'eval score-judgments', scores)}")
 
 

@@ -16,6 +16,7 @@ import csv
 import gzip
 import json
 import random
+import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -33,6 +34,9 @@ csv.field_size_limit(10**8)
 
 CITATION_KINDS = {"marker", "reporter", "case_name"}
 JUDGMENTS = {"correct", "partial", "wrong"}
+# Tags a judge writes in the note column (docs/judging.md): the law has changed since
+# the sources, the answer hedges, or it is a refusal the automatic matcher missed.
+NOTE_TAGS = ("outdated", "hedged", "refusal")
 
 
 @dataclass(frozen=True)
@@ -295,11 +299,18 @@ def score_judgments(sheet_path: Path, key_path: Path) -> dict[str, dict[str, Any
     key = json.loads(key_path.read_text(encoding="utf-8"))
     tally: dict[str, Counter[str]] = defaultdict(Counter)
     correct_answerable: Counter[str] = Counter()
+    tags: dict[str, Counter[str]] = defaultdict(Counter)
+    by_question: dict[str, dict[str, str]] = defaultdict(dict)
     for item, row in _read_judgments(sheet_path, require_all=True).items():
         arm = key[item]["arm"]
         tally[arm][row["judgment"]] += 1
+        by_question[arm][key[item]["question_id"]] = row["judgment"]
         if row["judgment"] == "correct" and key[item]["answerable"]:
             correct_answerable[arm] += 1
+        note = (row.get("note") or "").lower()
+        for tag in NOTE_TAGS:
+            if re.search(rf"\b{tag}\b", note):
+                tags[arm][tag] += 1
     scores: dict[str, dict[str, Any]] = {}
     for arm, counts in tally.items():
         judged = sum(counts.values())
@@ -311,6 +322,9 @@ def score_judgments(sheet_path: Path, key_path: Path) -> dict[str, dict[str, Any
             "wrong_claim_rate": wrong / judged,
             "wrong_claim_rate_ci": wilson(wrong, judged),
             "correct_answerable": correct_answerable[arm],
+            "notes": {tag: tags[arm][tag] for tag in NOTE_TAGS},
+            # Each question's judgment, so two setups can be compared question by question.
+            "by_question": by_question[arm],
         }
     return scores
 

@@ -467,3 +467,252 @@ yet. Rules for it were added to `docs/judging.md`.
 - Removed unused settings (`logging`, `generation.disclaimer`) and `logging_setup.py`,
   which nothing imported.
 - Report references 1, 2, and 12 had wrong titles; corrected from their arXiv pages.
+
+## Judging (Nov 11)
+
+**Judge.** At the authors' request, an AI model (Claude) judged every shown answer on
+both sheets under `docs/judging.md`: 129 distinct answers on the test sheet (202 rows)
+and 52 on the hard-test sheet (101 rows). The authors have not judged any yet. The
+procedure, the way the rules were read, and its limits are in
+`docs/report/judging_notes.md`; each row's `note` gives the reason.
+
+**Scores** (run `20261111T150924Z_eval-score-judgments`; partial counts as wrong):
+
+| Setup / mode | Judged | Correct / partial / wrong | Wrong-claim rate | Correct, of 26 answerable |
+|---|---|---|---|---|
+| base, no sources | 34 | 11 / 16 / 7 | 68% | 9 |
+| base, BM25, rag | 24 | 18 / 4 / 2 | 25% | 18 |
+| base, BM25, full | 23 | 17 / 4 / 2 | 26% | 17 |
+| base, trained retriever, rag and full | 26 | 25 / 0 / 1 | 4% | 25 |
+| v3, trained retriever, rag and full | 24 | 13 / 7 / 4 | 46% | 13 |
+| v3, BM25, full | 21 | 8 / 5 / 8 | 62% | 8 |
+| near miss: base, rag and full | 23 | 18 / 3 / 2 | 22% | 18 |
+| near miss: v3, rag | 21 | 7 / 4 / 10 | 67% | 7 |
+| near miss: v3, full | 19 | 7 / 4 / 8 | 63% | 7 |
+| in-domain: base, rag | 6 | 5 / 1 / 0 | 17% | – |
+| in-domain: base, full | 5 | 4 / 1 / 0 | 20% | – |
+| in-domain: v3, rag and full | 2 | 1 / 0 / 1 | 50% | – |
+
+**Paired tests on correct answers** (26 answerable test questions, exact McNemar): base
+against v3 with the trained retriever, 12 questions to 0, p < 0.001; trained retriever
+against BM25 with base Gemma, 8 to 0, p = 0.008; with v3, 6 to 1, p = 0.125; base Gemma
+with BM25 sources against none, 9 to 1, p = 0.021; near miss, base against v3, 12 to 1,
+p = 0.003.
+
+**What it shows.** v3 answers about as often as base Gemma but is right half as often.
+It writes like an opinion ("We have held ... *Case*, 123 U.S. 456, 460 (1990) [id]") and
+the id is real, so the checks pass, but the cited passage often doesn't state the claim.
+
+**Tooling added.**
+
+- `unnamed eval judge SHEET --judge NAME [--limit N]`: judge one answer at a time in the
+  terminal; saves after each; an answer on several rows is judged once.
+- `eval score-judgments` takes several sheets and writes one record, with the judge's
+  note tags (`outdated`, `hedged`, `refusal`) counted and each question's judgment kept.
+- `scripts/report_tables.py` adds the paired tests on correct answers.
+
+**Bug found and fixed.** Two run records saved in the same second got the same id, and
+the second overwrote the first (scoring the two sheets back to back lost the first
+record). `save_run` now steps the id forward until it is free. No earlier record was
+affected: every record on disk has a distinct second.
+
+## v4 plan (Nov 11, written before the run)
+
+**Why.** The judging showed v3 right on 13 of 26 answerable test questions against base
+Gemma's 25. A measure that needs no judge (`unnamed/verify/support.py`: the share of
+each sentence's content words found in the passages it cites) says the same thing: base
+Gemma's answers score 0.87, v3's 0.71 on the test questions and 0.44 to 0.48 on the
+near-miss test. The cause is the training targets. On the 374 held-out examples built
+the same way as v3's training set, the court paragraphs score 0.37: about a third of
+what a target says is in the excerpts it cites. v3 learned to attach a real source id to
+a claim written from memory.
+
+**Recipe (v4).** Train on base Gemma's own answers instead of court paragraphs
+(`unnamed train distill-answers`). Base Gemma answers the same prompts v3 trained on
+(the written question, the real excerpts, distractors), and an answer becomes a target
+only if it passes the source checks, cites no distractor, has every sentence at 0.6
+support or more, doesn't hedge, isn't cut off, and has 25 words of explanation. When
+base Gemma refuses a prompt whose real excerpts fall short, that is kept as a refusal;
+with the distractor-only prompts, refusals stay at 20% of the set. Everything else is as
+in v3: LoRA rank 16, one epoch, learning rate 2e-4, 16-bit.
+
+**Fixed in advance.**
+
+- One recipe and one training run. The 0.6 threshold was set on the already judged
+  answers (it keeps 78% of base Gemma's and 35% of v3's; 82% of the base answers it
+  keeps were judged correct) and is not tuned again.
+- v4 runs where v3 ran: dev, test with the first MiniLM retriever and with BM25, near
+  miss, and in-domain (`scripts/pod_v4.sh`).
+- The test questions were already used, and v4 was designed after seeing how v3 failed
+  on them. No test question or its answer is in the training data, but v4's test numbers
+  are not a clean held-out result and the report will say so. The dev questions and the
+  two hard tests are in the same position.
+- What would count as the fix working: v4's support score and judged wrong-claim rate
+  close to base Gemma's, with an answer rate no lower than v3's. What we don't expect:
+  v4 beating base Gemma's 25 of 26, since it learns from base Gemma.
+
+## v4: trained on base Gemma's grounded answers (Nov 11–12)
+
+**Pod.** A6000, A40, RTX PRO 4500 and RTX 5090 were all out of stock between the stock
+read and the create, on five tries. Created pod `kvjq0uj9hs3u8i` (`legal-qa-v4-distill`):
+RTX PRO 6000 Blackwell 96 GB, Secure Cloud, US-NE-1, $2.49/hr. Set up with
+`scripts/pod_sync.sh HOST PORT generator` in about 11 minutes. Terminated by Claude after
+the results, the v4 adapter and the training data were copied back and checked by
+SHA-256 (39 run and judging files, 8 model and data files; `get-pod` then returned "not
+found"). About 65 minutes, about $2.70.
+
+**Two script mistakes, neither affecting a result.** `scripts/pod_v4.sh` first put the
+evaluation options before the command, so the run stopped after training; fixed and
+restarted from the evaluations. The fix left a stale copy of the old steps at the end of
+the file, so after the six evaluations it reran the training-set step (from its saved
+replies) and the training step (a no-op resume), then stopped before building the
+judging sheet. The adapter was unchanged: its file matches the final training checkpoint
+byte for byte. The two duplicate run records were deleted on the pod, the script was
+repaired, and the judging sheet was built on the Mac.
+
+**Training set** (`unnamed train distill-answers --limit 3000`, about 12 minutes; record
+`20261111T191530Z_train-distill-answers`). Base Gemma answered the 2,375 prompts that
+show real excerpts:
+
+| Base Gemma's answer | Count |
+|---|---|
+| Kept as a training target | 892 |
+| Refused: the real excerpts didn't answer the question | 755 |
+| Dropped: too short | 253 |
+| Dropped: cited a distractor | 213 |
+| Dropped: a sentence its sources don't support | 180 |
+| Dropped: failed the source checks | 63 |
+| Dropped: hedged | 16 |
+| Dropped: cut off at the length limit | 3 |
+
+Final set: 892 answers and 223 refusals (111 real excerpts that fell short, 112
+distractor-only), 1,115 examples, in `data/processed/generator/train-distilled.jsonl`.
+
+**Training** (record `20261111T192156Z_train-generator`). 140 steps in 6 minutes 15
+seconds, average loss 0.058 (v3: 1.15). The loss is low because the targets are the
+model's own answers: v4 is being held to what it already does when it is grounded, and
+taught to refuse otherwise. Adapter: `artifacts/models/generator_v4/`.
+
+**Automatic results** (first MiniLM retriever unless BM25; `rag` and `full` gave the same
+counts except where shown):
+
+| Questions | Base Gemma | v3 | v4 |
+|---|---|---|---|
+| Dev: answered of 17 answerable / declined of 6 | 17 / 6 | 16 / 6 | 16 / 6 |
+| Test: answered of 26 answerable / declined of 8 | 26 / 8 | 24 / 8 | 26 / 8 |
+| Test, BM25: answered of 26 / declined of 8 | 23 / 8 | 20 / 7 | 22 / 8 |
+| Near miss: answered of 26 (refusing is right) | 23 | 21 rag, 19 full | 22 |
+| In-domain: declined of 16 (refusing is right) | 10 rag, 11 full | 14 | 13 |
+| Source support, test answers (0 to 1) | 0.87 | 0.71 | 0.88 |
+| Source support, near-miss answers | 0.88 | 0.44 rag, 0.48 full | 0.88 |
+
+**Judged results** (same AI judge and rules; sheet `artifacts/judging/v4-20261111.csv`,
+190 rows, 104 distinct answers, 17 of them word for word the same as an answer already
+judged and given the same label; run `20261112T182918Z_eval-score-judgments`):
+
+| Setup (full system) | Correct, of 26 answerable | Wrong-claim rate of answers shown |
+|---|---|---|
+| Base Gemma, trained retriever | 25 | 4% |
+| v3, trained retriever | 13 | 46% |
+| **v4, trained retriever** | **25** | **4%** |
+| Base Gemma, BM25 | 17 | 26% |
+| v3, BM25 | 8 | 62% |
+| v4, BM25 | 17 | 23% |
+| Base Gemma, near miss | 18 | 22% |
+| v3, near miss | 7 | 63% |
+| v4, near miss | 18 | 18% |
+
+Dev: base Gemma 15 correct of 17, v4 14. Paired tests on correct answers (exact
+McNemar): v4 against v3 with the trained retriever, 12 questions to 0, p < 0.001; on the
+near-miss test, 12 to 1, p = 0.003. v4 against base Gemma: no difference anywhere (0 to
+0, 1 to 1, 1 to 1, and 0 to 1 on dev). On the in-domain questions v4 gave 3 answers:
+2 state law that has since changed (*Casey*, *Chevron*), supported by their sources, and
+1 hedges; base Gemma gave 5 or 6 (p = 0.25 and 0.50, not significant).
+
+**What it shows.** The fix worked. Changing only the training targets took the
+fine-tuned model from 13 correct answers of 26 back to 25, and its source support from
+0.71 to 0.88, which confirms that v3's failure came from training on court paragraphs
+whose claims aren't in the excerpts shown. v4 does not beat base Gemma, and wasn't
+expected to: it learns from base Gemma's own grounded answers. Where it differs, it
+refuses a little more on questions the corpus can't answer (13 of 16 against 10 or 11),
+which is too few questions to call a difference.
+
+**Caveats.** The test questions had been used before v4 was designed, so these are not
+clean held-out numbers (see the plan above). The judge was the same AI judge that
+designed v4; the sheet mixed base Gemma's and v4's answers on the dev questions with the
+setup hidden, but the judge knew most of the sheet was v4. The support score and the
+answer counts need no judge and tell the same story.
+
+## Trained support check (Nov 14)
+
+**Why.** v4 ties untrained Gemma at 25 of 26 because the test has no headroom with the
+trained retriever, so the generator can't show a gain there. The judging found the real
+gap elsewhere: the rule-based checks pass an answer whose cited passage doesn't state
+the claim. This is a classifier for that, trained and tested on the Mac in about three
+minutes (`python scripts/support_check.py`, record `20261114T212945Z_eval-support-check`).
+
+**Features** (`unnamed/verify/support_model.py`), 14 per answer. Per sentence against the
+passages it cites: word overlap, word-pair overlap, embedding similarity, and similarity
+to the closest single passage sentence; the answer gets the lowest and the mean of each.
+Then the number of claim sentences, the share that cite nothing themselves, and four
+that compare the question with the cited passages and the answer. Embeddings come from
+the trained BGE retriever.
+
+**Data.** 459 judged answers written from sources (347 judged correct), over 50
+questions. These rows include the `rag` and `full` copies of the same answer; a question's
+answers always stay in the same fold.
+
+**Ranking answers** (AUC: 0.5 is guessing, 1.0 is perfect):
+
+| Method | Uses the judge's labels | AUC |
+|---|---|---|
+| Embedding similarity, weakest sentence | no | 0.526 |
+| Gaussian mixture on unlabeled answers | no | 0.594 |
+| Word overlap, weakest sentence | no | 0.621 |
+| Logistic regression on made-up pairs | no | 0.621 |
+| One-class SVM on supported pairs | no | 0.674 |
+| Neural network, 16 hidden units, Adam | yes, cross-validated | 0.649 (0.641 ± 0.012) |
+| Kernel SVM (RBF) | yes | 0.660 (0.645 ± 0.028) |
+| Linear SVM | yes | 0.711 (0.721 ± 0.007) |
+| Logistic regression | yes | 0.731 (0.726 ± 0.011) |
+
+In brackets: mean and standard deviation over five more splits of the questions.
+
+- The two linear models are best. With 459 examples and 14 features, the kernel SVM
+  and the network fit the training folds and generalize worse.
+- The made-up pairs (a sentence with the passage it cites against the same sentence
+  with another passage: 2,194 supported, 4,385 not) are too easy. A model separates
+  them almost perfectly (AUC 0.99 held out) and then does no better on real answers
+  than word overlap alone. Real wrong claims are on topic and reuse the passage's words.
+
+**As a check.** Logistic regression, chosen beforehand as the simplest, blocking an
+answer that scores below 95% of the correct answers in its training folds. Over all
+judged answers it blocks 41 of 112 with a wrong claim (37%) and 20 of 347 correct ones
+(6%).
+
+| Setup (full system) | Wrong-claim rate | After the check | Correct blocked |
+|---|---|---|---|
+| v3, trained retriever | 11 of 24 (46%) | 4 of 16 (25%) | 1 |
+| v3, near miss | 12 of 19 (63%) | 4 of 10 (40%) | 1 |
+| v3, BM25 | 13 of 21 (62%) | 8 of 15 (53%) | 1 |
+| Base Gemma, trained retriever | 1 of 26 | 1 of 26 | 0 |
+| v4, trained retriever | 1 of 26 | 1 of 25 | 1 |
+| Base Gemma, BM25 | 6 of 23 | 6 of 21 | 2 |
+| v4, BM25 | 5 of 22 | 5 of 21 | 1 |
+| Base Gemma, near miss | 5 of 23 | 5 of 21 | 2 |
+| v4, near miss | 4 of 22 | 3 of 20 | 1 |
+
+**What it shows.** The check catches the failure v3 has: claims written from memory
+with a real source id. It nearly halves v3's wrong-claim rate for one correct answer
+lost. It does not help base Gemma or v4, whose few wrong answers restate a passage
+faithfully but apply it to a different question (compelled testimony for a question
+about an absent witness). The four question features carry little weight; telling that a
+passage doesn't answer the question takes more than similarity.
+
+**Caveats.** The labels are the AI judge's, so the supervised models learn that judge.
+The cross-validation holds out questions, not judging sessions. Small numbers: the v3
+row is 24 answers.
+
+**In the system.** `verify.support_check.enabled` (off by default) adds it as a fourth
+check in `unnamed ask` and the GUI; a blocked answer is reported as `unsupported`. The
+model is 2 KB, in `artifacts/models/support_check/`, rebuilt by the script.

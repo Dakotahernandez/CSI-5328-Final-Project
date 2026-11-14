@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Send this Mac's code, trained models, and question set to a GPU pod, then prepare it.
-# Usage: scripts/pod_sync.sh HOST PORT [eval|train|retriever]
+# Usage: scripts/pod_sync.sh HOST PORT [eval|train|retriever|generator]
 #   e.g. scripts/pod_sync.sh 194.68.245.236 22194
 # Then on the pod:  cd /workspace/project && bash scripts/pod_experiments.sh
 set -euo pipefail
@@ -23,7 +23,7 @@ tar czf - --no-mac-metadata \
   --exclude '*.egg-info' --exclude .pytest_cache --exclude .ruff_cache --exclude .DS_Store . \
   | pod "tar xzf - -C /workspace/project"
 models=()
-for name in retriever retriever_bge_hn generator_v1 generator_v2 generator_v3; do
+for name in retriever retriever_bge_hn generator_v1 generator_v2 generator_v3 generator_v4; do
   [ -d "artifacts/models/$name" ] && models+=("artifacts/models/$name")
 done
 if [ ${#models[@]} -gt 0 ]; then
@@ -31,4 +31,10 @@ if [ ${#models[@]} -gt 0 ]; then
     | pod "tar xzf - -C /workspace/project"
 fi
 echo "Sent code and models: ${models[*]:-none}"
+# The questions base Gemma wrote for each training paragraph took a GPU to make.
+questions=data/processed/generator/questions-train.jsonl
+if [ "$mode" = generator ] && [ -f "$questions" ]; then
+  tar czf - --no-mac-metadata "$questions" | pod "tar xzf - -C /workspace/project"
+  echo "Sent $questions"
+fi
 pod "cd /workspace/project && bash scripts/pod_prepare.sh $mode"

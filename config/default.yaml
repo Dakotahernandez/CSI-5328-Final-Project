@@ -77,6 +77,12 @@ verify:
     enabled: true
     # A [passage_id] marker or a bare [1]. Not a court's edit like "[t]he" or "[employee]".
     pattern: '(?<!\w)\[(\d+(?:_\d+)?)\](?!\w)'
+  # A trained classifier that blocks an answer whose sentences don't match the passages
+  # they cite, or whose cited passages don't fit the question. The rule-based checks
+  # can't see that. Train it with scripts/support_check.py, then turn it on.
+  support_check:
+    enabled: false
+    model: artifacts/models/support_check/model.joblib
 
 # ---------------------------------------------------------------------------
 # Training. Run on the CUDA machine; config/experiments/mac_small.yaml shrinks
@@ -115,6 +121,15 @@ train:
     # (`train write-questions`), which matches how Gemma is used. opinion: train on the
     # opinion text before the answer, which taught Gemma to cite too little and too late.
     context: question
+    # court: train on the real court paragraph (v1 to v3). It taught Gemma to write claims
+    # its sources don't contain: only 37% of the targets' content words are in the
+    # excerpts they cite. distilled: train on base Gemma's own answers to the same
+    # prompts (`train distill-answers`), kept only if they pass the source checks, cite no
+    # distractor, and have every sentence supported by the passages it cites (v4).
+    targets: court
+    # For distilled targets: the least share of a sentence's content words that must be in
+    # the passages it cites.
+    min_support: 0.6
     sources: 5
     source_chars: 800
     context_chars: 1500

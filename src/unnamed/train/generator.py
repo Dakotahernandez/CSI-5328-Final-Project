@@ -25,6 +25,7 @@ from unnamed.config import GeneratorTrainConfig
 from unnamed.rag.prompts import build_prompt
 from unnamed.rag.results import CaseSummary, SearchResult
 from unnamed.verify.checks import check_answer, prose_word_count
+from unnamed.verify.support import split_sentences
 
 _TURN_END = "<turn|>\n"
 
@@ -59,23 +60,6 @@ def _case_name_for(cite: str, gold_text: str) -> str | None:
     return re.sub(r"^(?:See|In|Under|But|Cf\.|Accord|And|As|Also)\s+", "", match[1])
 
 
-_SENTENCE_BREAK = re.compile(r"(?<=[.!?”\"])\s+(?=[A-Z“\"\[])")
-_NOT_A_SENTENCE_END = re.compile(
-    r"(?:\bv|\b[A-Z]|Inc|Co|Corp|Ltd|No|Nos|Id|id|Cir|Cf|cf|St|Mr|Ms|Dr|Jr|Sr|Supp|App|Ct|Ed|"
-    r"Stat|Rev|Sec|Art|Fed|Civ|Crim|Evid|al|e\.g|i\.e)\.$"
-)
-
-
-def split_sentences(text: str) -> list[str]:
-    sentences: list[str] = []
-    for piece in _SENTENCE_BREAK.split(text):
-        if sentences and _NOT_A_SENTENCE_END.search(sentences[-1]):
-            sentences[-1] = f"{sentences[-1]} {piece}"
-        else:
-            sentences.append(piece)
-    return sentences
-
-
 def clean_target(text: str, sources: list[SearchResult], marker_pattern: str) -> str | None:
     """Keep the sentences the checks accept. None unless the result passes as a whole."""
     kept = []
@@ -104,15 +88,19 @@ def _context(row: dict[str, Any], cfg: GeneratorTrainConfig) -> str:
     return row["previous_text"][-cfg.context_chars :]
 
 
-def build_example(
+def build_sources(
     row: dict[str, Any],
     distractor_pool: list[str],
     cfg: GeneratorTrainConfig,
-    marker_pattern: str,
     rng: random.Random,
-) -> dict[str, Any] | None:
-    """One training example, or None if nothing in its target can be supported."""
-    answerable = rng.random() < cfg.oracle_fraction
+    *,
+    answerable: bool,
+) -> tuple[list[SearchResult], dict[str, str]]:
+    """The sources one example shows, shuffled, and each real citation's source id.
+
+    An answerable example shows excerpts of the cases its paragraph cites, filled up
+    with distractors. An unanswerable one shows only distractors.
+    """
     sources: list[SearchResult] = []
     marked: dict[str, str] = {}
 
@@ -139,7 +127,31 @@ def build_example(
     while len(sources) < cfg.sources and distractor_pool:
         add_source(None, None, rng.choice(distractor_pool)[: cfg.source_chars])
     rng.shuffle(sources)
+    return sources, marked
 
+
+def distractor_pool(rows: list[dict[str, Any]], index: int, rng: random.Random) -> list[str]:
+    """Excerpts from other examples, so they can't contain this example's sources."""
+    own = {cite for cite, _ in rows[index]["citations"]}
+    return [
+        _excerpt(short)
+        for other_index in rng.sample(range(len(rows)), min(len(rows), 40))
+        if other_index != index
+        for short in rows[other_index]["short_citations"]
+        if short.split("\n\n", 1)[0] not in own
+    ]
+
+
+def build_example(
+    row: dict[str, Any],
+    distractor_pool: list[str],
+    cfg: GeneratorTrainConfig,
+    marker_pattern: str,
+    rng: random.Random,
+) -> dict[str, Any] | None:
+    """One training example, or None if nothing in its target can be supported."""
+    answerable = rng.random() < cfg.oracle_fraction
+    sources, marked = build_sources(row, distractor_pool, cfg, rng, answerable=answerable)
     if answerable:
         completion = clean_target(
             add_markers(row["gold_text"], marked), sources, marker_pattern
@@ -183,15 +195,9 @@ def prepare_examples(
     refusals: list[dict[str, Any]] = []
     dropped = too_short = 0
     for index, row in enumerate(rows):
-        # Distractors come from other examples, so they can't contain the answer's sources.
-        pool = [
-            _excerpt(short)
-            for other_index in rng.sample(range(len(rows)), min(len(rows), 40))
-            if other_index != index
-            for short in rows[other_index]["short_citations"]
-            if short.split("\n\n", 1)[0] not in {cite for cite, _ in row["citations"]}
-        ]
-        example = build_example(row, pool, cfg, marker_pattern, rng)
+        example = build_example(
+            row, distractor_pool(rows, index, rng), cfg, marker_pattern, rng
+        )
         if example is None:
             dropped += 1
         elif example["answerable"] and (

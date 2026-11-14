@@ -81,3 +81,20 @@ def test_revision_file_stands_in_for_git(tmp_path):
     record = json.loads(runs.save_run(cfg, "eval retrieval", {}).read_text())
     assert record["git_commit"] == "abc1234"
     assert record["git_dirty"] is False
+
+
+def test_two_runs_in_the_same_second_get_different_records(tmp_path, monkeypatch):
+    cfg = _config(tmp_path)
+    fixed = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+    class Frozen(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fixed
+
+    monkeypatch.setattr(runs, "datetime", Frozen)
+    first = runs.save_run(cfg, "eval retrieval", {"n": 1})
+    second = runs.save_run(cfg, "eval retrieval", {"n": 2})
+    assert first != second
+    assert runs.load_run(first)["results"] == {"n": 1}
+    assert runs.load_run(second)["results"] == {"n": 2}

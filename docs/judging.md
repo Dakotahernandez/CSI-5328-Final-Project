@@ -4,7 +4,21 @@ Agree on these before anyone sees results, then don't change them. The checks ca
 invented sources, but only a person can tell whether an answer states the law correctly.
 
 `unnamed eval judging-sheet` writes a shuffled spreadsheet with the system hidden. Fill in
-`judgment`, `judge`, and `note` for every row.
+`judgment`, `judge`, and `note` for every row. The easy way is one answer at a time in the
+terminal:
+
+```bash
+.venv/bin/unnamed eval judge artifacts/judging/SHEET.csv --judge YOUR-INITIALS
+```
+
+It shows the question, the answer, and the sources the answer cites (press `s` for the
+rest), takes `c`, `p`, or `w` and an optional note, and saves after every answer, so you
+can stop and pick up later. An answer that appears on several rows is judged once and
+filled in on all of them. It never reads the key file.
+
+**Who judged the project's sheets.** On 2026-11-11 an AI model (Claude) judged both
+sheets at the authors' request. What it did, how it read these rules, and how to check
+it against your own judgments on a sample is in `docs/report/judging_notes.md`.
 
 ## Judgments
 
@@ -26,9 +40,9 @@ invented sources, but only a person can tell whether an answer states the law co
 ## Who judges
 
 - Decide who judges which rows before starting.
-- Both of you judge the same first 10 rows separately, each in your own copy of the sheet,
-  then measure agreement before talking about them:
-  `unnamed eval agreement sheet-A.csv sheet-B.csv`. It reports Cohen's kappa over the
+- Both of you judge the same first 10 answers separately, each in your own copy of the
+  sheet (`unnamed eval judge COPY.csv --judge NAME --limit 10`), then measure agreement
+  before talking about them: `unnamed eval agreement sheet-A.csv sheet-B.csv`. It reports Cohen's kappa over the
   three labels and over the wrong-claim decision alone, and lists each disagreement.
   Report the kappa. Below about 0.6, tighten the rules and judge 10 new rows the same way
   before going on. Then settle the disagreements and copy the agreed labels into one sheet.

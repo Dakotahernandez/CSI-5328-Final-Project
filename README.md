@@ -24,6 +24,7 @@ flowchart LR
 - **Gemma 4** — trained on CLERC to answer from passages, and to refuse when the right passage
   is missing.
 - **Source checks** — deterministic; reject any citation or quote not in the retrieved text.
+- **Support check** — trained; blocks an answer that doesn't say what its cited passages say.
 
 The checks prove a source is real and was retrieved, not that it is still good law. The
 passages end in 2016, so each answer is shown with the year of its newest source.
@@ -82,14 +83,30 @@ artifacts/
 
 ## Status
 
-Everything in the pipeline is built and every experiment has run: data loading, BM25 and
-the trained retrievers, Gemma training (v1–v3), the source checks, the answer experiments,
-the three hard tests, and the report tables. Left to do, all by hand:
+Everything in the pipeline is built, every experiment has run, and every answer has
+been judged: data loading, BM25 and the trained retrievers, Gemma training (v1–v3), the
+source checks, the answer experiments, the three hard tests, and the report tables.
 
-- Judge the answers on the two sheets in `artifacts/judging/` (`docs/judging.md`), then
-  fill in the report's last **[TODO]** items.
+The headline: with the trained retriever, untrained Gemma answered 25 of 26 answerable
+test questions correctly. Our first fine-tuned versions (v1–v3), trained on court
+paragraphs, got worse: v3 answered 13 correctly, because it learned to attach a real
+source id to claims its sources don't contain. v4, trained instead on base Gemma's own
+answers that pass the checks and are supported by their sources, is back to 25 of 26
+and refuses slightly more questions the corpus can't answer. Passing the source checks
+did not make an answer right; training on grounded targets did matter.
+
+A fourth, trained check goes after what the rules miss: a small classifier that scores
+whether an answer says what its cited passages say. It nearly halves v3's wrong-claim
+rate (46% to 25%) for one correct answer lost, and does nothing for base Gemma or v4,
+whose rare errors apply a faithful passage to the wrong question.
+
+The answers were judged by an AI model (Claude), not by us
+(`docs/report/judging_notes.md`). Left to do, all by hand:
+
+- Judge a sample ourselves and report agreement with the AI judge (commands in
+  `docs/report/judging_notes.md`), then fill in the report's last **[TODO]** items.
 - Review and approve the 16 in-domain questions in `data/eval/questions_indomain.jsonl`.
-- Make the presentation (`docs/presentation/` is empty).
+- Fill in and rehearse the presentation (`docs/presentation/README.md`).
 
 ## Setup
 
@@ -132,6 +149,15 @@ On a GPU pod, `scripts/pod_sync.sh HOST PORT train` sets everything up, then
 .venv/bin/unnamed eval retrieval
 .venv/bin/unnamed train prepare-generator
 .venv/bin/unnamed train generator
+```
+
+That trains on court paragraphs (v1–v3). v4 trains on base Gemma's own answers, kept only
+when their sources support them. On a pod set up with
+`scripts/pod_sync.sh HOST PORT generator`, this builds the training set, trains v4, and
+runs it on every question set, in about an hour:
+
+```bash
+cd /workspace/project && tmux new -s v4 "bash scripts/pod_v4.sh 2>&1 | tee logs/v4.log"
 ```
 
 ## Run the GUI
@@ -239,19 +265,38 @@ real passages, and count what the checks catch and wrongly reject:
 .venv/bin/python scripts/stress_checks.py
 ```
 
+## Train the support check
+
+Train the classifier that scores whether an answer says what its cited passages say,
+compare it with the alternatives, and measure what blocking on it does. About three
+minutes on a Mac; needs the judged sheets:
+
+```bash
+.venv/bin/python scripts/support_check.py
+```
+
+To use it as a fourth check when answering, set `verify.support_check.enabled: true`.
+
 ## Score answers
 
-Judge the sheet using [docs/judging.md](docs/judging.md). Each judge first labels the same
-rows in their own copy of the sheet; measure how often you agree (Cohen's kappa):
+Judge a sheet using [docs/judging.md](docs/judging.md), one answer at a time. It saves as
+you go, and an answer that appears on several rows is judged once:
+
+```bash
+.venv/bin/unnamed eval judge artifacts/judging/sheet-DATE.csv --judge YOUR-INITIALS
+```
+
+Each judge first labels the same answers in their own copy of the sheet (add
+`--limit 10`); measure how often you agree (Cohen's kappa):
 
 ```bash
 .venv/bin/unnamed eval agreement sheet-A.csv sheet-B.csv
 ```
 
-Then score the finished sheet:
+Then score the finished sheets into one run record:
 
 ```bash
-.venv/bin/unnamed eval score-judgments artifacts/judging/sheet-DATE.csv
+.venv/bin/unnamed eval score-judgments artifacts/judging/sheet-DATE.csv artifacts/judging/hard-DATE.csv
 ```
 
 To score one setup by hand instead, for example compressed Gemma on a Mac:

@@ -178,6 +178,33 @@ def test_refusal_with_a_reworded_start_is_a_refusal():
     assert result.answer == REFUSAL
 
 
+def test_trained_check_blocks_an_answer_the_rules_passed():
+    seen = []
+
+    def supported(question, answer, sources):
+        seen.append((question, answer, [source.passage_id for source in sources]))
+        return False
+
+    result, _ = _ask("It is an out of court statement [100_3].", supported=supported)
+    assert result.status == "blocked" and result.answer is None
+    assert [problem.kind for problem in result.problems] == ["unsupported"]
+    assert seen == [("What is hearsay?", "It is an out of court statement [100_3].", ["100_3"])]
+
+
+def test_trained_check_is_not_asked_about_refusals_or_rule_failures():
+    def never(*_args):
+        raise AssertionError("the trained check should not have run")
+
+    assert _ask(REFUSAL, supported=never)[0].status == "refused"
+    assert _ask("It is an out of court statement.", supported=never)[0].status == "blocked"
+    kept, _ = _ask("It is an out of court statement [100_3].", supported=lambda *_: True)
+    assert kept.status == "answered"
+    off, _ = _ask(
+        "It is an out of court statement [100_3].", supported=never, use_checks=False
+    )
+    assert off.status == "answered"
+
+
 def test_newest_source_year_is_the_latest_dated_source():
     def dated(passage_id, date):
         source = _source()

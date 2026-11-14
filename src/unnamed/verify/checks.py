@@ -18,7 +18,9 @@ from pydantic import BaseModel
 
 from unnamed.rag.results import SearchResult
 
-ProblemKind = Literal["no_citation", "marker", "reporter", "case_name", "quote"]
+# "unsupported" comes from the trained support check (verify/support_model.py), which
+# runs after these rule-based checks when it is turned on.
+ProblemKind = Literal["no_citation", "marker", "reporter", "case_name", "quote", "unsupported"]
 
 # Not checked, and so able to pass when invented: "Id." (it points at the previous
 # citation), and a case named by one party alone ("Under Roe, ..."), which can't be told
@@ -79,7 +81,7 @@ def _volume_key(match: re.Match[str]) -> str:
     return f"{match[1]} {re.sub(r'[^a-z0-9]', '', match[2].lower())}"
 
 
-def _expand_marker_lists(answer: str) -> str:
+def expand_marker_lists(answer: str) -> str:
     return _MARKER_LIST.sub(
         lambda match: " ".join(f"[{part}]" for part in re.split(r"\s*[,;]\s*", match[1])), answer
     )
@@ -173,7 +175,7 @@ def check_answer(answer: str, results: list[SearchResult], marker_pattern: str) 
             return " "
         return match[0]
 
-    answer = _expand_marker_lists(answer)
+    answer = expand_marker_lists(answer)
     unmarked = re.sub(marker_pattern, take_real_marker, answer)
     quotes, outside_quotes = _split_quotes(unmarked)
     # Any other bracket inside a quote is an edit like "[1999]", not a citation.

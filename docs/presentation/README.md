@@ -19,16 +19,20 @@ PowerPoint or PDF; save the exported file in this folder before presenting.
 7. The source checks
 8. Answer results on the test questions
 9. What the automatic measures show
-10. Harder refusal tests
-11. What the checks can't see (outdated law)
-12. Limitations
-13. Conclusions and next steps
+10. Judged answers: were they right? (v3 against v4 added 2026-11-14)
+11. Harder refusal tests
+12. What the checks can't see (outdated law)
+13. A trained check for what the rules miss (added 2026-11-14)
+14. Limitations
+15. Conclusions and next steps
 
 Each slide has speaker notes.
 
 ## Still to fill in
 
-- Slide 12: the hand-judged wrong-claim rates for base Gemma and v3, and the judges'
-  kappa. They are bracketed placeholders (`[__%]`, `[__]`) until hand-judging is done.
+- Slide 10: `κ = [__]`, our own agreement with the AI judge on a sample
+  (`docs/report/judging_notes.md` has the commands). Its notes and slide 13's notes
+  carry a bracketed reminder too (slide 14's now).
+- Slides 10 and 14 say plainly that an AI model judged the answers. Keep that.
 - Every number comes from `docs/report/results.md`. If a run is repeated, update the
   slides to match.

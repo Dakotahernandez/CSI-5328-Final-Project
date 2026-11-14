@@ -38,6 +38,10 @@ def _pct_ci(successes: int, total: int) -> str:
     return f"{successes / total * 100:.0f}% ({low * 100:.0f}–{high * 100:.0f})"
 
 
+def _p(value: float) -> str:
+    return "<0.001" if value < 0.001 else f"{value:.3f}"
+
+
 def _queries(record: dict[str, Any], split: str) -> int:
     """How many queries a retrieval run scored. Older records didn't store it, so it
     comes from the cap in their config, which every run reached."""
@@ -252,10 +256,14 @@ def paired_table() -> list[str]:
     ]
 
 
-# Hard tests, where refusing is right: base Gemma against v3 on the same questions.
+# Hard tests, where refusing is right: two models on the same questions.
 HARD_PAIRS = [
-    ("nearmiss-base-trained", "nearmiss-v3-trained", "Answer's cases removed"),
-    ("indomain-base-trained", "indomain-v3-trained", "In-domain unanswerable"),
+    ("nearmiss-base-trained", "nearmiss-v3-trained", "Answer's cases removed", "base vs. v3"),
+    ("indomain-base-trained", "indomain-v3-trained", "In-domain unanswerable", "base vs. v3"),
+    ("nearmiss-base-trained", "nearmiss-v4-trained", "Answer's cases removed", "base vs. v4"),
+    ("indomain-base-trained", "indomain-v4-trained", "In-domain unanswerable", "base vs. v4"),
+    ("nearmiss-v3-trained", "nearmiss-v4-trained", "Answer's cases removed", "v3 vs. v4"),
+    ("indomain-v3-trained", "indomain-v4-trained", "In-domain unanswerable", "v3 vs. v4"),
 ]
 
 
@@ -269,64 +277,177 @@ def hard_paired_table() -> list[str]:
                 item["status"] == "answered"
             )
     rows = []
-    for base, trained, test in HARD_PAIRS:
+    for one, two, test, models in HARD_PAIRS:
         for arm in ("rag", "full"):
-            first, second = items.get((base, arm)), items.get((trained, arm))
+            first, second = items.get((one, arm)), items.get((two, arm))
             if first is None or second is None:
                 continue
             shared = first.keys() & second.keys()
             only_first = sum(first[q] and not second[q] for q in shared)
             only_second = sum(second[q] and not first[q] for q in shared)
             rows.append(
-                f"| {test} | {arm} | {len(shared)} | {sum(first[q] for q in shared)} "
+                f"| {test} | {models} | {arm} | {len(shared)} | {sum(first[q] for q in shared)} "
                 f"| {sum(second[q] for q in shared)} | {only_first} | {only_second} "
                 f"| {mcnemar_exact(only_first, only_second):.2f} |"
             )
     if not rows:
         return []
     return [
-        "**Hard tests, base Gemma vs. v3** (questions answered when refusing was right; "
+        "**Hard tests, model against model** (questions answered when refusing was right; "
         "exact McNemar test)",
         "",
-        "| Test | Mode | Questions | Base answered | v3 answered | Only base answered "
-        "| Only v3 answered | p |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Test | Models | Mode | Questions | First answered | Second answered "
+        "| Only the first | Only the second | p |",
+        "|---|---|---|---|---|---|---|---|---|",
         *rows,
         "",
         "An answer here isn't always wrong: with the answer's cases removed, another case "
-        "may still answer the question, which is what hand-judging settles.",
+        "may still answer the question, which is what the judging settles.",
         "",
     ]
+
+
+def support_table() -> list[str]:
+    """How much of each shown answer's wording is in the passages it cites. No judge."""
+    from statistics import mean
+
+    from unnamed.config import load_config
+    from unnamed.verify.support import answer_support
+
+    pattern = load_config().verify.citation_markers.pattern
+    rows = []
+    for record in _records("eval generation"):
+        results = record["results"]
+        for arm in results["summary"]:
+            if arm == "alone":
+                continue
+            scores = []
+            for item in results["items"]:
+                if item["arm"] != arm or item["status"] != "answered":
+                    continue
+                passages = {s["passage_id"]: s["text"] for s in item["sources"]}
+                support = answer_support(item["answer"], passages, pattern)
+                scores.append((support.mean or 0.0, support.lowest or 0.0))
+            if scores:
+                rows.append(
+                    f"| {results['label']} | {results.get('split')} | {arm} | {len(scores)} "
+                    f"| {mean(s[0] for s in scores):.2f} | {mean(s[1] for s in scores):.2f} |"
+                )
+    if not rows:
+        return []
+    return [
+        "**Source support** (no judge: the share of each sentence's content words found "
+        "in the passages it cites)",
+        "",
+        "| Setup | Split | Mode | Answers shown | Mean sentence | Weakest sentence |",
+        "|---|---|---|---|---|---|",
+        *rows,
+        "",
+        "A paraphrase scores low and reused wording scores high, so this is a rough guide, "
+        "but it needs no judge. Base Gemma and v4 restate their sources; v3 writes from memory.",
+        "",
+    ]
+
+
+# Setups compared on how many answerable questions each answered correctly.
+CORRECT_PAIRS = [
+    ("base-trained/full", "v3-trained/full", "Base Gemma vs. v3, trained retriever"),
+    ("base-trained/full", "base-bm25/full", "Trained retriever vs. BM25, base Gemma"),
+    ("v3-trained/full", "v3-bm25/full", "Trained retriever vs. BM25, v3"),
+    ("base-bm25/full", "base-bm25/alone", "Base Gemma with sources vs. without"),
+    ("nearmiss-base-trained/full", "nearmiss-v3-trained/full",
+     "Base Gemma vs. v3, answer's cases removed"),
+    ("v4-trained/full", "v3-trained/full", "v4 vs. v3, trained retriever"),
+    ("base-trained/full", "v4-trained/full", "Base Gemma vs. v4, trained retriever"),
+    ("base-bm25/full", "v4-bm25/full", "Base Gemma vs. v4, BM25"),
+    ("nearmiss-v4-trained/full", "nearmiss-v3-trained/full",
+     "v4 vs. v3, answer's cases removed"),
+    ("nearmiss-base-trained/full", "nearmiss-v4-trained/full",
+     "Base Gemma vs. v4, answer's cases removed"),
+    ("dev-base-trained/full", "dev-v4-trained/full", "Base Gemma vs. v4, dev questions"),
+]
+
+
+def _judged() -> tuple[dict[str, Any], list[str]]:
+    """Scores per setup from every scoring run; a later run replaces an earlier one's."""
+    scores: dict[str, Any] = {}
+    run_ids = []
+    for record in _records("eval score-judgments"):
+        scores |= record["results"]
+        run_ids.append(record["run_id"])
+    return scores, run_ids
 
 
 def judgment_table() -> list[str]:
-    runs = _records("eval score-judgments")
-    if not runs:
+    scores, run_ids = _judged()
+    if not scores:
         return ["**Wrong claims:** not judged yet.", ""]
-    scores = runs[-1]["results"]
     lines = [
-        f"**Wrong claims, hand-judged** (run `{runs[-1]['run_id']}`)",
+        "**Wrong claims, judged** (runs " + ", ".join(f"`{r}`" for r in run_ids) + ")",
         "",
         "| Setup / mode | Judged | Correct | Partial | Wrong | Wrong-claim rate (95%) "
-        "| Correct, of answerable asked (95%) |",
-        "|---|---|---|---|---|---|---|",
+        "| Correct, of answerable asked (95%) | Outdated | Hedged | Refusal |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
-    asked = {
-        f"{record['results']['label']}/{arm}": sum(
-            i["answerable"] for i in record["results"]["items"] if i["arm"] == arm
-        )
+    asked: dict[str, list[str]] = {
+        f"{record['results']['label']}/{arm}": [
+            i["question_id"]
+            for i in record["results"]["items"]
+            if i["arm"] == arm and i["answerable"]
+        ]
         for record in _records("eval generation")
         for arm in record["results"]["summary"]
     }
     for arm, s in scores.items():
         wrong = s["partial"] + s["wrong"]
         correct = s.get("correct_answerable")
-        total = asked.get(arm, 0)
+        total = len(asked.get(arm, []))
+        notes = s.get("notes") or {}
         lines.append(
             f"| {arm} | {s['judged']} | {s['correct']} | {s['partial']} | {s['wrong']} "
             f"| {_pct_ci(wrong, s['judged'])} "
-            f"| {_pct_ci(correct, total) if correct is not None else '–'} |"
+            f"| {_pct_ci(correct, total) if correct is not None else '–'} "
+            f"| {notes.get('outdated', '–')} | {notes.get('hedged', '–')} "
+            f"| {notes.get('refusal', '–')} |"
         )
+    lines += [
+        "",
+        "Partial counts as wrong. \"Correct, of answerable asked\" divides by every "
+        "answerable question put to that setup, refusals and blocked answers included. "
+        "Outdated, hedged and refusal count the judge's notes (`docs/judging.md`): the "
+        "law has changed since the sources, the answer says the sources don't settle "
+        "the question, or it is a refusal the matcher missed.",
+    ]
+    rows = []
+    for first, second, question in CORRECT_PAIRS:
+        if first not in scores or second not in scores:
+            continue
+        a, b = scores[first].get("by_question"), scores[second].get("by_question")
+        shared = set(asked.get(first, [])) & set(asked.get(second, []))
+        if a is None or b is None or not shared:
+            continue
+        only_first = sum(a.get(q) == "correct" and b.get(q) != "correct" for q in shared)
+        only_second = sum(b.get(q) == "correct" and a.get(q) != "correct" for q in shared)
+        rows.append(
+            f"| {question} | {first} vs. {second} | {len(shared)} "
+            f"| {sum(a.get(q) == 'correct' for q in shared)} "
+            f"| {sum(b.get(q) == 'correct' for q in shared)} "
+            f"| {only_first} | {only_second} | {_p(mcnemar_exact(only_first, only_second))} |"
+        )
+    if rows:
+        lines += [
+            "",
+            "**Correct answers, setup against setup** (answerable test questions; exact "
+            "McNemar test)",
+            "",
+            "| Comparison | Setups | Questions | First correct | Second correct "
+            "| Only the first | Only the second | p |",
+            "|---|---|---|---|---|---|---|---|",
+            *rows,
+            "",
+            "A question counts as correct only if the setup answered it and the answer was "
+            "judged correct.",
+        ]
     agreement = _records("eval agreement")
     if agreement:
         a = agreement[-1]["results"]
@@ -339,6 +460,69 @@ def judgment_table() -> list[str]:
             f"Cohen's kappa {kappa} over the three labels and {kappa_wrong} on whether "
             "the answer is wrong.",
         ]
+    return [*lines, ""]
+
+
+SETUP_NAMES = {
+    "base-trained/full": "Base Gemma, trained retriever",
+    "v4-trained/full": "v4, trained retriever",
+    "v3-trained/full": "v3, trained retriever",
+    "base-bm25/full": "Base Gemma, BM25",
+    "v4-bm25/full": "v4, BM25",
+    "v3-bm25/full": "v3, BM25",
+    "nearmiss-base-trained/full": "Base Gemma, answer's cases removed",
+    "nearmiss-v4-trained/full": "v4, answer's cases removed",
+    "nearmiss-v3-trained/full": "v3, answer's cases removed",
+}
+
+
+def support_check_table() -> list[str]:
+    """The trained support check: how well it ranks answers, and what blocking does."""
+    runs = _records("eval support-check")
+    if not runs:
+        return []
+    r = runs[-1]["results"]
+    lines = [
+        f"**Trained support check** (run `{runs[-1]['run_id']}`; {r['judged_answers']} judged "
+        f"answers written from sources, {r['judged_correct']} judged correct, "
+        f"{r['questions']} questions)",
+        "",
+        "| Method | Uses the judge's labels | AUC |",
+        "|---|---|---|",
+    ]
+    lines += [f"| {name} | no | {value:.3f} |" for name, value in r["auc_without_labels"].items()]
+    for name, value in r["auc_cross_validated"].items():
+        spread = r.get("auc_repeated", {}).get(name)
+        more = f" (five more splits: {spread['mean']:.3f} ± {spread['sd']:.3f})" if spread else ""
+        lines.append(f"| {name} | yes, cross-validated | {value:.3f}{more} |")
+    pairs = r["training_pairs"]
+    lines += [
+        "",
+        "AUC is the chance that a judged-correct answer scores above one judged not correct; "
+        "0.5 is guessing. The methods without labels score an answer by its weakest "
+        f"sentence. The made-up pairs ({pairs['supported']:,} supported, "
+        f"{pairs['unsupported']:,} not) are easy on their own terms (AUC "
+        f"{pairs['held_out_auc']:.2f} on held-out pairs) and that doesn't carry over to real "
+        "answers. The cross-validated models never score an answer to a question they "
+        "trained on.",
+        "",
+        f"**What the check does** (logistic regression; blocks an answer scoring below "
+        f"{r['keep_correct']:.0%} of the correct answers it trained on). Over all judged "
+        f"answers it blocks {r['wrong_blocked']} of {r['wrong_total']} with a wrong claim and "
+        f"{r['correct_blocked']} of {r['correct_total']} correct ones.",
+        "",
+        "| Setup (full system) | Shown | With a wrong claim | Shown after the check "
+        "| With a wrong claim | Correct answers blocked |",
+        "|---|---|---|---|---|---|",
+    ]
+    for setup, name in SETUP_NAMES.items():
+        t = r["check_by_setup"].get(setup)
+        if t:
+            lines.append(
+                f"| {name} | {t['shown']} | {t['wrong']} ({_pct(t['wrong'] / t['shown'])}) "
+                f"| {t['kept']} | {t['kept_wrong']} ({_pct(t['kept_wrong'] / max(t['kept'], 1))}) "
+                f"| {t['correct_blocked']} |"
+            )
     return [*lines, ""]
 
 
@@ -357,7 +541,9 @@ def main() -> None:
         *generation_table(),
         *paired_table(),
         *hard_paired_table(),
+        *support_table(),
         *judgment_table(),
+        *support_check_table(),
     ]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines), encoding="utf-8")

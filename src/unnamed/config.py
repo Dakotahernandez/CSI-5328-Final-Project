@@ -119,8 +119,17 @@ class CitationMarkerConfig(_Base):
         return self
 
 
+class SupportCheckConfig(_Base):
+    """The trained check that an answer says what its cited passages say."""
+
+    # Off until scripts/support_check.py has trained and saved the model.
+    enabled: bool = False
+    model: Path = Path("artifacts/models/support_check/model.joblib")
+
+
 class VerifyConfig(_Base):
     citation_markers: CitationMarkerConfig = Field(default_factory=CitationMarkerConfig)
+    support_check: SupportCheckConfig = Field(default_factory=SupportCheckConfig)
 
 
 class RetrieverTrainConfig(_Base):
@@ -164,6 +173,12 @@ class GeneratorTrainConfig(_Base):
     # question: a plain question written for each example (train write-questions).
     # opinion: the opinion text before the answer, as CLERC gives it.
     context: Literal["question", "opinion"] = "question"
+    # court: the real court paragraph, cleaned (v1 to v3). distilled: base Gemma's own
+    # answers to the same prompts, kept only if they pass the filters (v4).
+    targets: Literal["court", "distilled"] = "court"
+    # For distilled targets: the least share of a sentence's content words that must be
+    # in the passages it cites.
+    min_support: float = Field(0.6, ge=0.0, le=1.0)
     sources: int = Field(5, gt=0)
     source_chars: int = Field(800, gt=0)
     context_chars: int = Field(1500, gt=0)

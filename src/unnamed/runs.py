@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import subprocess
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -98,7 +98,14 @@ def save_run(
         run_id: Override the generated id, for callers that need to reference
             the id before writing.
     """
-    run_id = run_id or make_run_id(command)
+    if run_id is None:
+        # Two runs in the same second would share an id, and the second would overwrite
+        # the first. Step the id forward until it is free.
+        when = datetime.now(timezone.utc)
+        run_id = make_run_id(command, when)
+        while (config.paths.runs / f"{run_id}.json").exists():
+            when += timedelta(seconds=1)
+            run_id = make_run_id(command, when)
     root = config.project_root
 
     from unnamed.rag.retriever import dense_model_name

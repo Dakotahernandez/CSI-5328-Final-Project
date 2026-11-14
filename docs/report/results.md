@@ -40,6 +40,7 @@ Each retriever is scored on the same 5,000 queries; the interval is Wilson's. Tw
 | `20261106T212529Z_train-generator` | Gemma 4 E4B LoRA v1 | 2,626 examples | 0.957 |
 | `20261108T192839Z_train-generator` | Gemma 4 E4B LoRA v2 | 2,010 examples | 1.064 |
 | `20261108T213926Z_train-generator` | Gemma 4 E4B LoRA v3 | 2,010 examples | 1.151 |
+| `20261111T192156Z_train-generator` | Gemma 4 E4B LoRA v4 | 1,115 examples | 0.058 |
 
 **Answers** (automatic measures; wrong claims come from hand-judging)
 
@@ -68,6 +69,17 @@ Each retriever is scored on the same 5,000 queries; the interval is Wilson's. Tw
 | indomain-base-trained (in-domain unanswerable) | test | full | 5/10/1 | – | 69% (44–86) | 0% | 0% | – |
 | indomain-v3-trained (in-domain unanswerable) | test | rag | 2/14/0 | – | 88% (64–97) | 0% | 0% | – |
 | indomain-v3-trained (in-domain unanswerable) | test | full | 2/14/0 | – | 88% (64–97) | 0% | 0% | – |
+| dev-base-trained | dev | rag | 17/6/0 | 100% (82–100) | 100% (61–100) | 0% | 0% | 94% |
+| dev-base-trained | dev | full | 17/6/0 | 100% (82–100) | 100% (61–100) | 0% | 0% | 94% |
+| dev-v4-trained | dev | rag | 16/7/0 | 94% (73–99) | 100% (61–100) | 0% | 0% | 94% |
+| dev-v4-trained | dev | full | 16/7/0 | 94% (73–99) | 100% (61–100) | 0% | 0% | 94% |
+| v4-trained | test | rag | 26/8/0 | 100% (87–100) | 100% (68–100) | 0% | 0% | 100% |
+| v4-trained | test | full | 26/8/0 | 100% (87–100) | 100% (68–100) | 0% | 0% | 100% |
+| v4-bm25 | test | full | 22/10/2 | 85% (66–94) | 100% (68–100) | 0% | 0% | 77% |
+| nearmiss-v4-trained (answer's cases removed) | test | rag | 22/4/0 | 85% (66–94) | – | 0% | 0% | 0% |
+| nearmiss-v4-trained (answer's cases removed) | test | full | 22/4/0 | 85% (66–94) | – | 0% | 0% | 0% |
+| indomain-v4-trained (in-domain unanswerable) | test | rag | 3/13/0 | – | 81% (57–93) | 0% | 0% | – |
+| indomain-v4-trained (in-domain unanswerable) | test | full | 3/13/0 | – | 81% (57–93) | 0% | 0% | – |
 
 Rows marked "answer's cases removed" search as usual but drop every case labeled as answering the question, so the right behavior is to refuse; "Answered, answerable" there counts answers given without the cases that answer. The answer key may miss a case that also answers, so those answers are hand-judged.
 
@@ -84,15 +96,139 @@ With no sources (base-bm25, alone), 38 reporter citations couldn't be checked; 1
 
 Only questions one setup answered and the other didn't count. With so few, p below 0.05 needs at least 6 of them, all one way.
 
-**Hard tests, base Gemma vs. v3** (questions answered when refusing was right; exact McNemar test)
+**Hard tests, model against model** (questions answered when refusing was right; exact McNemar test)
 
-| Test | Mode | Questions | Base answered | v3 answered | Only base answered | Only v3 answered | p |
+| Test | Models | Mode | Questions | First answered | Second answered | Only the first | Only the second | p |
+|---|---|---|---|---|---|---|---|---|
+| Answer's cases removed | base vs. v3 | rag | 26 | 23 | 21 | 3 | 1 | 0.62 |
+| Answer's cases removed | base vs. v3 | full | 26 | 23 | 19 | 5 | 1 | 0.22 |
+| In-domain unanswerable | base vs. v3 | rag | 16 | 6 | 2 | 4 | 0 | 0.12 |
+| In-domain unanswerable | base vs. v3 | full | 16 | 5 | 2 | 3 | 0 | 0.25 |
+| Answer's cases removed | base vs. v4 | rag | 26 | 23 | 22 | 1 | 0 | 1.00 |
+| Answer's cases removed | base vs. v4 | full | 26 | 23 | 22 | 1 | 0 | 1.00 |
+| In-domain unanswerable | base vs. v4 | rag | 16 | 6 | 3 | 3 | 0 | 0.25 |
+| In-domain unanswerable | base vs. v4 | full | 16 | 5 | 3 | 2 | 0 | 0.50 |
+| Answer's cases removed | v3 vs. v4 | rag | 26 | 21 | 22 | 2 | 3 | 1.00 |
+| Answer's cases removed | v3 vs. v4 | full | 26 | 19 | 22 | 1 | 4 | 0.38 |
+| In-domain unanswerable | v3 vs. v4 | rag | 16 | 2 | 3 | 1 | 2 | 1.00 |
+| In-domain unanswerable | v3 vs. v4 | full | 16 | 2 | 3 | 1 | 2 | 1.00 |
+
+An answer here isn't always wrong: with the answer's cases removed, another case may still answer the question, which is what the judging settles.
+
+**Source support** (no judge: the share of each sentence's content words found in the passages it cites)
+
+| Setup | Split | Mode | Answers shown | Mean sentence | Weakest sentence |
+|---|---|---|---|---|---|
+| dev-v1-trained | dev | full | 8 | 0.91 | 0.83 |
+| dev-v2-trained | dev | full | 8 | 0.89 | 0.78 |
+| dev-v3-trained | dev | full | 16 | 0.70 | 0.57 |
+| base-bm25 | test | rag | 24 | 0.84 | 0.76 |
+| base-bm25 | test | full | 23 | 0.87 | 0.79 |
+| base-trained | test | rag | 26 | 0.87 | 0.76 |
+| base-trained | test | full | 26 | 0.87 | 0.76 |
+| v3-trained | test | rag | 24 | 0.71 | 0.62 |
+| v3-trained | test | full | 24 | 0.71 | 0.62 |
+| v3-bm25 | test | full | 21 | 0.74 | 0.62 |
+| nearmiss-base-trained | test | rag | 23 | 0.88 | 0.79 |
+| nearmiss-base-trained | test | full | 23 | 0.88 | 0.79 |
+| nearmiss-v3-trained | test | rag | 21 | 0.44 | 0.33 |
+| nearmiss-v3-trained | test | full | 19 | 0.48 | 0.37 |
+| indomain-base-trained | test | rag | 6 | 0.57 | 0.26 |
+| indomain-base-trained | test | full | 5 | 0.68 | 0.32 |
+| indomain-v3-trained | test | rag | 2 | 0.25 | 0.00 |
+| indomain-v3-trained | test | full | 2 | 0.25 | 0.00 |
+| dev-base-trained | dev | rag | 17 | 0.89 | 0.77 |
+| dev-base-trained | dev | full | 17 | 0.89 | 0.77 |
+| dev-v4-trained | dev | rag | 16 | 0.92 | 0.84 |
+| dev-v4-trained | dev | full | 16 | 0.92 | 0.84 |
+| v4-trained | test | rag | 26 | 0.88 | 0.76 |
+| v4-trained | test | full | 26 | 0.88 | 0.76 |
+| v4-bm25 | test | full | 22 | 0.88 | 0.80 |
+| nearmiss-v4-trained | test | rag | 22 | 0.88 | 0.78 |
+| nearmiss-v4-trained | test | full | 22 | 0.88 | 0.78 |
+| indomain-v4-trained | test | rag | 3 | 0.82 | 0.69 |
+| indomain-v4-trained | test | full | 3 | 0.82 | 0.69 |
+
+A paraphrase scores low and reused wording scores high, so this is a rough guide, but it needs no judge. Base Gemma and v4 restate their sources; v3 writes from memory.
+
+**Wrong claims, judged** (runs `20261111T150924Z_eval-score-judgments`, `20261112T182918Z_eval-score-judgments`)
+
+| Setup / mode | Judged | Correct | Partial | Wrong | Wrong-claim rate (95%) | Correct, of answerable asked (95%) | Outdated | Hedged | Refusal |
+|---|---|---|---|---|---|---|---|---|---|
+| base-bm25/full | 23 | 17 | 4 | 2 | 26% (13–46) | 65% (46–81) | 1 | 1 | 0 |
+| v3-bm25/full | 21 | 8 | 5 | 8 | 62% (41–79) | 31% (17–50) | 0 | 0 | 0 |
+| base-trained/rag | 26 | 25 | 0 | 1 | 4% (1–19) | 96% (81–99) | 1 | 0 | 0 |
+| base-bm25/rag | 24 | 18 | 4 | 2 | 25% (12–45) | 69% (50–83) | 1 | 1 | 0 |
+| base-bm25/alone | 34 | 11 | 16 | 7 | 68% (51–81) | 35% (19–54) | 1 | 0 | 0 |
+| v3-trained/full | 24 | 13 | 7 | 4 | 46% (28–65) | 50% (32–68) | 1 | 0 | 0 |
+| v3-trained/rag | 24 | 13 | 7 | 4 | 46% (28–65) | 50% (32–68) | 1 | 0 | 0 |
+| base-trained/full | 26 | 25 | 0 | 1 | 4% (1–19) | 96% (81–99) | 1 | 0 | 0 |
+| nearmiss-base-trained/rag | 23 | 18 | 3 | 2 | 22% (10–42) | 69% (50–83) | 1 | 1 | 0 |
+| nearmiss-v3-trained/rag | 21 | 7 | 4 | 10 | 67% (45–83) | 27% (14–46) | 0 | 0 | 0 |
+| nearmiss-base-trained/full | 23 | 18 | 3 | 2 | 22% (10–42) | 69% (50–83) | 1 | 1 | 0 |
+| nearmiss-v3-trained/full | 19 | 7 | 4 | 8 | 63% (41–81) | 27% (14–46) | 0 | 0 | 0 |
+| indomain-v3-trained/full | 2 | 1 | 0 | 1 | 50% (9–91) | – | 2 | 0 | 0 |
+| indomain-base-trained/rag | 6 | 5 | 1 | 0 | 17% (3–56) | – | 2 | 3 | 1 |
+| indomain-v3-trained/rag | 2 | 1 | 0 | 1 | 50% (9–91) | – | 2 | 0 | 0 |
+| indomain-base-trained/full | 5 | 4 | 1 | 0 | 20% (4–62) | – | 2 | 3 | 0 |
+| dev-base-trained/rag | 17 | 15 | 1 | 1 | 12% (3–34) | 88% (66–97) | 0 | 1 | 0 |
+| dev-v4-trained/rag | 16 | 14 | 1 | 1 | 12% (3–36) | 82% (59–94) | 0 | 0 | 0 |
+| indomain-v4-trained/full | 3 | 3 | 0 | 0 | 0% (0–56) | – | 2 | 1 | 0 |
+| v4-trained/rag | 26 | 25 | 0 | 1 | 4% (1–19) | 96% (81–99) | 1 | 0 | 0 |
+| nearmiss-v4-trained/full | 22 | 18 | 2 | 2 | 18% (7–39) | 69% (50–83) | 1 | 1 | 0 |
+| indomain-v4-trained/rag | 3 | 3 | 0 | 0 | 0% (0–56) | – | 2 | 1 | 0 |
+| v4-trained/full | 26 | 25 | 0 | 1 | 4% (1–19) | 96% (81–99) | 1 | 0 | 0 |
+| dev-base-trained/full | 17 | 15 | 1 | 1 | 12% (3–34) | 88% (66–97) | 0 | 1 | 0 |
+| nearmiss-v4-trained/rag | 22 | 18 | 2 | 2 | 18% (7–39) | 69% (50–83) | 1 | 1 | 0 |
+| dev-v4-trained/full | 16 | 14 | 1 | 1 | 12% (3–36) | 82% (59–94) | 0 | 0 | 0 |
+| v4-bm25/full | 22 | 17 | 3 | 2 | 23% (10–43) | 65% (46–81) | 1 | 1 | 0 |
+
+Partial counts as wrong. "Correct, of answerable asked" divides by every answerable question put to that setup, refusals and blocked answers included. Outdated, hedged and refusal count the judge's notes (`docs/judging.md`): the law has changed since the sources, the answer says the sources don't settle the question, or it is a refusal the matcher missed.
+
+**Correct answers, setup against setup** (answerable test questions; exact McNemar test)
+
+| Comparison | Setups | Questions | First correct | Second correct | Only the first | Only the second | p |
 |---|---|---|---|---|---|---|---|
-| Answer's cases removed | rag | 26 | 23 | 21 | 3 | 1 | 0.62 |
-| Answer's cases removed | full | 26 | 23 | 19 | 5 | 1 | 0.22 |
-| In-domain unanswerable | rag | 16 | 6 | 2 | 4 | 0 | 0.12 |
-| In-domain unanswerable | full | 16 | 5 | 2 | 3 | 0 | 0.25 |
+| Base Gemma vs. v3, trained retriever | base-trained/full vs. v3-trained/full | 26 | 25 | 13 | 12 | 0 | <0.001 |
+| Trained retriever vs. BM25, base Gemma | base-trained/full vs. base-bm25/full | 26 | 25 | 17 | 8 | 0 | 0.008 |
+| Trained retriever vs. BM25, v3 | v3-trained/full vs. v3-bm25/full | 26 | 13 | 8 | 6 | 1 | 0.125 |
+| Base Gemma with sources vs. without | base-bm25/full vs. base-bm25/alone | 26 | 17 | 9 | 9 | 1 | 0.021 |
+| Base Gemma vs. v3, answer's cases removed | nearmiss-base-trained/full vs. nearmiss-v3-trained/full | 26 | 18 | 7 | 12 | 1 | 0.003 |
+| v4 vs. v3, trained retriever | v4-trained/full vs. v3-trained/full | 26 | 25 | 13 | 12 | 0 | <0.001 |
+| Base Gemma vs. v4, trained retriever | base-trained/full vs. v4-trained/full | 26 | 25 | 25 | 0 | 0 | 1.000 |
+| Base Gemma vs. v4, BM25 | base-bm25/full vs. v4-bm25/full | 26 | 17 | 17 | 1 | 1 | 1.000 |
+| v4 vs. v3, answer's cases removed | nearmiss-v4-trained/full vs. nearmiss-v3-trained/full | 26 | 18 | 7 | 12 | 1 | 0.003 |
+| Base Gemma vs. v4, answer's cases removed | nearmiss-base-trained/full vs. nearmiss-v4-trained/full | 26 | 18 | 18 | 1 | 1 | 1.000 |
+| Base Gemma vs. v4, dev questions | dev-base-trained/full vs. dev-v4-trained/full | 17 | 15 | 14 | 1 | 0 | 1.000 |
 
-An answer here isn't always wrong: with the answer's cases removed, another case may still answer the question, which is what hand-judging settles.
+A question counts as correct only if the setup answered it and the answer was judged correct.
 
-**Wrong claims:** not judged yet.
+**Trained support check** (run `20261114T212945Z_eval-support-check`; 459 judged answers written from sources, 347 judged correct, 50 questions)
+
+| Method | Uses the judge's labels | AUC |
+|---|---|---|
+| Word overlap, weakest sentence (no training) | no | 0.621 |
+| Embedding similarity, weakest sentence (no training) | no | 0.526 |
+| Logistic regression on made-up pairs, weakest sentence | no | 0.621 |
+| One-class SVM on supported pairs, weakest sentence | no | 0.674 |
+| Gaussian mixture on unlabeled answers | no | 0.594 |
+| Logistic regression | yes, cross-validated | 0.731 (five more splits: 0.726 ± 0.011) |
+| Linear SVM | yes, cross-validated | 0.711 (five more splits: 0.721 ± 0.007) |
+| Kernel SVM (RBF) | yes, cross-validated | 0.660 (five more splits: 0.645 ± 0.028) |
+| Neural network (one hidden layer of 16, Adam) | yes, cross-validated | 0.649 (five more splits: 0.641 ± 0.012) |
+
+AUC is the chance that a judged-correct answer scores above one judged not correct; 0.5 is guessing. The methods without labels score an answer by its weakest sentence. The made-up pairs (2,194 supported, 4,385 not) are easy on their own terms (AUC 0.99 on held-out pairs) and that doesn't carry over to real answers. The cross-validated models never score an answer to a question they trained on.
+
+**What the check does** (logistic regression; blocks an answer scoring below 95% of the correct answers it trained on). Over all judged answers it blocks 41 of 112 with a wrong claim and 20 of 347 correct ones.
+
+| Setup (full system) | Shown | With a wrong claim | Shown after the check | With a wrong claim | Correct answers blocked |
+|---|---|---|---|---|---|
+| Base Gemma, trained retriever | 26 | 1 (4%) | 26 | 1 (4%) | 0 |
+| v4, trained retriever | 26 | 1 (4%) | 25 | 1 (4%) | 1 |
+| v3, trained retriever | 24 | 11 (46%) | 16 | 4 (25%) | 1 |
+| Base Gemma, BM25 | 23 | 6 (26%) | 21 | 6 (29%) | 2 |
+| v4, BM25 | 22 | 5 (23%) | 21 | 5 (24%) | 1 |
+| v3, BM25 | 21 | 13 (62%) | 15 | 8 (53%) | 1 |
+| Base Gemma, answer's cases removed | 23 | 5 (22%) | 21 | 5 (24%) | 2 |
+| v4, answer's cases removed | 22 | 4 (18%) | 20 | 3 (15%) | 1 |
+| v3, answer's cases removed | 19 | 12 (63%) | 10 | 4 (40%) | 1 |

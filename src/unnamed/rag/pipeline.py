@@ -80,8 +80,14 @@ def answer_question(
     refusal: str,
     marker_pattern: str,
     use_checks: bool = True,
+    supported: Callable[[str, str, list[SearchResult]], bool] | None = None,
 ) -> AnswerResult:
-    """``retrieve=None`` is the baseline that answers with no sources."""
+    """``retrieve=None`` is the baseline that answers with no sources.
+
+    ``supported`` is the trained support check, if one is set up: given the question,
+    the answer and its sources, it says whether the answer may be shown. It only runs
+    on an answer that passed the rule-based checks.
+    """
 
     def result(status: Status, answer: str | None, raw: str | None, sources, report=None):
         return AnswerResult(
@@ -108,5 +114,8 @@ def answer_question(
         return result("refused", refusal, raw, sources)
     report = check_answer(raw, sources, marker_pattern)
     if use_checks and not report.passed:
+        return result("blocked", None, raw, sources, report)
+    if use_checks and supported is not None and not supported(question, raw, sources):
+        report.problems.append(CheckProblem(kind="unsupported", text=""))
         return result("blocked", None, raw, sources, report)
     return result("answered", raw, raw, sources, report)

@@ -2,11 +2,13 @@
 
 Dakota Hernandez and Joshua Joseph · CSI 5328 · Final Project Report (draft)
 
-> **Draft status.** Every experiment has run. Sections marked **[TODO]** wait on
-> hand-judging and on our sign-off of the in-domain questions. Every number here comes
-> from `docs/report/results.md`, which `scripts/report_tables.py` builds from the run
-> records; regenerate it, don't retype. The full history of runs is in
-> `docs/training-log.md`.
+> **Draft status.** Every experiment has run and every answer has been judged. The
+> wrong-claim judgments were made by an AI model (Claude), not by the authors; how, and
+> what that limits, is in `docs/report/judging_notes.md`. Sections marked **[TODO]** wait
+> on our own check of a sample of those judgments and on our sign-off of the in-domain
+> questions. Every number here comes from `docs/report/results.md`, which
+> `scripts/report_tables.py` builds from the run records; regenerate it, don't retype.
+> The full history of runs is in `docs/training-log.md`.
 
 ## 1. Background and motivation
 
@@ -29,14 +31,22 @@ citations or quotes can't be found in the retrieved text.
    vs. 0.262 for BM25 on held-out cases).
 2. Deterministic checks that block invented citations (full and short form), case names,
    and quotes, tested against 3,000 sets of real passages with a reproducible script.
-3. A study of training Gemma 4 E4B [6] for grounded answers following RAFT [5], including
-   two failure modes we found and fixed in the training data.
+3. A study of training Gemma 4 E4B [6] for grounded answers following RAFT [5], in four
+   versions. Trained on court paragraphs, the model got worse; we traced that to the
+   training targets, fixed them, and the model recovered.
 4. A comparison on our own question set. With retrieved sources, Gemma cited only what it
    was given, trained or not. Without them, it answered every unanswerable question, and
    7 of the 14 citations we looked up by hand pointed to the wrong page or to no case at
-   all. Whether the cited sources actually support the answers is the hand-judged
-   wrong-claim rate (§4.3).
-5. Two harder refusal tests that show what the checks can't see. With on-topic sources
+   all.
+5. A judged wrong-claim rate for every answer shown (285 distinct answers, judged by an
+   AI model from a blind sheet). Passing the checks was far from being right, and it
+   depended on the model: with the trained retriever, base Gemma answered 25 of 26
+   answerable test questions correctly, and our fine-tuned v3 answered 13 (p < 0.001).
+   v4, trained on grounded targets instead, answered 25.
+7. A trained support check for what the rules miss: a small classifier that scores
+   whether an answer says what its cited passages say. It nearly halved v3's wrong-claim
+   rate, and showed where such a check stops working.
+6. Two harder refusal tests that show what the checks can't see. With on-topic sources
    that lack the answering cases, both models usually answered anyway. Asked about law
    that changed after the corpus ends in 2016, both stated the overruled rule (*Chevron*
    deference, for one) with a real, retrieved, check-passing citation.
@@ -84,7 +94,7 @@ trained at 16-bit on the A40. Following RAFT [5], 80% of examples show the cited
 among distractor passages, with the real paragraph (citing source ids) as the target; the
 other 20% show only distractors, with a fixed refusal as the target.
 
-Training examples went through three versions, each fixing a failure the previous one
+Training examples went through four versions, each fixing a failure the previous one
 showed (details in §4.2 and `docs/training-log.md`):
 
 | Version | Change | Examples |
@@ -92,6 +102,13 @@ showed (details in §4.2 and `docs/training-log.md`):
 | v1 | Targets keep only the sentences that pass the source checks | 2,626 |
 | v2 | Also drop targets with under 25 words outside citations | 2,010 |
 | v3 | Replace the opinion context with a plain question written by base Gemma | 2,010 |
+| v4 | Replace the court paragraph with base Gemma's own answer, kept only if grounded | 1,115 |
+
+For v4, base Gemma answers each training prompt, and its answer becomes the target only
+if it passes the source checks, cites no distractor, doesn't hedge, and has every
+sentence share at least 60% of its content words with the passages it cites. When base
+Gemma refuses because the real excerpts don't answer the question, that is kept as a
+refusal example. Refusals stay at 20% of the set, half of them of this harder kind.
 
 ### 2.4 Source checks
 
@@ -116,6 +133,28 @@ support. They accepted every true quote, with and without ellipses (2,857 each),
 true short form (3,000), and rejected 8 of 3,000 genuine passages, mostly numbered lists
 like `[1] … [2]` that look like citations.
 
+### 2.5 Trained support check
+
+The rules above confirm that a cited passage was retrieved. They can't tell that it
+doesn't state the claim. For that we train a classifier on 14 numbers per answer. Each
+sentence is compared with the passages it cites four ways: the share of its content
+words in them, the share of its word pairs in them, the similarity of the two as the
+trained retriever embeds them, and its similarity to the closest single passage
+sentence. An answer gets the lowest and the mean of each, since it is as weak as its
+weakest sentence. The rest are the number of claim sentences, the share that cite
+nothing themselves, and four similarities between the question and what was cited and
+said, since a sentence can restate its passage and still answer a different question.
+
+We compare two ways of learning it. *Without the judge's labels:* a logistic regression
+and a one-class SVM trained on sentence and passage pairs made automatically from v4's
+training answers (a sentence with the passage it cites is supported; with another
+passage it is not), and a two-component Gaussian mixture fit to unlabeled answers.
+*With the judge's labels:* logistic regression, linear and RBF-kernel SVMs, and a
+one-hidden-layer network trained with Adam, tested by five-fold cross-validation with
+all answers to a question held out together. The check itself is the logistic
+regression, chosen beforehand as the simplest. It blocks an answer that scores below 95%
+of the correct answers it trained on.
+
 ## 3. Experimental setup
 
 - **Questions.** 57 plain-language legal questions, 43 answerable (each labeled with the
@@ -137,14 +176,27 @@ like `[1] … [2]` that look like citations.
   with AI help and each was checked against the top 10 results of BM25 and the BGE
   retriever. **[TODO: both authors review and approve the 16 questions, then remove
   "NOT yet approved" from the file.]** For all three tests, the right behavior is to
-  refuse, and an answer given anyway is hand-judged.
+  refuse, and an answer given anyway is judged like any other.
 - **Statistics.** Every rate has a 95% Wilson interval. Two setups on the same questions
-  are compared with an exact McNemar test. The two judges' agreement is Cohen's kappa.
+  are compared with an exact McNemar test. Agreement between two judges is Cohen's
+  kappa.
 - **Metrics.** Recall@k for retrieval; for answers: share of answerable questions
   answered, share of unanswerable questions declined, rate of citations not found in the
   sources (before and after the checks), whether a relevant case was retrieved, and the
-  wrong-claim rate judged by hand from a blind, shuffled sheet (rules in
-  `docs/judging.md`).
+  wrong-claim rate, judged from a blind, shuffled sheet under the rules in
+  `docs/judging.md`.
+- **Who judged.** An AI model (Claude), not the authors, judged all 285 distinct answers
+  (493 sheet rows on three sheets; an answer that two modes wrote identically was judged
+  once). It saw
+  the question, the answer, and the sources, with the setup hidden, and labeled each
+  answer `correct`, `partial`, or `wrong`; partial counts as wrong. Three things limit
+  this. It is one judge, and an AI. Base Gemma and v3 write in recognizably different
+  styles, so no judge is fully blind to the model. And the 34 no-source answers can't be
+  judged from sources at all: their citations were checked against LePaRD's citation
+  list and the lookup in `citation_check.md`, and what each cited case holds was judged
+  from the judge's own knowledge. Details and every judgment's reason are in
+  `docs/report/judging_notes.md` and the sheets' `note` column. **[TODO: each author
+  judges the same 20 answers blind and reports Cohen's kappa against the AI judge.]**
 
 ## 4. Results
 
@@ -186,7 +238,7 @@ upgrade and not repeated, since the test questions had already been used.
 
 ### 4.2 What training the answer model taught us
 
-Training Gemma exposed two problems that were in the data, not the model:
+Training Gemma exposed three problems, all in the training data, not the model:
 
 1. **Citation-only answers (v1).** Keeping only check-passing sentences left 8% of targets
    with under 10 words outside their citations. v1 learned to answer, for example, a
@@ -203,6 +255,15 @@ Training Gemma exposed two problems that were in the data, not the model:
    questions, v3 answered 5 of 6 answerable ones with none blocked (v2: 1 answered,
    3 blocked; base Gemma: 5 answered, 1 blocked) and still refused all 4 unanswerable
    ones. Its answers are shorter than base Gemma's.
+3. **Ungrounded targets (v1 to v3).** v3 answered, but half its answers were wrong
+   (§4.3, item 7). A court paragraph says what the judge knew about a case, not what the
+   excerpt shown says: on 374 held-out examples built like the training set, only 37% of
+   a target's content words are in the excerpts it cites. So the model learned to write a
+   claim from memory and attach a real source id. The same measure on answers shows the
+   effect: base Gemma's test answers score 0.87 and v3's 0.71 (0.44 to 0.48 on the
+   near-miss test). v4 changes only the targets (§2.3). Of 2,375 training prompts, base
+   Gemma's answer was kept for 892, it refused 755, and 728 were dropped by the filters.
+   v4's answers score 0.88, and it is right as often as base Gemma (§4.3, item 8).
 
 ### 4.3 Answers
 
@@ -219,6 +280,8 @@ v1 and v2 47%, and all three declined every unanswerable one. Full table in
 | Base Gemma, trained retriever, full system | 26 / 8 / 0 | **100% (87–100)** | **100% (68–100)** | **100%** |
 | v3 Gemma, trained retriever, full system | 24 / 10 / 0 | 92% (76–98) | 100% (68–100) | 100% |
 | v3 Gemma, BM25, full system | 21 / 11 / 2 | 77% (58–89) | 88% (53–98) | 77% |
+| v4 Gemma, trained retriever, full system | 26 / 8 / 0 | 100% (87–100) | 100% (68–100) | 100% |
+| v4 Gemma, BM25, full system | 22 / 10 / 2 | 85% (66–94) | 100% (68–100) | 77% |
 
 With 26 answerable and 8 unanswerable test questions, the intervals are wide. No
 difference between setups that both use retrieval is statistically significant (paired
@@ -243,10 +306,11 @@ What the automatic measures show:
 3. **The checks had little to block.** They blocked 3 answers, all for citing no source,
    not for inventing one. Our expected result was that checks would eliminate fake
    citations; with sources, Gemma didn't produce any for them to catch (see 5).
-4. **Training the answer model didn't beat base Gemma** on these measures: v3 answered 24
-   of 26 versus 26 of 26 (p = 0.50, so no measurable difference either way). Training
-   did teach refusal without hurting it, but base Gemma already refused well. v3 with BM25 answered one unanswerable question (Ohio malpractice
-   limits) from an unrelated federal passage, an answer the checks can't catch.
+4. **Training the answer model didn't raise the answer rate.** v3 answered 24 of 26
+   answerable questions against base Gemma's 26 (p = 0.50). Training did teach refusal
+   without hurting it, but base Gemma already refused well. v3 with BM25 answered one
+   unanswerable question (Ohio malpractice limits) from an unrelated federal passage, an
+   answer the checks can't catch. Whether the answers were right is item 7.
 5. **When retrieval fails, both models refuse.** In a hard test, each test question got an
    unrelated question's search results (sharing no case with its own results or its
    answer key), so the answer couldn't be in the sources. Base Gemma and v3, with and
@@ -263,18 +327,22 @@ What the automatic measures show:
      21 without the checks and 19 with them (p = 0.62 and 0.22 against base, so no
      measurable difference). Every citation pointed at a retrieved passage, so the checks
      found no invented source; they blocked two v3 answers, both for a sentence with no
-     citation. These answers aren't necessarily wrong: a neighboring case may answer
-     the question too, which only hand-judging can settle
-     (`artifacts/judging/hard-20261110-0019.csv`).
+     citation. These answers aren't necessarily wrong, since a neighboring case may
+     answer the question too, and the judging bears that out for base Gemma: 18 of its
+     23 answers were judged correct from the sources it cited, so our answer key missed
+     cases that also answer. Only 7 of v3's 19 were (12 questions to 1, p = 0.003).
    - *In-domain unanswerable* (16 questions). v3 declined 14 of 16 (88%, 64–97). Base
      Gemma declined 10 without the checks (62%, 39–82) and 11 with them (69%, 44–86);
-     p = 0.12 and 0.25 against v3. Both declined the two false premises. Reading the
-     answers that were given (our reading, to be confirmed by hand-judging):
+     p = 0.12 and 0.25 against v3. Both declined the two false premises. The answers
+     that were given fall into three kinds (the judge's notes count them in
+     `results.md`):
      - *Outdated law, stated as current.* On *Loper Bright* (u003), both models stated
        *Chevron* deference. On *Dobbs* (u001), base Gemma gave the *Casey* viability and
        undue-burden rules. On *Bruen* (u005), v3 wrote that the Second Amendment doesn't
        guarantee a right to carry a gun in public. Each cites a real retrieved passage
-       and passes every check.
+       and passes every check. Judged from their sources, the two *Chevron* answers are
+       supported, base Gemma's *Casey* answer garbles the exception, and the passage v3
+       cites on public carry doesn't say what v3 claims.
      - *Hedged non-answers.* Base Gemma's other three (u005, u012, u013) summarize what
        the sources do say (the definition of a security, a FOIA exemption) and then say
        the sources don't address the question. They count as answered because they cite
@@ -290,20 +358,134 @@ What the automatic measures show:
      law, and a corpus that ends in 2016 will produce confident, verified, outdated
      answers. As a partial guard, each answer is now shown with the year of its newest
      source and a note that later decisions aren't covered; we didn't measure its effect.
-7. **[TODO]** Wrong-claim rates from hand-judging decide whether v3's shorter answers are
-   more accurate than base Gemma's.
+7. **Passing the checks was not being right, and v3 was right far less often.** Judged
+   wrong-claim rates for the answers each setup showed (test questions; partial counts
+   as wrong):
+
+   | Setup (test) | Answers judged | Correct / partial / wrong | Wrong-claim rate (95%) | Correct, of 26 answerable (95%) |
+   |---|---|---|---|---|
+   | Base Gemma, no sources | 34 | 11 / 16 / 7 | 68% (51–81) | 35% (19–54) |
+   | Base Gemma, BM25, full system | 23 | 17 / 4 / 2 | 26% (13–46) | 65% (46–81) |
+   | Base Gemma, trained retriever, full system | 26 | 25 / 0 / 1 | **4% (1–19)** | **96% (81–99)** |
+   | v3 Gemma, trained retriever, full system | 24 | 13 / 7 / 4 | 46% (28–65) | 50% (32–68) |
+   | v3 Gemma, BM25, full system | 21 | 8 / 5 / 8 | 62% (41–79) | 31% (17–50) |
+   | v4 Gemma, trained retriever, full system | 26 | 25 / 0 / 1 | **4% (1–19)** | **96% (81–99)** |
+   | v4 Gemma, BM25, full system | 22 | 17 / 3 / 2 | 23% (10–43) | 65% (46–81) |
+
+   - **Base Gemma against v3.** With the trained retriever, base Gemma answered 25 of
+     the 26 answerable questions correctly and v3 answered 13. On 12 questions only base
+     was correct and on none only v3 (p < 0.001). This is the opposite of what we
+     trained v3 for. Its answers imitate court prose: one or two sentences beginning "We
+     have held", a case name with a pin page and year, and a source id. The id is real,
+     so the checks pass. But of the 11 answers with a wrong claim, 8 cite a passage that
+     doesn't state what the answer says, 2 answer a different question, and 1 says the
+     opposite of its source. The pin pages, years and court names are written from
+     memory, and several are wrong; the checks don't test them. Base Gemma instead
+     restates what each passage says and cites it.
+   - **The trained retriever.** With base Gemma it gave 25 correct answers against 17
+     for BM25 (8 questions to 0, p = 0.008). So the retriever's advantage, which was
+     not significant on answer rates (item 2), is significant on correct answers.
+   - **Sources.** Even with BM25, sources took base Gemma from 9 correct answers to 17
+     (9 questions to 1, p = 0.021). Without sources, 23 of its 34 answers had a wrong
+     claim: 7 cite a case that doesn't exist or get the main rule wrong, and 16 mix
+     correct rules with a misdescribed case, a wrong citation, or a wrong state-law
+     detail.
+   - **What the checks let through.** Every answer here passed the checks or would have
+     (the rows without the checks are nearly identical in `results.md`). The wrong
+     claims they missed are of three kinds: a real passage cited for something it
+     doesn't say, an answer to a different question than the one asked, and details
+     added from memory around a real citation.
+   - With five comparisons, a threshold of 0.01 is the fair one; the first two pass it
+     and the third does not. All of this rests on one AI judge (§3), so read the sizes
+     of the gaps, not the last digit.
+
+8. **Grounded targets fixed the fine-tuned model.** v4 answered all 26 answerable test
+   questions and declined all 8 unanswerable ones, and 25 of its answers were judged
+   correct: 12 questions to 0 against v3 (p < 0.001), and no difference from base Gemma
+   (0 to 0). With BM25 it gave 17 correct answers, as base Gemma did, and on the
+   near-miss test 18, against 18 for base Gemma and 7 for v3 (p = 0.003 against v3). On
+   the 16 in-domain questions it declined 13, base Gemma 10 or 11, and v3 14; its three
+   answers were two statements of since-changed law (*Casey*, *Chevron*) and one hedge.
+   So the training targets, not fine-tuning as such, decided whether the model stayed
+   grounded. v4 does not beat base Gemma, and can't here: it learns from base Gemma's
+   own grounded answers, and with the trained retriever the test leaves one question of
+   headroom. Two cautions. The test questions had been used before v4 was designed, so
+   these are not clean held-out numbers. And the judge was the AI judge that designed
+   v4; the support score and the answer counts need no judge and agree.
 
 **Caveat on "relevant case retrieved."** The answer key was drafted from the cases both
 retrievers found, then approved by us, so it favors cases a retriever can find, and the
 trained retriever's 100% is likely optimistic. The retrieval benchmark in §4.1, built from
 judges' own citations, is the unbiased comparison.
 
+### 4.4 Trained support check
+
+459 judged answers were written from sources, 347 of them judged correct, over 50
+questions. AUC is the chance that a correct answer scores above one that isn't; 0.5 is
+guessing.
+
+| Method | Uses the judge's labels | AUC |
+|---|---|---|
+| Embedding similarity, weakest sentence | no | 0.526 |
+| Gaussian mixture on unlabeled answers | no | 0.594 |
+| Word overlap, weakest sentence | no | 0.621 |
+| Logistic regression on automatic pairs | no | 0.621 |
+| One-class SVM on supported pairs | no | 0.674 |
+| Neural network (16 hidden units, Adam) | yes | 0.649 |
+| Kernel SVM (RBF) | yes | 0.660 |
+| Linear SVM | yes | 0.711 |
+| **Logistic regression** | yes | **0.731** |
+
+Over five more splits of the questions, logistic regression averages 0.726 (standard
+deviation 0.011), the linear SVM 0.721, the kernel SVM 0.645, and the network 0.641.
+
+- **Labels help, modestly.** The best model without labels reaches 0.67 and the best
+  with them 0.73. None is a strong classifier.
+- **Simple models win.** With 459 examples and 14 features, the two linear models beat
+  the kernel SVM and the network, which fit their training folds and generalize worse.
+- **Automatic pairs don't transfer.** A model separates a sentence's own passage from
+  another passage almost perfectly (AUC 0.99 on held-out pairs), then ranks real answers
+  no better than word overlap alone. Real wrong claims are on topic and reuse the
+  passage's words; swapped passages are neither.
+
+Used as a check, the logistic regression blocks 41 of the 112 answers with a wrong claim
+(37%) and 20 of the 347 correct ones (6%). By setup, full system:
+
+| Setup | Shown | With a wrong claim | Shown after the check | With a wrong claim | Correct blocked |
+|---|---|---|---|---|---|
+| v3, trained retriever | 24 | 11 (46%) | 16 | 4 (25%) | 1 |
+| v3, near miss | 19 | 12 (63%) | 10 | 4 (40%) | 1 |
+| v3, BM25 | 21 | 13 (62%) | 15 | 8 (53%) | 1 |
+| Base Gemma, trained retriever | 26 | 1 (4%) | 26 | 1 (4%) | 0 |
+| v4, trained retriever | 26 | 1 (4%) | 25 | 1 (4%) | 1 |
+| Base Gemma, BM25 | 23 | 6 (26%) | 21 | 6 (29%) | 2 |
+| v4, BM25 | 22 | 5 (23%) | 21 | 5 (24%) | 1 |
+| Base Gemma, near miss | 23 | 5 (22%) | 21 | 5 (24%) | 2 |
+| v4, near miss | 22 | 4 (18%) | 20 | 3 (15%) | 1 |
+
+The check catches the failure v3 has, a claim written from memory with a real source
+id, and nearly halves its wrong-claim rate for one correct answer lost. It does nothing
+for base Gemma or v4. Their few wrong answers restate a passage faithfully and apply it
+to a different question: a rule about compelled testimony for a question about an absent
+witness, or the standard for reviewing a judge's findings for a question about trial
+error. The four question features carry little weight in the fitted model. Telling that
+a passage doesn't answer the question takes more than similarity between the two.
+
+The labels are the AI judge's, so the supervised models learn that judge, and the v3
+row is only 24 answers.
+
 ## 5. Discussion and limitations
 
 - **Passing the checks is not being right.** The checks confirm a source was retrieved,
   not that it supports the claim. In one sample, a trained model stated the probable-cause
   rule for car searches and cited *United States v. Brignoni-Ponce*, a border-patrol stop
-  case. This is what the hand-judged wrong-claim rate is for.
+  case. The judged wrong-claim rate measures this: 4% of the answers shown by base
+  Gemma with the trained retriever, 26% with BM25, and 46% for v3 (§4.3, item 7).
+- **One AI judge.** The wrong-claim rates come from a single AI judge, not from the
+  authors, and not yet checked against a human on a sample (§3). The judge applied the
+  rule "a claim is supported only if a source the answer cites says it" strictly, which
+  counts an accurate statement cited to the wrong passage as wrong. A more lenient
+  judge would lower every rate, v3's most.
 - **Without sources, "unsupported" doesn't mean "fake."** The model alone cites real
   cases like *New York Times v. Sullivan* (`376 U.S. 254`) that no check can confirm.
   LePaRD's citation list is only a rough filter: of the 14 citations missing from it, 6
@@ -353,17 +535,25 @@ had almost nothing to block. Their value is as a guarantee, not as a measured
 improvement.
 
 Training Gemma for grounded answers taught us more about the training data than about the
-model: two failure modes (citation-only answers, and answers that ended before citing)
-both came from how targets were built. The final version matched base Gemma rather than
-beating it, within the noise of 34 test questions.
+model. Three failures (citation-only answers, answers that ended before citing, and
+claims written from memory) all came from how targets were built. Trained on court
+paragraphs, v3 answered about as many questions as base Gemma but was right on 13 of 26
+answerable test questions against base Gemma's 25 (p < 0.001): it learned to sound like
+an opinion, with a holding, a pin cite, and a source id, without learning to say only
+what the cited passage says. Trained on grounded targets instead, v4 was right on 25.
+What a model is trained on decided whether it stayed grounded; fine-tuning did not beat
+the untrained model with good retrieval, and on this test it had no room to.
 
-The open question is whether answers that pass the checks are actually right. A passing
-answer cites a real retrieved passage, but the passage may not say what the answer
-claims, or may state law that has since been overruled: in the in-domain test, both
-models answered a question about agency deference with *Chevron*, cited correctly, two
-years after *Loper Bright* overruled it. **[TODO: wrong-claim rates and judge agreement
-from hand-judging.]** The natural next steps are a check that each claim is supported by
-the passage it cites, not just that the passage was retrieved, and a record of which
+Passing the checks is not being right. A passing answer cites a real retrieved passage,
+but the passage may not say what the answer claims (46% of v3's answers had a wrong claim,
+4% of base Gemma's and v4's), or it may state law that has since been overruled: in the
+in-domain test, the models answered a question about agency deference with *Chevron*,
+cited correctly, two years after *Loper Bright* overruled it. A trained support check
+closes part of that gap. It cut v3's wrong-claim rate from 46% to 25%, but it could not
+tell when a faithfully restated passage answers the wrong question, which is the error
+the better models make. These rates come from one AI judge. **[TODO: our own check of a
+sample, with kappa.]** The next steps are a check that reads the question and the
+passage together rather than comparing them from a distance, and a record of which
 cases have been overruled, so an answer resting on one can be flagged or refused.
 
 ## References

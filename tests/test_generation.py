@@ -158,6 +158,22 @@ def test_judgments_become_wrong_claim_rates_per_arm(sheet):
     assert all(0 <= score["wrong_claim_rate"] <= 1 for score in scores.values())
 
 
+def test_scores_count_note_tags_and_keep_each_question(sheet):
+    path, key, _ = sheet
+    rows = _rows(path)
+    notes = ["Outdated: overruled in 2024", "hedged; also outdated", ""]
+    for row, note in zip(rows, notes, strict=True):
+        row["judgment"] = "correct"
+        row["note"] = note
+    _save(path, rows)
+    scores = score_judgments(path, key)
+    assert sum(score["notes"]["outdated"] for score in scores.values()) == 2
+    assert sum(score["notes"]["hedged"] for score in scores.values()) == 1
+    assert sum(score["notes"]["refusal"] for score in scores.values()) == 0
+    judged = [j for score in scores.values() for j in score["by_question"].values()]
+    assert judged == ["correct"] * 3
+
+
 def test_blank_judgment_stops_scoring(sheet):
     path, key, _ = sheet
     with pytest.raises(ValueError, match="judgment must be"):

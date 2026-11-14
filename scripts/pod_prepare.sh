@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Get a fresh GPU pod from copied code to ready: install, download, load passages.
-# Usage: scripts/pod_prepare.sh [eval|train|retriever]   (default eval)
+# Usage: scripts/pod_prepare.sh [eval|train|retriever|generator]   (default eval)
 #   eval:      what the experiments need.
 #   train:     also builds both training sets.
 #   retriever: also builds the retriever's training pairs.
+#   generator: also downloads Gemma's training data, for scripts/pod_v4.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mode=${1:-eval}
@@ -20,7 +21,7 @@ U=".venv/bin/unnamed -e config/experiments/a40.yaml"
   > logs/model_download.log 2>&1 &
 MODEL=$!
 
-if [ "$mode" = train ]; then
+if [ "$mode" = train ] || [ "$mode" = generator ]; then
   $U data download --training
 else
   $U data download
