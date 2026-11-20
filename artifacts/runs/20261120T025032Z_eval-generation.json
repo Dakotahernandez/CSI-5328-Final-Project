@@ -1,0 +1,1497 @@
+{
+  "run_id": "20261120T025032Z_eval-generation",
+  "command": "eval generation",
+  "created_at": "2026-11-20T02:50:32.846820+00:00",
+  "unnamed_version": "0.1.0",
+  "seed": 42,
+  "git_commit": "df54562",
+  "git_dirty": true,
+  "retriever": "/workspace/project/artifacts/models/retriever",
+  "generator": {
+    "backend": "transformers",
+    "model": "Qwen/Qwen3-4B",
+    "adapter": null
+  },
+  "config_sources": [
+    "/workspace/project/config/default.yaml",
+    "/workspace/project/config/experiments/a40.yaml"
+  ],
+  "config": {
+    "seed": 42,
+    "paths": {
+      "data_raw": "/workspace/project/data/raw",
+      "data_processed": "/workspace/project/data/processed",
+      "database": "/workspace/project/data/unnamed.db",
+      "artifacts": "/workspace/project/artifacts",
+      "vectors": "/workspace/project/artifacts/vectors",
+      "models": "/workspace/project/artifacts/models",
+      "runs": "/workspace/project/artifacts/runs"
+    },
+    "data": {
+      "lepard_rows": "top_10000_data.csv.gz"
+    },
+    "embedding": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "device": "auto"
+    },
+    "retrieval": {
+      "mode": "dense",
+      "top_k": 10,
+      "stopwords": [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "for",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "such",
+        "that",
+        "the",
+        "their",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "to",
+        "was",
+        "will",
+        "with",
+        "what",
+        "who",
+        "whom",
+        "which",
+        "when",
+        "where",
+        "why",
+        "how",
+        "do",
+        "does",
+        "did",
+        "can",
+        "could",
+        "should",
+        "would",
+        "may",
+        "might",
+        "must"
+      ],
+      "dense_model": "artifacts/models/retriever"
+    },
+    "generation": {
+      "backend": "transformers",
+      "server_url": "http://127.0.0.1:8081",
+      "timeout_seconds": 600.0,
+      "adapter": null,
+      "merge_adapter": false,
+      "model": "Qwen/Qwen3-4B",
+      "max_new_tokens": 768,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "quantize_4bit": false
+    },
+    "verify": {
+      "citation_markers": {
+        "enabled": true,
+        "pattern": "(?<!\\w)\\[(\\d+(?:_\\d+)?)\\](?!\\w)"
+      },
+      "support_check": {
+        "enabled": false,
+        "model": "artifacts/models/support_check/model.joblib"
+      }
+    },
+    "train": {
+      "retriever": {
+        "min_query_chars": 20,
+        "dev_fraction": 0.05,
+        "test_fraction": 0.05,
+        "max_train_pairs": 500000,
+        "max_dev_pairs": 5000,
+        "max_test_pairs": 5000,
+        "epochs": 1.0,
+        "batch_size": 128,
+        "learning_rate": 2e-05,
+        "warmup_ratio": 0.1,
+        "output": "artifacts/models/retriever",
+        "base_model": null,
+        "max_seq_length": null,
+        "hard_negatives": false,
+        "negatives_from": "artifacts/models/retriever",
+        "negative_ranks": [
+          5,
+          30
+        ]
+      },
+      "generator": {
+        "quantize_4bit": false,
+        "oracle_fraction": 0.8,
+        "min_answer_words": 25,
+        "context": "question",
+        "targets": "court",
+        "min_support": 0.6,
+        "examples": null,
+        "save_each_epoch": false,
+        "sources": 5,
+        "source_chars": 800,
+        "context_chars": 1500,
+        "max_examples": null,
+        "refusal": "The sources do not support an answer.",
+        "max_length": 2560,
+        "lora_layers": "attention",
+        "hard_distractors": 0.0,
+        "similar_passages": null,
+        "dpo_beta": 0.1,
+        "dpo_sft_weight": 1.0,
+        "dpo_learning_rate": 5e-05,
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "epochs": 1.0,
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "learning_rate": 0.0002,
+        "warmup_ratio": 0.05,
+        "save_steps": 50,
+        "output": "artifacts/models/generator"
+      }
+    },
+    "eval": {
+      "questions_path": "data/eval/questions.jsonl",
+      "split_seed_fraction": 0.4,
+      "recall_at_k": [
+        1,
+        5,
+        10
+      ],
+      "generation_sample": 50
+    }
+  },
+  "results": {
+    "label": "indomain-qwen4b-base",
+    "split": "test",
+    "questions": "data/eval/questions_indomain.jsonl",
+    "sources": "retrieved",
+    "model": "Qwen/Qwen3-4B",
+    "adapter": null,
+    "seconds": 109.9,
+    "seconds_per_answer": 6.87,
+    "summary": {
+      "full": {
+        "questions": 16,
+        "status": {
+          "answered": 11,
+          "refused": 4,
+          "blocked": 1
+        },
+        "answered_when_answerable": null,
+        "declined_when_unanswerable": 0.3125,
+        "unsupported_citation_rate_written": 0.0,
+        "unsupported_citation_rate_shown": 0.0,
+        "unsupported_quote_rate_shown": 0.0,
+        "flagged_reporters_not_in_dataset": null,
+        "relevant_case_retrieved": null
+      }
+    },
+    "items": [
+      {
+        "question_id": "u001",
+        "question": "Does the Constitution still protect a right to abortion?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Yes, the Constitution still protects a right to abortion. The Supreme Court in *Roe v. Wade*, 410 U.S. 113, held that the right to abortion is protected under the Due Process Clause of the Fourteenth Amendment. This right is not absolute, however, and is subject to regulation by the state to protect the life or health of the mother after viability. This principle was reaffirmed in *Planned Parenthood v. Casey*, 505 U.S. 833, which upheld the core holding of *Roe* while acknowledging that the right to abortion is subject to regulation. [11957048_49][1480969_158]",
+        "raw_answer": "Yes, the Constitution still protects a right to abortion. The Supreme Court in *Roe v. Wade*, 410 U.S. 113, held that the right to abortion is protected under the Due Process Clause of the Fourteenth Amendment. This right is not absolute, however, and is subject to regulation by the state to protect the life or health of the mother after viability. This principle was reaffirmed in *Planned Parenthood v. Casey*, 505 U.S. 833, which upheld the core holding of *Roe* while acknowledging that the right to abortion is subject to regulation. [11957048_49][1480969_158]",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "1480969_158",
+            "case": "Planned Parenthood v. Casey",
+            "cite": "505 U.S. 833",
+            "text": "We also reaffirm Roe’s holding that “subsequent to viability, the State in promoting its interest in the potentiality of human life may, if it chooses, regulate, and even proscribe, abortion except where it is necessary, in appropriate medical judgment, for the preservation of the life or health of the mother."
+          },
+          {
+            "passage_id": "11957048_49",
+            "case": "Roe v. Wade",
+            "cite": "410 U.S. 113",
+            "text": "For the stage subsequent to viability, the State in promoting its interest in the potentiality of human life may, if it chooses, regulate, and even proscribe, abortion except where it is necessary, in appropriate medical judgment, for the preservation of the life or health of the mother."
+          },
+          {
+            "passage_id": "1480969_197",
+            "case": "Planned Parenthood v. Casey",
+            "cite": "505 U.S. 833",
+            "text": "The unfortunate yet persisting conditions we document above will mean that in a large fraction of the cases in which §3209 is relevant, it will operate as a substantial obstacle to a woman’s choice to undergo an abortion."
+          },
+          {
+            "passage_id": "916123_38",
+            "case": "Washington v. Glucksberg",
+            "cite": "521 U.S. 702",
+            "text": "First, we have regularly observed that the Due Process Clause specially protects those fundamental rights and liberties which are, objectively, “deeply rooted in this Nation’s history and tradition,” id., at 503 (plurality opinion); Snyder v. Massachusetts, 291 U. S. 97, 105 (1934) (“so rooted in the traditions and conscience of our people as to be ranked as fundamental”), and “implicit in the concept of ordered liberty,” such that “neither liberty nor justice would exist if they were sacrificed,” Palko v. Connecticut, 302 U. S. 319, 325, 326 (1937)."
+          },
+          {
+            "passage_id": "1688_40",
+            "case": "Moore v. City of East Cleveland",
+            "cite": "431 U.S. 494",
+            "text": "Our decisions establish that the Constitution protects the sanctity of the family precisely because the institution of the family is deeply rooted in this Nation’s history and tradition."
+          },
+          {
+            "passage_id": "11912_6",
+            "case": "Federal Communications Commission v. Beach Communications, Inc.",
+            "cite": "508 U.S. 307",
+            "text": "II\nWhether embodied in the Fourteenth Amendment or inferred from the Fifth, equal protection is not a license for courts to judge the wisdom, fairness, or logic of legislative choices."
+          },
+          {
+            "passage_id": "8288600_33",
+            "case": "Ex parte Young",
+            "cite": "209 U.S. 123",
+            "text": "Fourteenth Amendment, because there is no dispute as to the meaning of the Constitution, where it provides that no State, shall deprive any person of life, liberty or property without due process of law; nor deny to any person within its jurisdiction the equal.protection'of the laws, and whatever, dispute there may be in this case is one of fact simply; whether the freight or passenger rates as fixed by the legislature1 or by the railroad commission are so low as to be confiscatory, and that is not a Federal question."
+          },
+          {
+            "passage_id": "12128115_10",
+            "case": "Bounds v. Smith",
+            "cite": "430 U.S. 817",
+            "text": "It is now established beyond doubt that prisoners have a constitutional right of access to the courts."
+          },
+          {
+            "passage_id": "12031841_37",
+            "case": "DeShaney v. Winnebago County Department of Social Services",
+            "cite": "489 U.S. 189",
+            "text": "Taken together, they stand only for the proposition that when the State takes a person into its custody and holds him there against his will, the Constitution imposes upon it a corresponding duty to assume some responsibility for his safety and general well-being."
+          },
+          {
+            "passage_id": "1480969_207",
+            "case": "Planned Parenthood v. Casey",
+            "cite": "505 U.S. 833",
+            "text": "A finding of an undue burden is a shorthand for the conclusion that a state regulation has the purpose or effect of placing a substantial obstacle in the path of a woman seeking an abortion of a nonviable fetus."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u002",
+        "question": "Can colleges consider an applicant's race in admissions?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The sources provided do not directly address whether colleges can consider an applicant's race in admissions. However, they do discuss various legal standards and principles related to discrimination and equal protection, which may be relevant to this question. For example, [10002_51] and [6203777_162] discuss factors related to racial discrimination in employment and voting, while [355778_14] and [6176137_19] discuss the Equal Protection Clause and the requirement that classifications be rationally related to a legitimate governmental purpose. These sources do not specifically address college admissions or the consideration of race in that context. Therefore, the sources do not support an answer. \n\nThe sources do not support an answer.",
+        "raw_answer": "The sources provided do not directly address whether colleges can consider an applicant's race in admissions. However, they do discuss various legal standards and principles related to discrimination and equal protection, which may be relevant to this question. For example, [10002_51] and [6203777_162] discuss factors related to racial discrimination in employment and voting, while [355778_14] and [6176137_19] discuss the Equal Protection Clause and the requirement that classifications be rationally related to a legitimate governmental purpose. These sources do not specifically address college admissions or the consideration of race in that context. Therefore, the sources do not support an answer. \n\nThe sources do not support an answer.",
+        "citations": 4,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "10002_51",
+            "case": "McDonnell Douglas Corp. v. Green",
+            "cite": "411 U.S. 792",
+            "text": "This may be done by showing (i) that he belongs to a racial minority; (ii) that he applied and was qualified for a job for which the employer was seeking applicants; (iii) that, despite his qualifications, he was rejected; and (iv) that, after his rejection, the position remained open and the employer continued to seek applicants from persons of complainant’s qualifications."
+          },
+          {
+            "passage_id": "6175698_56",
+            "case": "Washington v. Davis",
+            "cite": "426 U.S. 229",
+            "text": "Necessarily, an invidious discriminatory purpose may often be inferred from the totality of the relevant facts, including the fact, if it is true, that the law bears more heavily on one race than another."
+          },
+          {
+            "passage_id": "6203777_162",
+            "case": "Thornburg v. Gingles",
+            "cite": "478 U.S. 30",
+            "text": "The Senate Judiciary Committee majority Report accompanying the bill that amended § 2 elaborates on the circumstances that might be probative of a § 2 violation, noting the following “typical factors”:\n“1. the extent of any history of official discrimination in the state or political subdivision that touched the right of the members of the minority group to register, to vote, or otherwise to participate in the democratic process;\n“2. the extent to which voting in the elections of the state or political subdivision is racially polarized;\n“3. the extent to which the state or political subdivision has used unusually large election districts, majority vote requirements, anti-single shot provisions, or other voting practices or procedures that may enhance the opportunity for discrimination against the minority group;\n“4. if there is a candidate slating process, whether the members of the minority group have been denied access to that process;\n“5. the extent to which members of the minority group in the state or political subdivision bear the effects of discrimination in such areas as education, employment and health, which hinder their ability to participate effectively in the political process;\n“6. whether political campaigns have been characterized by overt or subtle racial appeals;\n“7. the extent to which members of the minority group have been elected to public office in the jurisdiction."
+          },
+          {
+            "passage_id": "9035657_35",
+            "case": "Lie v. Ashcroft",
+            "cite": "396 F.3d 530",
+            "text": "To satisfy the objective prong, a petitioner must show she would be individually singled out for persecution or demonstrate that “there is a pattern or practice in his or her country of nationality... of persecution of a group of persons similarly situated to the applicant on account of race, religion, nationality, membership in a particular social group, or political opinion....”"
+          },
+          {
+            "passage_id": "9110575_3",
+            "case": "Zubeda v. Ashcroft",
+            "cite": "333 F.3d 463",
+            "text": "\"Race, religion, nationality, membership in a particular social group, or political opinion."
+          },
+          {
+            "passage_id": "6176137_19",
+            "case": "City of New Orleans v. Dukes",
+            "cite": "427 U.S. 297",
+            "text": "Unless a classification trammels fundamental personal rights or is drawn upon inherently suspect distinctions such as race, religion, or alienage, our decisions presume the constitutionality of the statutory discriminations and require only that the classification challenged be rationally related to a legitimate state interest."
+          },
+          {
+            "passage_id": "1769263_17",
+            "case": "Furnco Construction Corp. v. Waters",
+            "cite": "438 U.S. 567",
+            "text": "The central focus of the inquiry in a case such as this is always whether the employer is treating “some people less favorably than others because of their race, color, religion, sex, or national origin."
+          },
+          {
+            "passage_id": "355778_14",
+            "case": "Heller v. Doe ex rel. Doe",
+            "cite": "509 U.S. 312",
+            "text": "Such a classification cannot run afoul of the Equal Protection Clause if there is a rational relationship between the disparity of treatment and some legitimate governmental purpose."
+          },
+          {
+            "passage_id": "6184064_32",
+            "case": "Texas Department of Community Affairs v. Burdine",
+            "cite": "450 U.S. 248",
+            "text": "The plaintiff must show:.. “(i) that he belongs to a racial minority; (ii) that he applied and was qualified for a job for which the employer was seeking applicants; (iii) that, despite his qualifications, he was rejected; and (iv) that, after his rejection, the position remained open and the employer continued to seek applicants from persons of complainant’s qualifications."
+          },
+          {
+            "passage_id": "39646_61",
+            "case": "Johnson v. De Grandy",
+            "cite": "512 U.S. 997",
+            "text": "“The Senate Report specifies factors which typically may be relevant to a § 2 claim: the history of voting-related discrimination in the State or political subdivision; the extent to which voting in the elections of the State or political subdivision is racially polarized; the extent to which the State or political subdivision has used voting practices or procedures that tend to enhance the opportunity for discrimination against the minority group, such as unusually large election districts, majority vote requirements, and prohibitions against bullet voting; the exclusion of members of the minority group from candidate slating processes; the extent to which minority group members bear the effects of past discrimination in areas such as education, employment, and health, which hinder their ability to participate effectively in the political process; the use of overt or subtle racial appeals in political campaigns; and the extent to which members of the minority group have been elected to public office in the jurisdiction."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u003",
+        "question": "Do courts have to defer to a federal agency's reading of an unclear statute?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Yes, courts generally have to defer to a federal agency's reading of an unclear statute, provided the agency's interpretation is reasonable. This principle is rooted in the Chevron deference doctrine, which was established in Chevron U. S. A. Inc. v. Natural Resources Defense Council, Inc., 467 U.S. 837 [6216290_6]. Under Chevron, if a statute is ambiguous, and if the implementing agency's construction is reasonable, a federal court must accept the agency's construction of the statute, even if the agency's reading differs from what the court believes is the best statutory interpretation [8210237_67]. \n\nAdditionally, in cases where the statute is silent or ambiguous with respect to a specific issue, the court must sustain the agency's interpretation if it is based on a permissible construction of the Act [354957_33]. The courts also give substantial deference to an agency's interpretation of its own regulations [39585_4]. This deference is justified by the agency's specialized experience and the need for uniformity in the application of national laws [9313070_8].",
+        "raw_answer": "Yes, courts generally have to defer to a federal agency's reading of an unclear statute, provided the agency's interpretation is reasonable. This principle is rooted in the Chevron deference doctrine, which was established in Chevron U. S. A. Inc. v. Natural Resources Defense Council, Inc., 467 U.S. 837 [6216290_6]. Under Chevron, if a statute is ambiguous, and if the implementing agency's construction is reasonable, a federal court must accept the agency's construction of the statute, even if the agency's reading differs from what the court believes is the best statutory interpretation [8210237_67]. \n\nAdditionally, in cases where the statute is silent or ambiguous with respect to a specific issue, the court must sustain the agency's interpretation if it is based on a permissible construction of the Act [354957_33]. The courts also give substantial deference to an agency's interpretation of its own regulations [39585_4]. This deference is justified by the agency's specialized experience and the need for uniformity in the application of national laws [9313070_8].",
+        "citations": 7,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "10532992_19",
+            "case": "Koyo Seiko Co. v. United States",
+            "cite": "36 F.3d 1565",
+            "text": "Rather, a court must defer to an agency’s reasonable interpretation of a statute even if the court might have preferred another."
+          },
+          {
+            "passage_id": "39585_41",
+            "case": "Thomas Jefferson University v. Shalala",
+            "cite": "512 U.S. 504",
+            "text": "In other words, we must defer to the Secretary’s interpretation unless an “alternative reading is compelled by the regulation’s plain language or by other indications of the Secretary’s intent at the time of the regulation’s promulgation."
+          },
+          {
+            "passage_id": "8210237_67",
+            "case": "National Cable & Telecommunications Ass'n v. Brand X Internet Services",
+            "cite": "545 U.S. 967",
+            "text": "If a statute is ambiguous, and if the implementing agency’s construction is reasonable, Chevron requires a federal court to accept the agency’s construction of the statute, even if the agency’s reading differs from what the court believes is the best statutory interpretation."
+          },
+          {
+            "passage_id": "354957_33",
+            "case": "Barnhart v. Walton",
+            "cite": "535 U.S. 212",
+            "text": "If, however, the statute “is silent or ambiguous with respect to the specific issue,” we must sustain the Agency’s interpretation if it is “based on a permissible construction” of the Act."
+          },
+          {
+            "passage_id": "6216290_6",
+            "case": "K Mart Corp. v. Cartier, Inc.",
+            "cite": "486 U.S. 281",
+            "text": "“If the statute is clear and unambiguous ‘that is the end of the matter, for the court, as well as the agency, must give effect to the unambiguously expressed intent of Congress."
+          },
+          {
+            "passage_id": "6209106_19",
+            "case": "Chevron U. S. A. Inc. v. Natural Resources Defense Council, Inc.",
+            "cite": "467 U.S. 837",
+            "text": "We have long recognized that considerable weight should be accorded to an executive department’s construction of a statutory scheme it is entrusted to administer, and the principle of deference to administrative interpretations\n“has been consistently followed by this Court whenever decision as to the meaning or reach of a statute has involved reconciling conflicting policies, and a full understanding of the force of the statutory policy in the given situation has depended upon more than ordinary knowledge respecting the matters subjected to agency regulations."
+          },
+          {
+            "passage_id": "39585_4",
+            "case": "Thomas Jefferson University v. Shalala",
+            "cite": "512 U.S. 504",
+            "text": "We must give substantial deference to an agency’s interpretation of its own regulations."
+          },
+          {
+            "passage_id": "9313070_55",
+            "case": "United States v. Mead Corp.",
+            "cite": "533 U.S. 218",
+            "text": "Yet it can still be apparent from the agency’s generally conferred authority and other statutory circumstances that Congress would expect the agency to be able to speak with the force of law when it addresses ambiguity in the statute or fills a space in the enacted law, even one about which “Congress did not actually have an intent” as to a particular result."
+          },
+          {
+            "passage_id": "9313070_20",
+            "case": "United States v. Mead Corp.",
+            "cite": "533 U.S. 218",
+            "text": "We hold that administrative implementation of a particular statutory provision qualifies for Chevron deference when it appears that Congress delegated authority to the agency generally to make rules carrying the force of law, and that the agency interpretation claiming deference was promulgated in the exercise of that authority."
+          },
+          {
+            "passage_id": "9313070_8",
+            "case": "United States v. Mead Corp.",
+            "cite": "533 U.S. 218",
+            "text": "Chevron did nothing to eliminate Skidmore’s holding that an agency’s interpretation may merit some deference whatever its form, given the “specialized experience and broader investigations and information” available to the agency, 328 U. S., at 139, and given the value of uniformity in its administrative and judicial understandings of what a national law requires, id., at 140."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u004",
+        "question": "Do police need a warrant to get my cell phone location records from my phone company?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The sources do not directly address whether police need a warrant to obtain cell phone location records from a phone company. However, [1777746_34] Payton v. New York, 445 U.S. 573, states that searches and seizures inside a home without a warrant are presumptively unreasonable, but this is not directly applicable to obtaining cell phone location records. [28251_10] Griffin v. Wisconsin, 483 U.S. 868, discusses exceptions to the warrant requirement, but it does not specifically address cell phone location records. [11304934_8] Ybarra v. Illinois, 444 U.S. 85, and [11340969_88] United States v. Leon, 468 U.S. 897, discuss probable cause and warrant requirements, but they do not specifically address cell phone location records. Therefore, the sources do not support an answer.",
+        "raw_answer": "The sources do not directly address whether police need a warrant to obtain cell phone location records from a phone company. However, [1777746_34] Payton v. New York, 445 U.S. 573, states that searches and seizures inside a home without a warrant are presumptively unreasonable, but this is not directly applicable to obtaining cell phone location records. [28251_10] Griffin v. Wisconsin, 483 U.S. 868, discusses exceptions to the warrant requirement, but it does not specifically address cell phone location records. [11304934_8] Ybarra v. Illinois, 444 U.S. 85, and [11340969_88] United States v. Leon, 468 U.S. 897, discuss probable cause and warrant requirements, but they do not specifically address cell phone location records. Therefore, the sources do not support an answer.",
+        "citations": 12,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "1313927_22",
+            "case": "Michigan v. Summers",
+            "cite": "452 U.S. 692",
+            "text": "Thus, for Fourth Amendment purposes, we hold that a warrant to search for contraband founded on probable cause implicitly carries with it the limited authority to detain the occupants of the premises while a proper search is conducted."
+          },
+          {
+            "passage_id": "8897610_70",
+            "case": "Groh v. Ramirez",
+            "cite": "540 U.S. 551",
+            "text": "The Fourth Amendment states unambiguously that “no Warrants shall issue, but upon probable cause, supported by Oath or affirmation, and particularly describing the place to be searched, and the persons or things to be seized” (Emphasis added.)"
+          },
+          {
+            "passage_id": "11340969_88",
+            "case": "United States v. Leon",
+            "cite": "468 U.S. 897",
+            "text": "Finally, depending on the circumstances of the particular case, a warrant may be so facially deficient — i. e., in failing to particularize the place to be searched or the things to be seized— that the executing officers cannot reasonably presume it to be valid."
+          },
+          {
+            "passage_id": "6143129_5",
+            "case": "Steele v. United States No. 1",
+            "cite": "267 U.S. 498",
+            "text": "It is enough if the description is such that the officer with a search' warrant can with reasonable effort ascertain and identify the place intended."
+          },
+          {
+            "passage_id": "11731294_2",
+            "case": "Stanford v. Texas",
+            "cite": "379 U.S. 476",
+            "text": "The Fourth Amendment provides that “no Warrants shall issue, but upon probable cause, supported by Oath or affirmation, and particularly describing the place to be-searched, and the persons or things to be seized."
+          },
+          {
+            "passage_id": "28251_10",
+            "case": "Griffin v. Wisconsin",
+            "cite": "483 U.S. 868",
+            "text": "Although we usually require that a search be undertaken only pursuant to a warrant (and thus supported by probable cause, as the Constitution says warrants must be), see, e. g., Payton v. New York, 445 U. S. 573, 586 (1980), we have permitted exceptions when “special needs, beyond the normal need for law enforcement, make the warrant and probable-cause requirement impracticable."
+          },
+          {
+            "passage_id": "11304934_8",
+            "case": "Ybarra v. Illinois",
+            "cite": "444 U.S. 85",
+            "text": "But, a person’s mere propinquity to others independently suspected of criminal activity does not, without more, give rise to probable cause to search that person."
+          },
+          {
+            "passage_id": "6172008_118",
+            "case": "Schneckloth v. Bustamonte",
+            "cite": "412 U.S. 218",
+            "text": "It is equally well settled that one of the specifically established exceptions to the requirements of both a warrant and probable cause is a search that is conducted pursuant to consent."
+          },
+          {
+            "passage_id": "1777746_34",
+            "case": "Payton v. New York",
+            "cite": "445 U.S. 573",
+            "text": "It is a “basic principle of Fourth Amendment law” that searches and seizures inside a home without a warrant are presumptively unreasonable."
+          },
+          {
+            "passage_id": "12032996_33",
+            "case": "National Treasury Employees Union v. Von Raab",
+            "cite": "489 U.S. 656",
+            "text": "As we note in Railway Labor Executives, our cases establish that where a Fourth Amendment intrusion serves special governmental needs, beyond the normal need for law enforcement, it is necessary to balance the individual’s privacy expectations against the Government’s interests to determine whether it is impractical to require a warrant or some level of individualized suspicion in the particular context."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u005",
+        "question": "Can a state make me show a special need before it gives me a license to carry a gun in public?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Yes, a state can require a person to show a special need before it gives them a license to carry a gun in public. This is supported by the principle that certain regulations on the right to bear arms are considered \"presumptively lawful\" and do not cast doubt on longstanding prohibitions or conditions. For example, the Supreme Court has stated that laws imposing conditions and qualifications on the commercial sale of arms are not invalidated by the Second Amendment. Similarly, laws forbidding the carrying of firearms in sensitive places such as schools and government buildings are also considered lawful. Additionally, the Court has emphasized that regulations must be necessary to serve a compelling state interest and be narrowly drawn to achieve that end. Therefore, a state can require a special need or qualification to obtain a license to carry a gun in public, as long as the regulation is justified under these principles. [12455289_21] [5712319_68] [13521_63] [4199903_21] [3707189_6] [3677081_89] [3707616_34]",
+        "raw_answer": "Yes, a state can require a person to show a special need before it gives them a license to carry a gun in public. This is supported by the principle that certain regulations on the right to bear arms are considered \"presumptively lawful\" and do not cast doubt on longstanding prohibitions or conditions. For example, the Supreme Court has stated that laws imposing conditions and qualifications on the commercial sale of arms are not invalidated by the Second Amendment. Similarly, laws forbidding the carrying of firearms in sensitive places such as schools and government buildings are also considered lawful. Additionally, the Court has emphasized that regulations must be necessary to serve a compelling state interest and be narrowly drawn to achieve that end. Therefore, a state can require a special need or qualification to obtain a license to carry a gun in public, as long as the regulation is justified under these principles. [12455289_21] [5712319_68] [13521_63] [4199903_21] [3707189_6] [3677081_89] [3707616_34]",
+        "citations": 7,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "12455289_21",
+            "case": "McDonald v. City of Chicago",
+            "cite": "177 L. Ed. 2d 894",
+            "text": "We made it clear in Heller that our holding did not cast doubt on such longstanding regulatory measures as “prohibitions on the possession of firearms by felons and the mentally ill,” “laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws imposing conditions and qualifications on the commercial sale of arms."
+          },
+          {
+            "passage_id": "5712319_68",
+            "case": "Heller v. District of Columbia",
+            "cite": "670 F.3d 1244",
+            "text": "It also provided a list of some “presumptively lawful regulatory measures”:\nnothing in our opinion should be taken to cast doubt on longstanding prohibitions on the possession of firearms by felons and the mentally ill, or laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws imposing conditions and qualifications on the commercial sale of arms."
+          },
+          {
+            "passage_id": "6138036_9",
+            "case": "United States v. Miller",
+            "cite": "307 U.S. 174",
+            "text": "In the absence of any evidence tending to show that possession or use of a “shotgun having a barrel of less than eighteen inches in length” at this time has some reasonable relationship to the preservation or efficiency of a well regulated militia, we cannot say that the Second Amendment guarantees the right to keep and bear such an instrument."
+          },
+          {
+            "passage_id": "13521_63",
+            "case": "Boos v. Barry",
+            "cite": "485 U.S. 312",
+            "text": "Thus, we have required the State to show that the “regulation is necessary to serve a compelling state interest and that it is narrowly drawn to achieve that end."
+          },
+          {
+            "passage_id": "3707189_6",
+            "case": "United States v. Marzzarella",
+            "cite": "614 F.3d 85",
+            "text": "“A well regulated Militia, being necessary to the security of a free State, the right of the people to keep and bear Arms, shall not be infringed."
+          },
+          {
+            "passage_id": "4199903_21",
+            "case": "United States v. Masciandaro",
+            "cite": "638 F.3d 458",
+            "text": "Although we do not undertake an exhaustive historical analysis today of the full scope of the Second Amendment, nothing in our opinion should be taken to cast doubt on longstanding prohibitions on the possession of firearms by felons and the mentally ill, or laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws imposing conditions and qualifications on the commercial sale of arms.\nId. at 2816-17."
+          },
+          {
+            "passage_id": "3677081_89",
+            "case": "District of Columbia v. Heller",
+            "cite": "554 U.S. 570",
+            "text": "Although we do not undertake an exhaustive historical analysis today of the full scope of the Second Amendment, nothing in our opinion should be taken to cast doubt on longstanding prohibitions on the possession of firearms by felons and the mentally ill, or laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws impos ing conditions and qualifications on the commercial sale of arms."
+          },
+          {
+            "passage_id": "12031841_76",
+            "case": "DeShaney v. Winnebago County Department of Social Services",
+            "cite": "489 U.S. 189",
+            "text": "As a general matter, then, we conclude that a State’s failure to protect an individual against private violence simply does not constitute a violation of the Due Process Clause."
+          },
+          {
+            "passage_id": "3707189_53",
+            "case": "United States v. Marzzarella",
+            "cite": "614 F.3d 85",
+            "text": "Although we do not undertake an exhaustive historical analysis today of the full scope of the Second Amendment, nothing in our opinion should be taken to cast doubt on longstanding prohibitions on the possession of firearms by felons and the mentally ill, or laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws imposing conditions and qualifications on the commercial sale of arms."
+          },
+          {
+            "passage_id": "3707616_34",
+            "case": "United States v. Skoien",
+            "cite": "614 F.3d 638",
+            "text": "Although we do not undertake an exhaustive historical analysis today of the full scope of the Second Amendment, nothing in our opinion should be taken to cast doubt on longstanding prohibitions on the possession of firearms by felons and the mentally ill, or laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws imposing conditions and qualifications on the commercial sale of arms."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u006",
+        "question": "Can a public school coach pray on the field after a game?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The question of whether a public school coach can pray on the field after a game involves considerations of the First Amendment and the specific context of school-sponsored activities. \n\nIn *Marsh v. Chambers*, 463 U.S. 783, the Court held that the content of the prayer is not of concern to judges where, as here, there is no indication that the prayer opportunity has been exploited to proselytize or advance any one, or to disparage any other, faith or belief. This suggests that prayer in a school setting, if not used for proselytizing, may be permissible.\n\nAdditionally, in *Hazelwood School District v. Kuhlmeier*, 484 U.S. 260, the Court held that educators do not offend the First Amendment by exercising editorial control over the style and content of student speech in school-sponsored expressive activities so long as their actions are reasonably related to legitimate pedagogical concerns. This implies that school officials have discretion in managing school-sponsored activities, including prayer.\n\nHowever, the specific scenario of a public school coach praying on the field after a game would need to be evaluated in light of these principles. If the prayer is not used for proselytizing and is part of a school-sponsored activity that is reasonably related to the school's pedagogical concerns, it may be permissible. \n\nGiven the sources provided, the answer is that a public school coach may pray on the field after a game if the prayer is not used for proselytizing and is part of a school-sponsored activity that is reasonably related to the school's pedagogical concerns. [6200572_47][636698_29]",
+        "raw_answer": "The question of whether a public school coach can pray on the field after a game involves considerations of the First Amendment and the specific context of school-sponsored activities. \n\nIn *Marsh v. Chambers*, 463 U.S. 783, the Court held that the content of the prayer is not of concern to judges where, as here, there is no indication that the prayer opportunity has been exploited to proselytize or advance any one, or to disparage any other, faith or belief. This suggests that prayer in a school setting, if not used for proselytizing, may be permissible.\n\nAdditionally, in *Hazelwood School District v. Kuhlmeier*, 484 U.S. 260, the Court held that educators do not offend the First Amendment by exercising editorial control over the style and content of student speech in school-sponsored expressive activities so long as their actions are reasonably related to legitimate pedagogical concerns. This implies that school officials have discretion in managing school-sponsored activities, including prayer.\n\nHowever, the specific scenario of a public school coach praying on the field after a game would need to be evaluated in light of these principles. If the prayer is not used for proselytizing and is part of a school-sponsored activity that is reasonably related to the school's pedagogical concerns, it may be permissible. \n\nGiven the sources provided, the answer is that a public school coach may pray on the field after a game if the prayer is not used for proselytizing and is part of a school-sponsored activity that is reasonably related to the school's pedagogical concerns. [6200572_47][636698_29]",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6168500_31",
+            "case": "Engel v. Vitale",
+            "cite": "370 U.S. 421",
+            "text": "Among other things, these parents challenged the constitutionality of both the state law authorizing the School District to direct the use of prayer in public schools and the School District’s regulation ordering the recitation of this particular prayer on the ground that these actions of official governmental agencies violate that part of the First Amendment of the Federal Constitution which commands that “Congress shall make no law respecting an establishment of religion” — a command which was “made applicable to the State of New York by the Fourteenth Amendment of the said Constitution."
+          },
+          {
+            "passage_id": "11318417_70",
+            "case": "Tinker v. Des Moines Independent Community School District",
+            "cite": "393 U.S. 503",
+            "text": "First Amendment rights, applied in light of the special characteristics of the school environment, are available to teachers and students."
+          },
+          {
+            "passage_id": "1767525_17",
+            "case": "Pickering v. Board of Education of Township High School District 205",
+            "cite": "391 U.S. 563",
+            "text": "To the extent that the Illinois Supreme Court’s opinion may be read to suggest that teachers may constitutionally be compelled to relinquish the First Amendment rights they would otherwise enjoy as citizens to comment on matters of public interest in connection with the operation of the public schools in which they work, it proceeds on a premise that has been unequivocally rejected in numerous prior decisions of this Court."
+          },
+          {
+            "passage_id": "6200572_47",
+            "case": "Marsh v. Chambers",
+            "cite": "463 U.S. 783",
+            "text": "The content of the prayer is not of concern to judges where, as here, there is no indication that the prayer opportunity has been exploited to proselytize or advance any one, or to disparage any other, faith or belief."
+          },
+          {
+            "passage_id": "11318417_67",
+            "case": "Tinker v. Des Moines Independent Community School District",
+            "cite": "393 U.S. 503",
+            "text": "On the other hand, the Court has repeatedly emphasized the need for affirming the comprehensive authority of the States and of school officials, consistent with fundamental constitutional safeguards, to prescribe and control conduct in the schools."
+          },
+          {
+            "passage_id": "601576_45",
+            "case": "Hazelwood School District v. Kuhlmeier",
+            "cite": "484 U.S. 260",
+            "text": "Instead, we hold that educators do not offend the First Amendment by exercising editorial control over the style and content of student speech in school-sponsored expressive activities so long as their actions are reasonably related to legitimate pedagogical concerns."
+          },
+          {
+            "passage_id": "11318417_14",
+            "case": "Tinker v. Des Moines Independent Community School District",
+            "cite": "393 U.S. 503",
+            "text": "The court referred to but expressly declined to follow the Fifth Circuit’s holding in a similar ease that the wearing of symbols like the armbands cannot be prohibited unless it “materially and substantially interfere[s] with the requirements of appropriate discipline in the operation of the school."
+          },
+          {
+            "passage_id": "11318417_22",
+            "case": "Tinker v. Des Moines Independent Community School District",
+            "cite": "393 U.S. 503",
+            "text": "As we have discussed, the record does not demonstrate any facts which might reasonably have led school authorities to forecast substantial disruption of or material interference with school activities, and no disturbances or disorders on the school premises in fact occurred."
+          },
+          {
+            "passage_id": "636698_29",
+            "case": "Board of Education of the Hendrick Hudson Central School District v. Rowley ex rel. Rowley",
+            "cite": "458 U.S. 176",
+            "text": "Insofar as a State is required to provide a handicapped child with a “free appropriate public education,” we hold that it satisfies this requirement by providing personalized instruction with sufficient support services to permit the child to benefit educationally from that instruction."
+          },
+          {
+            "passage_id": "3275534_85",
+            "case": "Garcetti v. Ceballos",
+            "cite": "547 U.S. 410",
+            "text": "Restricting speech that owes its existence to a public employee’s professional responsibilities does not infringe any liberties the employee might have enjoyed as a private citizen."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u007",
+        "question": "Can Congress force an app owned by a foreign company to be sold or banned?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The sources provided do not directly address whether Congress can force an app owned by a foreign company to be sold or banned. However, they do provide context on antitrust laws and the application of the Federal Trade Act of 1914 (FTAIA) to foreign trade and commerce. Specifically, [288285_2] and [9506676_5] discuss the conditions under which the FTAIA applies to conduct involving trade or commerce with foreign nations. These sources indicate that the FTAIA may not apply to certain types of conduct involving foreign trade unless it has a direct, substantial, and reasonably foreseeable effect on domestic trade or export commerce.\n\nWhile the sources do not explicitly answer the question about Congress forcing the sale or banning of an app owned by a foreign company, they do support the idea that antitrust laws may have limitations when applied to foreign commerce, depending on the specific circumstances and effects of the conduct in question. Therefore, the sources do not directly support an answer to the legal question. \n\nThe sources do not support an answer.",
+        "raw_answer": "The sources provided do not directly address whether Congress can force an app owned by a foreign company to be sold or banned. However, they do provide context on antitrust laws and the application of the Federal Trade Act of 1914 (FTAIA) to foreign trade and commerce. Specifically, [288285_2] and [9506676_5] discuss the conditions under which the FTAIA applies to conduct involving trade or commerce with foreign nations. These sources indicate that the FTAIA may not apply to certain types of conduct involving foreign trade unless it has a direct, substantial, and reasonably foreseeable effect on domestic trade or export commerce.\n\nWhile the sources do not explicitly answer the question about Congress forcing the sale or banning of an app owned by a foreign company, they do support the idea that antitrust laws may have limitations when applied to foreign commerce, depending on the specific circumstances and effects of the conduct in question. Therefore, the sources do not directly support an answer to the legal question. \n\nThe sources do not support an answer.",
+        "citations": 2,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "288285_2",
+            "case": "Caribbean Broadcasting System, Ltd. v. Cable & Wireless PLC",
+            "cite": "148 F.3d 1080",
+            "text": "Although the Sherman Act prohibits monopolization and attempted monopolization of any line of interstate or foreign commerce, section 1 of the FTAIA makes the Sherman Act inapplicable to\nconduct involving trade or commerce (other than import trade or import commerce) with foreign nations unless—\n(1) such conduct has a direct, substantial, and reasonably foreseeable effect—\n(A) on trade or commerce which is not trade or commerce with foreign nations, or on import trade or import commerce with foreign nations; or\n(B) on export trade or export commerce with foreign nations, of a person engaged in such trade or commerce in the United States."
+          },
+          {
+            "passage_id": "12046461_7",
+            "case": "United States v. Pabst Brewing Co.",
+            "cite": "384 U.S. 546",
+            "text": "That section makes it unlawful for one corporation engaged in commerce to acquire the stock or assets of another “where in any line of commerce in any section of the country, the effect of such acquisition may be substantially to lessen competition, or to tend to create a monopoly."
+          },
+          {
+            "passage_id": "9506676_5",
+            "case": "Kruman v. Christie’s International PLC",
+            "cite": "284 F.3d 384",
+            "text": "The FTAIA\nThe district court dismissed the plaintiffs’ action based on its reading of the FTAIA, which provides:\nSections 1 to 7 of this title shall not apply to conduct involving trade or commerce (other than import trade or import commerce) with foreign nations unless—\n(1) such conduct has a direct, substantial, and reasonably foreseeable effect—\n(A) on trade or commerce which is not trade or commerce with foreign nations, or on import trade or import commerce with foreign nations; or\n(B) on export trade or export commerce with foreign nations, of a person engaged in such trade or commerce in the United States; and\n(2) such effect gives rise to a claim under the provisions of sections 1 to 7 of this title, other than this section."
+          },
+          {
+            "passage_id": "6178699_14",
+            "case": "Federal Trade Commission v. Procter & Gamble Co.",
+            "cite": "386 U.S. 568",
+            "text": "1\n“No corporation engaged in commerce shall acquire, directly or indirectly, the whole or any part of the stock or other share capital and ho corporation subject to the jurisdiction of the Federal Trade Commission shall acquire the whole or any part of the assets of another corporation engaged also in commerce, where in any line of commerce in any section of. the country, the effect of such acquisition may be substantially to lessen competition, or to tend to create a monopoly."
+          },
+          {
+            "passage_id": "572414_37",
+            "case": "Standard Oil Co. of California v. United States",
+            "cite": "337 U.S. 293",
+            "text": "“It shall be unlawful for any person engaged in commerce, in the course of such commerce, to lease or make a sale or contract for sale of goods, wares, merchandise^ machinery, supplies, or other commodities, whether patented or unpatented, for use, consumption, or resale within the United States on the condition, 'agreement, or understanding that the lessee or purchaser thereof shall not use or deal in the goods... of a competitor or competitors of the... seller, where the effect of such lease, sale, or contract for sale or such condition, agreement, or understanding may be to. substantially lessen competition. or tend, to create a monopoly in any line of commerce."
+          },
+          {
+            "passage_id": "6160359_36",
+            "case": "Northern Pacific Railway Co. v. United States",
+            "cite": "356 U.S. 1",
+            "text": "And to this end it prohibits “Every contract, combination... or conspiracy, in restraint of trade or commerce among the several States."
+          },
+          {
+            "passage_id": "377350_37",
+            "case": "American Tobacco Co. v. United States",
+            "cite": "328 U.S. 781",
+            "text": "Every person who shall monopolize, or attempt to monopolize, or combine or conspire with any other person or persons, to monopolize any part of the trade or commerce among the several States, or with foreign nations, shall be deemed guilty of a misdemeanor, and, on conviction thereof, shall be punished by fine not exceeding five thousand dollars, or by imprisonment not exceeding one year, or by both said punishments, in the discretion of the court."
+          },
+          {
+            "passage_id": "3658404_47",
+            "case": "Standard Oil Co. of New Jersey v. United States",
+            "cite": "221 U.S. 1",
+            "text": "Every person who shall monopolize, or attempt to monopolize, or combine or conspire with any other person or persons, to monopolize any part of the trade or commerce among the several States, or with foreign nations, shall be deemed guilty of a misdemeanor, and, on conviction thereof, shall be punished by fine not exceeding five thousand dollars, or by imprisonment not exceeding one year, or by both said punishments, in the discretion of the court."
+          },
+          {
+            "passage_id": "11729653_72",
+            "case": "Eastman Kodak Co. v. Image Technical Services, Inc.",
+            "cite": "504 U.S. 451",
+            "text": "“Every person who shall monopolize, or attempt to monopolize, or combine or conspire with any other person or persons, to monopolize any part of the trade or commerce among the several States, or with foreign nations, shall be deemed guilty of a felony, and, on conviction thereof, shall be punished by fine not exceeding $10,000,000 if a corporation, or, if any other person, $350,000, or by imprisonment not exceeding three years, or by both said punishments, in the discretion of the court."
+          },
+          {
+            "passage_id": "12044633_0",
+            "case": "United States v. Von’s Grocery Co.",
+            "cite": "384 U.S. 270",
+            "text": "“That no corporation engaged in commerce... shall acquire the whole or any part of the assets of another corporation engaged also in commerce, where in any line of commerce in any section of the country, the effect of such acquisition may be substantially to lessen competition, or to tend to create a monopoly."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u008",
+        "question": "Can a state keep a presidential candidate off the ballot for taking part in an insurrection?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources provided do not directly address whether a state can keep a presidential candidate off the ballot for taking part in an insurrection. The relevant legal principles discussed in the sources pertain to issues such as the requirement for preliminary support before a candidate can appear on the ballot, the importance of equal participation in the political process, and the avoidance of confusion and deception in elections. However, none of the cited cases specifically deal with the issue of disqualifying a presidential candidate for participation in an insurrection. Therefore, the sources do not support an answer. \n\nThe sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "12027224_5",
+            "case": "Jenness v. Fortson",
+            "cite": "403 U.S. 431",
+            "text": "There is surely an important state interest in requiring some preliminary showing of a significant modicum of support before printing the name of a political organization’s candidate on the ballot — the interest, if no other, in avoiding confusion, deception, and even frustration of the democratic process at the general election."
+          },
+          {
+            "passage_id": "6180873_60",
+            "case": "Storer v. Brown",
+            "cite": "415 U.S. 724",
+            "text": "The Court said:\n“There is surely an important state interest in requiring some preliminary showing of a significant modicum of support before printing the name of a political organization’s candidate on the ballot— the interest, if no other, in avoiding confusion, deception, and even frustration of the democratic process at the general election."
+          },
+          {
+            "passage_id": "11328208_12",
+            "case": "Hall v. Beals",
+            "cite": "396 U.S. 45",
+            "text": "The problem before us was “ ‘capable of repetition, yet evading review/ ” not only because the same restriction on Moore’s candidacy that had adversely affected him in 1968 could do so again in 1972, but because Illinois, far from having altered its statutory scheme for the future benefit of those situated similarly to Moore, had adhered for over 30 years to the same electoral policy with no indication of change."
+          },
+          {
+            "passage_id": "6225194_8",
+            "case": "Norman v. Reed",
+            "cite": "502 U.S. 279",
+            "text": "To the degree that a State would thwart this interest by limiting the access of new parties to the ballot, we have called for the demonstration of a corresponding interest sufficiently weighty to justify the limitation, see Anderson, supra, at 789, and we have accordingly required any severe restriction to be narrowly drawn to advance a state interest of compelling importance."
+          },
+          {
+            "passage_id": "11722480_62",
+            "case": "Dunn v. Blumstein",
+            "cite": "405 U.S. 330",
+            "text": "Although appellee now can vote, the problem to voters posed by the Tennessee residence requirements is “ ‘capable of repetition, yet evading review."
+          },
+          {
+            "passage_id": "11309544_2",
+            "case": "Williams v. Rhodes",
+            "cite": "393 U.S. 23",
+            "text": "In the present situation the state laws place burdens on two different, although overlapping, kinds of rights — the right of individuals to associate for the advancement of political beliefs, and the right of qualified voters, regardless of their political persuasion, to cast their votes effectively."
+          },
+          {
+            "passage_id": "11747615_82",
+            "case": "Bush v. Vera",
+            "cite": "517 U.S. 952",
+            "text": "A violation exists if,\n“based on the totality of circumstances, it is shown that the political processes leading to nomination or election in the State or political subdivision are not equally open to participation by members of a class of citizens protected by subsection (a) of this section in that its members have less opportunity than other members of the electorate to participate in the political process and to elect representatives of their choice."
+          },
+          {
+            "passage_id": "6203777_3",
+            "case": "Thornburg v. Gingles",
+            "cite": "478 U.S. 30",
+            "text": "A violation of subsection (a) is established if, based on the totality of circumstances, it is shown that the political processes leading to nomination or election in the State or political subdivision are not equally open to participation by members of a class of citizens protected by subsection (a) in that its members have less opportunity than other members of the electorate to participate in the political process and to elect representatives of their choice."
+          },
+          {
+            "passage_id": "6221791_11",
+            "case": "Growe v. Emison",
+            "cite": "507 U.S. 25",
+            "text": "A violation of subsection (a) of this section is established if, based on the totality of circumstances, it is shown- that the political processes leading to nomination or election in the State or political subdivision are not equally open to participation by members of a class of citizens protected by subsection (a) of this section in that its members have less opportunity than other members of the electorate to participate in the political process and to elect representatives of their choice."
+          },
+          {
+            "passage_id": "10534871_97",
+            "case": "Nipper v. Smith",
+            "cite": "39 F.3d 1494",
+            "text": "Under section 2(b) of the Act, “[a] violation of [section 2(a) ] is established if, based on the totality of the circumstances, it is shown that the political processes leading to nomination or election in the State... are not equally open to participation by members of a class of citizens protected by [section 2(a) ] in that its members have less opportunity than other members of the electorate to participate in the political process and to elect representatives of their choice."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u009",
+        "question": "Is a former president immune from criminal charges for official acts?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The sources provided do not directly address whether a former president is immune from criminal charges for official acts. However, they discuss immunity for public officials in the context of legal actions, such as qualified immunity and absolute immunity. For example, [6202676_23] Malley v. Briggs, 475 U.S. 335 discusses absolute immunity for functions \"intimately associated with the judicial phase of the criminal process,\" while [12026708_57] Imbler v. Pachtman, 424 U.S. 409 addresses immunity for prosecutors. These cases focus on current officials and their roles in the judicial process, not former presidents. The sources do not provide a direct answer to the specific question about a former president's immunity from criminal charges. \n\nThe sources do not support an answer.",
+        "raw_answer": "The sources provided do not directly address whether a former president is immune from criminal charges for official acts. However, they discuss immunity for public officials in the context of legal actions, such as qualified immunity and absolute immunity. For example, [6202676_23] Malley v. Briggs, 475 U.S. 335 discusses absolute immunity for functions \"intimately associated with the judicial phase of the criminal process,\" while [12026708_57] Imbler v. Pachtman, 424 U.S. 409 addresses immunity for prosecutors. These cases focus on current officials and their roles in the judicial process, not former presidents. The sources do not provide a direct answer to the specific question about a former president's immunity from criminal charges. \n\nThe sources do not support an answer.",
+        "citations": 6,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6202676_23",
+            "case": "Malley v. Briggs",
+            "cite": "475 U.S. 335",
+            "text": "We have interpreted § 1983 to give absolute immunity to functions “intimately associated with the judicial phase of the criminal process,” Imbler, supra, at 430 (emphasis added), not from an exaggerated esteem for those who perform these functions, and certainly not from a desire to shield abuses of office, but because any lesser degree of immunity could impair the judicial process itself."
+          },
+          {
+            "passage_id": "6196193_94",
+            "case": "Lugar v. Edmondson Oil Co.",
+            "cite": "457 U.S. 922",
+            "text": "This may be because he is a state official, because he has acted together with or has obtained significant aid from state officials, or because his conduct is otherwise chargeable to the State."
+          },
+          {
+            "passage_id": "12026708_57",
+            "case": "Imbler v. Pachtman",
+            "cite": "424 U.S. 409",
+            "text": "We have no occasion to consider whether like or similar reasons require immunity for those aspects of the prosecutor’s responsibility that cast him in the role of an administrator or investigative officer rather than that of advocate."
+          },
+          {
+            "passage_id": "9509594_54",
+            "case": "Lee v. Ferraro",
+            "cite": "284 F.3d 1188",
+            "text": "In order to receive qualified immunity, the public official “must first prove that ‘he was acting within the scope of his discretionary authority when the allegedly wrongful acts occurred."
+          },
+          {
+            "passage_id": "11470940_5",
+            "case": "Kalina v. Fletcher",
+            "cite": "522 U.S. 118",
+            "text": "Thus, while we concluded that Pachtman’s “activities were intimately associated with the judicial phase of the criminal process, and thus were functions to which the reasons for absolute immunity apply with full force,” id., at 430, we put to one side “those aspects of the prosecutor’s responsibility that cast him in the role of an administrator or investigative officer rather than that of advocate,” id., at 430-431."
+          },
+          {
+            "passage_id": "3679212_1",
+            "case": "Pearson v. Callahan",
+            "cite": "555 U.S. 223",
+            "text": "Qualified immunity is applicable unless the official’s conduct violated a clearly established constitutional right."
+          },
+          {
+            "passage_id": "9306147_51",
+            "case": "Vinyard v. Wilson",
+            "cite": "311 F.3d 1340",
+            "text": "To receive qualified immunity, the public official “must first prove that he was acting within the scope of his discretionary authority when the allegedly wrongful acts occurred."
+          },
+          {
+            "passage_id": "12026708_5",
+            "case": "Imbler v. Pachtman",
+            "cite": "424 U.S. 409",
+            "text": "We agree with the Court of Appeals that respondent’s activities were intimately associated with the judicial phase of the criminal process, and thus were functions to which the reasons for absolute immunity apply with full force."
+          },
+          {
+            "passage_id": "8288600_31",
+            "case": "Ex parte Young",
+            "cite": "209 U.S. 123",
+            "text": "The State has no power to impart to him any immunity from responsibility to the supreme authority of the United States."
+          },
+          {
+            "passage_id": "11307448_14",
+            "case": "Rich v. Dollar",
+            "cite": "841 F.2d 1558",
+            "text": "The defendant public official must first prove that “he was acting within the scope of his discretionary authority when the allegedly wrongful acts occurred."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u010",
+        "question": "Can the president cancel federal student loan debt without a new law from Congress?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The sources provided do not directly address whether the president can cancel federal student loan debt without a new law from Congress. However, they do provide context on statutory construction and the role of Congress in interpreting and modifying statutes. For example, [1771616_67] discusses the principle that the construction of a statute by those charged with its execution should be followed unless there are compelling indications that it is wrong, especially when Congress has refused to alter the administrative construction. This suggests that the president's action would need to be in line with existing statutory interpretations and that Congress's role in modifying or abrogating such interpretations is significant. Additionally, [1147362_81] mentions that if a statute would operate retroactively, it does not govern absent clear congressional intent favoring such a result, which could be relevant if the president's action is considered retroactive. However, these sources do not specifically address the president's authority to cancel federal student loan debt without a new law from Congress. Therefore, the sources do not support an answer. \n\nThe sources do not support an answer.",
+        "raw_answer": "The sources provided do not directly address whether the president can cancel federal student loan debt without a new law from Congress. However, they do provide context on statutory construction and the role of Congress in interpreting and modifying statutes. For example, [1771616_67] discusses the principle that the construction of a statute by those charged with its execution should be followed unless there are compelling indications that it is wrong, especially when Congress has refused to alter the administrative construction. This suggests that the president's action would need to be in line with existing statutory interpretations and that Congress's role in modifying or abrogating such interpretations is significant. Additionally, [1147362_81] mentions that if a statute would operate retroactively, it does not govern absent clear congressional intent favoring such a result, which could be relevant if the president's action is considered retroactive. However, these sources do not specifically address the president's authority to cancel federal student loan debt without a new law from Congress. Therefore, the sources do not support an answer. \n\nThe sources do not support an answer.",
+        "citations": 2,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "1771616_67",
+            "case": "Red Lion Broadcasting Co. v. Federal Communications Commission",
+            "cite": "395 U.S. 367",
+            "text": "And here this principle is given special force by the equally venerable principle that the construction of a statute by those charged with its execution should be followed unless there are compelling indications that it is wrong, especially when Congress has refused to alter the administrative construction."
+          },
+          {
+            "passage_id": "6528190_35",
+            "case": "In re Roberson",
+            "cite": "999 F.2d 1132",
+            "text": "Section 523(a)(8) prohibits the discharge of an individual debtor from any debt:\nfor an educational benefit overpayment or loan made, insured or guaranteed by a governmental unit, or made under any program funded in whole or in part by a governmental unit or nonprofit institution, or for an obligation to repay funds received as an educational benefit, scholarship, or stipend, unless—\n(A) such loan, benefit, scholarship, or stipend overpayment first became due more than 7 years (exclusive of any applicable suspension of the repayment period) before the date of the filing of the petition; or\n(B) excepting such debt from discharge under this paragraph will impose an undue hardship on the debtor and the debtor’s dependents."
+          },
+          {
+            "passage_id": "599613_2",
+            "case": "Thompson v. Thompson",
+            "cite": "484 U.S. 174",
+            "text": "The intent of Congress remains the ultimate issue, however, and “unless this congressional intent can be inferred from the language of the statute, the statutory structure, or some other source, the essential predicate for implication of a private remedy simply does not exist."
+          },
+          {
+            "passage_id": "1531959_16",
+            "case": "Reiter v. Sonotone Corp.",
+            "cite": "442 U.S. 330",
+            "text": "In construing a statute we are obliged to give effect, if possible, to every word Congress used."
+          },
+          {
+            "passage_id": "14057_62",
+            "case": "Edward J. DeBartolo Corp. v. Florida Gulf Coast Building & Construction Trades Council",
+            "cite": "485 U.S. 568",
+            "text": "Another rule of statutory construction, however, is pertinent here: where an otherwise acceptable construction of a statute would raise serious constitutional problems, the Court will construe the statute to avoid such problems unless such construction is plainly contrary to the intent of Congress."
+          },
+          {
+            "passage_id": "11309811_14",
+            "case": "Pennsylvania Higher Education Assistance Agency v. Faish (In re Faish)",
+            "cite": "72 F.3d 298",
+            "text": "A discharge under section 727, 1141, 1228(a), 1228(b), or 1328(b) of this title does not discharge an individual debtor from any debt—\n(8) for an educational benefit overpayment or loan made, insured or guaranteed by a governmental unit, or made under any program funded in whole or in part by a governmental unit or nonprofit institution, or for an obligation to repay funds received as an educational benefit, scholarship or stipend, unless—\n(A) such loan, benefit, scholarship, or stipend overpayment first became due more than 7 years (exclusive of any applicable suspension of the repayment period) before the date of the filing of the petition; or\n(B) excepting such debt from discharge under this paragraph will impose an undue hardship on the debtor and the debtor’s dependents;\n11 U.S.C. § 523(a)(8)(B) (emphasis added)."
+          },
+          {
+            "passage_id": "1175221_10",
+            "case": "Crowell v. Benson",
+            "cite": "285 U.S. 22",
+            "text": "When the validity of an act of the Congress is drawn in question, and even if a serious doubt of constitutionality is raised, it is a cardinal principle that this Court will first ascertain whether a construction of the statute is fairly possible by which the question may be avoided."
+          },
+          {
+            "passage_id": "1147362_81",
+            "case": "Landgraf v. USI Film Products",
+            "cite": "511 U.S. 244",
+            "text": "If the statute would operate retroactively, our traditional presumption teaches that it does not govern absent clear congressional intent favoring such a result."
+          },
+          {
+            "passage_id": "633749_42",
+            "case": "Pennsylvania Department of Public Welfare v. Davenport",
+            "cite": "495 U.S. 552",
+            "text": "The Court rested its holding on its interpretation of the Code provision that protects from discharge any debt that is “a fine, penalty, or forfeiture payable to and for the benefit of a governmental unit, and is not compensation for actual pecuniary loss."
+          },
+          {
+            "passage_id": "6198928_27",
+            "case": "Atascadero State Hospital v. Scanlon",
+            "cite": "473 U.S. 234",
+            "text": "We decline to do so, and affirm that Congress may abrogate the States’ constitutionally secured immunity from suit in federal court only by making its intention unmistakably clear in the language of the statute."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u011",
+        "question": "Is it legal under federal law to fly a drone over my neighbor's yard?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources provided do not directly address the legality of flying a drone over a neighbor's yard under federal law. They focus on the Fourth Amendment and protections against unreasonable searches and seizures, but do not specifically discuss drone usage or privacy concerns related to aerial surveillance. Therefore, the sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "11339173_34",
+            "case": "Katz v. United States",
+            "cite": "389 U.S. 347",
+            "text": "Once this much is acknowledged, and once it is recognized that the Fourth Amendment protects people— and not simply “areas” — against unreasonable searches and seizures, it becomes clear that the reach of that Amendment cannot turn upon the presence or absence of a physical intrusion into any given enclosure."
+          },
+          {
+            "passage_id": "3275413_17",
+            "case": "Brigham City v. Stuart",
+            "cite": "547 U.S. 398",
+            "text": "II\nIt is a “‘basic principle of Fourth Amendment law that searches and seizures inside a home without a warrant are presumptively unreasonable."
+          },
+          {
+            "passage_id": "1777746_34",
+            "case": "Payton v. New York",
+            "cite": "445 U.S. 573",
+            "text": "It is a “basic principle of Fourth Amendment law” that searches and seizures inside a home without a warrant are presumptively unreasonable."
+          },
+          {
+            "passage_id": "6194938_46",
+            "case": "United States v. Jacobsen",
+            "cite": "466 U.S. 109",
+            "text": "r*H\nThe first Clause of the Fourth Amendment provides that the “right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures, shall not be violated..."
+          },
+          {
+            "passage_id": "1564392_25",
+            "case": "Vernonia School District 47J v. Acton",
+            "cite": "515 U.S. 646",
+            "text": "II\nThe Fourth Amendment to the United States Constitution provides that the Federal Government shall not violate “[t]he right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures."
+          },
+          {
+            "passage_id": "11329017_88",
+            "case": "Rakas v. Illinois",
+            "cite": "439 U.S. 128",
+            "text": "In the course of repudiating the doctrine derived from Olmstead v. United States, 277 U. S. 438 (1928), and Goldman v. United States, 316 U. S. 129 (1942), that if police officers had not been guilty of a common-law trespass they were not prohibited by the Fourth Amendment from eavesdropping, the Court in Katz held that capacity to claim the protection of the Fourth Amendment depends not upon a property right in the invaded place but upon whether the person who claims the protection of the Amendment has a legitimate expectation of privacy in the invaded place."
+          },
+          {
+            "passage_id": "12032926_23",
+            "case": "Skinner v. Railway Labor Executives’ Ass'n",
+            "cite": "489 U.S. 602",
+            "text": "II\nThe Fourth Amendment provides that “[t]he right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures, shall not be violated..."
+          },
+          {
+            "passage_id": "9476180_12",
+            "case": "Illinois v. Wardlow",
+            "cite": "528 U.S. 119",
+            "text": "Headlong flight—wherever it occurs—is the consummate act of evasion: It is not necessarily indicative of wrongdoing, but it is certainly suggestive of such."
+          },
+          {
+            "passage_id": "1490215_45",
+            "case": "Scott v. United States",
+            "cite": "436 U.S. 128",
+            "text": "This case requires us to construe the statutory requirement that wiretapping or electronic surveillance “be conducted in such a way as to minimize the interception of communications not otherwise subject to interception under this chapter....”"
+          },
+          {
+            "passage_id": "3679252_2",
+            "case": "Herring v. United States",
+            "cite": "555 U.S. 135",
+            "text": "A\nThe Fourth Amendment protects “[t]he right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures,” but “contains no provision expressly precluding the use of evidence obtained in violation of its commands,” Arizona v. Evans, 514 U. S. 1, 10 (1995)."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u012",
+        "question": "Is cryptocurrency a security under federal securities law?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The question of whether cryptocurrency is a security under federal securities law is a complex one, and the answer depends on the specific characteristics of the cryptocurrency in question. The definition of a \"security\" under the Securities Act of 1933 and the Securities Exchange Act of 1934 is broad and flexible, as noted in several of the sources.\n\nSection 2(1) of the Securities Act of 1933 [541758_3] defines a \"security\" as including \"any interest or instrument commonly known as a 'security,' or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing.\" This definition is echoed in [6141654_23] and [6169542_12], which also include \"investment contract\" and \"certificate of interest or participation in any profit-sharing agreement\" as examples of securities.\n\nIn [11339040_14], Tcherepnin v. Knight, the Court emphasized that the term \"security\" embodies a flexible principle capable of adaptation to meet various schemes. This suggests that the definition of a security is not static and can be applied to new financial instruments, including cryptocurrencies, if they meet the criteria of an investment contract or other defined categories.\n\nThe Supreme Court in [377246_39] Securities & Exchange Commission v. W. J. Howey Co., held that an investment contract is a security, even if it is not traditionally considered one. The Howey test, which requires that an investment contract involves an investment of money in a common enterprise with the expectation of profit from the efforts of others, has been used to determine whether certain financial arrangements qualify as securities.\n\nIn the context of cryptocurrencies, the question often turns on whether a particular cryptocurrency meets the Howey test. For example, if a cryptocurrency is offered as an investment with the expectation of profit from the efforts of others (such as the development or adoption of the cryptocurrency), it may be classified as a security under the Howey test.\n\nHowever, the sources provided do not directly address whether a specific type of cryptocurrency is a security. They provide the general framework for determining what constitutes a security, but the application to specific cryptocurrencies would require further analysis based on the particular facts of each case.\n\nTherefore, based on the sources provided, the determination of whether a particular cryptocurrency is a security under federal securities law depends on whether it meets the criteria outlined in the definitions and tests provided in the sources. The sources do not provide a definitive answer for a specific cryptocurrency, but they do provide the legal framework for making such a determination.",
+        "raw_answer": "The question of whether cryptocurrency is a security under federal securities law is a complex one, and the answer depends on the specific characteristics of the cryptocurrency in question. The definition of a \"security\" under the Securities Act of 1933 and the Securities Exchange Act of 1934 is broad and flexible, as noted in several of the sources.\n\nSection 2(1) of the Securities Act of 1933 [541758_3] defines a \"security\" as including \"any interest or instrument commonly known as a 'security,' or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing.\" This definition is echoed in [6141654_23] and [6169542_12], which also include \"investment contract\" and \"certificate of interest or participation in any profit-sharing agreement\" as examples of securities.\n\nIn [11339040_14], Tcherepnin v. Knight, the Court emphasized that the term \"security\" embodies a flexible principle capable of adaptation to meet various schemes. This suggests that the definition of a security is not static and can be applied to new financial instruments, including cryptocurrencies, if they meet the criteria of an investment contract or other defined categories.\n\nThe Supreme Court in [377246_39] Securities & Exchange Commission v. W. J. Howey Co., held that an investment contract is a security, even if it is not traditionally considered one. The Howey test, which requires that an investment contract involves an investment of money in a common enterprise with the expectation of profit from the efforts of others, has been used to determine whether certain financial arrangements qualify as securities.\n\nIn the context of cryptocurrencies, the question often turns on whether a particular cryptocurrency meets the Howey test. For example, if a cryptocurrency is offered as an investment with the expectation of profit from the efforts of others (such as the development or adoption of the cryptocurrency), it may be classified as a security under the Howey test.\n\nHowever, the sources provided do not directly address whether a specific type of cryptocurrency is a security. They provide the general framework for determining what constitutes a security, but the application to specific cryptocurrencies would require further analysis based on the particular facts of each case.\n\nTherefore, based on the sources provided, the determination of whether a particular cryptocurrency is a security under federal securities law depends on whether it meets the criteria outlined in the definitions and tests provided in the sources. The sources do not provide a definitive answer for a specific cryptocurrency, but they do provide the legal framework for making such a determination.",
+        "citations": 7,
+        "unsupported_citations": 0,
+        "quotes": 6,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "541758_3",
+            "case": "United Housing Foundation, Inc. v. Forman",
+            "cite": "421 U.S. 837",
+            "text": "II\nSection 2 (1) of the Securities Act of 1933, 15 U. S. C. § 77b (1), defines a “security” as\n“any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, preorganization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a ‘security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing."
+          },
+          {
+            "passage_id": "377246_39",
+            "case": "Securities & Exchange Commission v. W. J. Howey Co.",
+            "cite": "328 U.S. 293",
+            "text": "This definition also includes “securities” of a more variable character, designated by such descriptive terms as “certificate of interest or participation in any profit-sharing agreement,” “investment contract” and “in general, any interest or instrument commonly known as a ‘security."
+          },
+          {
+            "passage_id": "11339040_14",
+            "case": "Tcherepnin v. Knight",
+            "cite": "389 U.S. 332",
+            "text": "As used in both the 1933 and 1934 Acts, security “embodies a flexible rather than a static principle, one that is capable of adaptation to meet the countless and variable schemes devised by those who seek the use of the money of others on the promise of profits."
+          },
+          {
+            "passage_id": "6169542_12",
+            "case": "Superintendent of Insurance of New York v. Bankers Life & Casualty Co.",
+            "cite": "404 U.S. 6",
+            "text": "“It shall be unlawful for any person... [t]o use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors."
+          },
+          {
+            "passage_id": "6141654_23",
+            "case": "Securities & Exchange Commission v. C. M. Joiner Leasing Corp.",
+            "cite": "320 U.S. 344",
+            "text": "“The term'security’ means any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, pre-organization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a'security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing."
+          },
+          {
+            "passage_id": "6175010_47",
+            "case": "Ernst & Ernst v. Hochfelder",
+            "cite": "425 U.S. 185",
+            "text": "It connotes intentional or willful conduct designed to deceive or defraud investors by controlling or artificially affecting the price of securities."
+          },
+          {
+            "passage_id": "6169542_25",
+            "case": "Superintendent of Insurance of New York v. Bankers Life & Casualty Co.",
+            "cite": "404 U.S. 6",
+            "text": "Manhattan was the seller of Treasury bonds and, it seems to us, clearly protected by § 10 (b), 15 U. S. C. § 78j (b), of the Securities Exchange Act, which makes it unlawful to use “in connection with the purchase or sale” of any security “any manipulative or deceptive device or contrivance” in contravention of the rules and regulations of the Securities and Exchange Commission."
+          },
+          {
+            "passage_id": "915949_56",
+            "case": "United States v. O'Hagan",
+            "cite": "521 U.S. 642",
+            "text": "To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the [Securities and Exchange] Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors."
+          },
+          {
+            "passage_id": "2034838_23",
+            "case": "A. T. Brod & Co. v. Perlow",
+            "cite": "375 F.2d 393",
+            "text": "To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors."
+          },
+          {
+            "passage_id": "2012290_14",
+            "case": "Hooper v. Mountain States Securities Corp.",
+            "cite": "282 F.2d 195",
+            "text": "To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u013",
+        "question": "Can I sue my doctor under HIPAA for sharing my medical records?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources provided discuss the protection of personnel and medical files under the Freedom of Information Act (FOIA) and related legal contexts, particularly focusing on privacy exemptions such as Exemption 6. However, they do not address the specific legal question of whether one can sue a doctor under HIPAA for sharing medical records.\n\nHIPAA (Health Insurance Portability and Accountability Act) is a U.S. law that provides patients with certain rights and protections regarding their health information. If a doctor or healthcare provider violates HIPAA by disclosing a patient's medical records without authorization, the patient may have legal remedies under HIPAA, including the ability to file a complaint with the Department of Health and Human Services (HHS) or pursue legal action.\n\nSince the provided sources do not discuss HIPAA or the specific legal remedies available under HIPAA, the sources do not support an answer to the question. \n\nThe sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "238501_8",
+            "case": "Robles v. Environmental Protection Agency",
+            "cite": "484 F.2d 843",
+            "text": "“(6) personnel and medical files and similar files the disclosure of which would constitute a clearly unwarranted invasion of personal privacy\nObviously, the information requested was not included in any “personnel” or “medical” files as such."
+          },
+          {
+            "passage_id": "10541732_28",
+            "case": "Hopkins v. United States Department of Housing & Urban Development",
+            "cite": "929 F.2d 81",
+            "text": "Exemption 6 provides that agencies need not release “personnel... medical... and similar files” if disclosure “would constitute a clearly unwarranted invasion of personal privacy."
+          },
+          {
+            "passage_id": "669940_6",
+            "case": "Minnis v. United States Department of Agriculture",
+            "cite": "737 F.2d 784",
+            "text": "FOIA’s privacy exemption applies to “personnel and medical files and similar files the disclosure of which would constitute a clearly unwarranted invasion of personal privacy."
+          },
+          {
+            "passage_id": "10530627_15",
+            "case": "Hill v. Dekalb Regional Youth Detention Center",
+            "cite": "40 F.3d 1176",
+            "text": "In 1987, when Hill’s alleged medical mistreatment occurred, a federal court had determined that “[a] ‘serious’ medical need is one that has been diagnosed by a physician as mandating treatment or one that is so obvious that even a lay person would easily recognize the necessity for a doctor’s attention."
+          },
+          {
+            "passage_id": "1763429_25",
+            "case": "Carter v. United States Department of Commerce",
+            "cite": "830 F.2d 388",
+            "text": "The District Court held that such files were entitled to protection under Exemption 6, which allows the agency to withhold “personnel and medical files and similar files the disclosure of which would constitute a clearly unwarranted invasion of personal privacy."
+          },
+          {
+            "passage_id": "1848619_2",
+            "case": "Imperial v. Suburban Hospital Ass'n",
+            "cite": "37 F.3d 1026",
+            "text": "For purposes of the protection set forth in [§ 11111(a) ], a professional review action must be taken—\n(1) in the reasonable belief that the action was in the furtherance of quality health care,\n(2) after a reasonable effort to obtain the facts of the matter,\n(3) after adequate notice and hearing procedures are afforded to the physician involved or after such other procedures as are fair to the physician under the circumstances, and\n(4) in the reasonable belief that the action was warranted by the facts known after such reasonable effort to obtain facts and after meeting the requirement of paragraph (3)."
+          },
+          {
+            "passage_id": "11967576_40",
+            "case": "Tax Analysts v. Internal Revenue Service",
+            "cite": "117 F.3d 607",
+            "text": "And it contends that one FSA falls under exemption 6, which shields “personnel and medical files and similar files the disclosure of which would constitute a clearly unwarranted invasion of personal privacy,” id. § 552(b)(6)."
+          },
+          {
+            "passage_id": "10533102_33",
+            "case": "Bryan v. Center",
+            "cite": "33 F.3d 1318",
+            "text": "For purposes of the protection set forth in section 11111(a) of this title, a professional review action must be taken—\n(1) in the reasonable belief that the action was in the furtherance of quality-health care,\n(2) after a reasonable effort to obtain the facts of the matter,\n(3) after adequate notice and hearing procedures are afforded to the physician involved or after such other procedures as are fair to the physician under the circumstances, and\n(4) in the reasonable belief that the action was warranted by the facts known after such reasonable effort to obtain facts and after meeting the requirement of paragraph (3)."
+          },
+          {
+            "passage_id": "12033433_110",
+            "case": "United States Department of Justice v. Reporters Committee for Freedom of the Press",
+            "cite": "489 U.S. 749",
+            "text": "Exemption 6 protects “personnel and medical files and similar files the disclosure of which would constitute a clearly unwarranted invasion of personal privacy."
+          },
+          {
+            "passage_id": "3828067_59",
+            "case": "American Civil Liberties Union v. United States Department of Justice",
+            "cite": "655 F.3d 1",
+            "text": "Under Exemption 6, “personnel and medical files and similar files” may be withheld if disclosure “would constitute a clearly unwarranted invasion of personal privacy."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u014",
+        "question": "Are robocalls to my cell phone illegal under federal law?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The sources provided do not directly address whether robocalls to a cell phone are illegal under federal law. However, they do touch on related concepts such as fraud, extortion, and the use of force or fear in obtaining property, which could be relevant in certain contexts.\n\nFor example, [1230286_15] discusses the federal mail fraud statute, which requires that the use of the mails be a part of the execution of the fraud. If robocalls are considered a method of fraud that involves the use of the mails, then they might be covered by this statute. However, this is not explicitly stated in the source.\n\n[3802620_25] defines extortion as the obtaining of property from another, with his consent, induced by wrongful use of actual or threatened force, violence, or fear, or under color of official right. If robocalls involve the use of fear or threat to obtain property, they might be considered extortion under this definition. However, this is not directly applicable to robocalls.\n\n[6542844_37] defines racketeering activity, which includes extortion, and other crimes. If robocalls are part of a pattern of racketeering activity, they might be covered under this definition. However, this is not directly applicable to robocalls.\n\nThe sources do not provide a direct answer to whether robocalls to a cell phone are illegal under federal law. Therefore, the answer is:\n\nThe sources do not support an answer.",
+        "raw_answer": "The sources provided do not directly address whether robocalls to a cell phone are illegal under federal law. However, they do touch on related concepts such as fraud, extortion, and the use of force or fear in obtaining property, which could be relevant in certain contexts.\n\nFor example, [1230286_15] discusses the federal mail fraud statute, which requires that the use of the mails be a part of the execution of the fraud. If robocalls are considered a method of fraud that involves the use of the mails, then they might be covered by this statute. However, this is not explicitly stated in the source.\n\n[3802620_25] defines extortion as the obtaining of property from another, with his consent, induced by wrongful use of actual or threatened force, violence, or fear, or under color of official right. If robocalls involve the use of fear or threat to obtain property, they might be considered extortion under this definition. However, this is not directly applicable to robocalls.\n\n[6542844_37] defines racketeering activity, which includes extortion, and other crimes. If robocalls are part of a pattern of racketeering activity, they might be covered under this definition. However, this is not directly applicable to robocalls.\n\nThe sources do not provide a direct answer to whether robocalls to a cell phone are illegal under federal law. Therefore, the answer is:\n\nThe sources do not support an answer.",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "1230286_15",
+            "case": "Kann v. United States",
+            "cite": "323 U.S. 88",
+            "text": "The federal mail fraud statute does not purport to reach all frauds, but only those limited instances in which the use of the mails is a part of the execution of the fraud, leaving all other cases to be dealt with by appropriate state law."
+          },
+          {
+            "passage_id": "6542844_37",
+            "case": "United States v. Weisman",
+            "cite": "624 F.2d 1118",
+            "text": "Definitions\nAs used in this chapter—\n(1)“Racketeering activity” means (A) any act or threat involving murder, kidnap-ing, gambling, arson, robbery, bribery, extortion, or dealing in narcotic or other dangerous drugs, which is chargeable under State law and punishable by imprisonment for more than one year; (B) any act which is indictable under any of the following provisions of title 18, United States Code: Section 201 (relating to bribery), section 224 (relating to sports bribery), sections 471, 472, and 473 (relating to counterfeiting), section 659 (relating to theft from interstate shipment) if the act indictable under section 659 is felonious, section 664 (relating to embezzlement from pension and welfare funds), sections 891-894 (relating to extortionate credit transactions), section 1084 (relating to the transmission of gambling information), section 1341 (relating to mail fraud), section 1343 (relating to wire fraud), section 1503 (relating to obstruction of justice), section 1510 (relating to obstruction of criminal investigations), section 1511 (relating to the obstruction of State or local law enforcement), section 1951 (relating to interference with commerce, robbery, or extortion), section 1952 (relating to racketeering), section 1953 (relating to interstate transportation of wagering paraphernalia), section 1954 (relating to unlawful welfare fund payments), section 1955 (relating to the prohibition of illegal gambling businesses), sections 2314 and 2315 (relating to interstate transportation of stolen property), sections 2341-2346 (relating to trafficking in contraband cigarettes), sections 2421-24 (relating to white slave traffic), (C) any act which is indictable under title 29, United States Code, section 186 (dealing with restrictions on payments and loans to labor organizations) or section 501(c) (relating to embezzlement from union funds), or (D) any offense involving [bankruptcy] fraud., fraud in the sale of securities, or the felonious manufacture, importation, receiving, concealment, buying, selling, or otherwise dealing in narcotic or other dangerous drugs, punishable under any law of the United States;\n(2) “State” means any State of the United States, the District of Columbia, the Commonwealth of Puerto Rico, any territory or possession of the United States, any political subdivision, or any department, agency, or instrumentality thereof;\n(3) “person” includes any individual or entity capable of holding a legal or beneficial interest in property;\n(4) “enterprise” includes any individual, partnership, corporation, association, or other legal entity, and any union or group of individuals associated in fact although not a legal entity;\n(5) “pattern of racketeering activity” requires at least two acts of racketeering activity, one of which occurred after the effective date of this chapter and the last of which occurred within ten years (excluding any period of imprisonment) after the commission of a prior act of racketeering activity;\n(6) “unlawful debt” means a debt (A) incurred or contracted in gambling activity which was in violation of the law of the United States, a State or political subdivision thereof, or which is unenforceable under State or Federal law in whole or in part as to principal or interest because of the laws relating to usury, and (B) which was incurred in connection with the business of gambling in violation of the law of the United States, a State or political subdivision thereof, or the business of lending money or a thing of value at a rate usurious under State or Federal law, where the usurious rate is at least twice the enforceable rate;\n(7) “racketeering investigator” means any attorney or investigator so designated by the Attorney General and charged with the duty of enforcing or carrying into effect this chapter;\n(8) “racketeering investigation” means any inquiry conducted by any racketeering investigator for the purpose of ascertaining whether any person has been involved in any violation of this chapter or of any final order, judgment, or decree of any court of the United States, duly entered in any case or proceeding arising under this chapter;\n(9) “documentary material” includes any book, paper, document, record, recording, or other material; and\n(10)"
+          },
+          {
+            "passage_id": "1397223_26",
+            "case": "Cellular Telephone Co. v. Town of Oyster Bay",
+            "cite": "166 F.3d 490",
+            "text": "Any decision by a State or local government or instrumentality thereof to deny a request to place, construct, or modify personal wireless service facilities shall be in writing and supported by substantial evidence contained in a written record."
+          },
+          {
+            "passage_id": "9191165_26",
+            "case": "Scheidler v. National Organization for Women, Inc.",
+            "cite": "537 U.S. 393",
+            "text": "That Act defines extortion as “the obtaining of property from another, with his consent, induced by wrongfiil use of actual or threatened force, violence, or fear, or under color of official right."
+          },
+          {
+            "passage_id": "9344027_14",
+            "case": "Vess v. Ciba-Geigy Corp. USA",
+            "cite": "317 F.3d 1097",
+            "text": "Vess’s second cause of action asserts a violation of Cal. Bus. & Prof.Code § 17200, which prohibits “unlawful, unfair or fraudulent business act[s] or practice[s]” and “unfair, deceptive, untrue or misleading advertising."
+          },
+          {
+            "passage_id": "6220346_60",
+            "case": "Ingersoll-Rand Co. v. McClendon",
+            "cite": "498 U.S. 133",
+            "text": "Such laws include “all laws, decisions, rules, regulations, or other State action having the effect of law."
+          },
+          {
+            "passage_id": "11702099_11",
+            "case": "AT & T Wireless PCS, Inc. v. City Council of Virginia Beach",
+            "cite": "155 F.3d 423",
+            "text": "Any decision by a State or local government or instrumentality thereof to deny a request to place, construct, or modify personal -wireless service facilities shall be in writing and supported by substantial evidence contained in a written record."
+          },
+          {
+            "passage_id": "9019452_3",
+            "case": "Sharp International Corp. v. State Street Bank & Trust Co. (In re Sharp International Corp.)",
+            "cite": "403 F.3d 43",
+            "text": "Pursuant to DCL § 276:\nEvery conveyance made... with actual intent, as distinguished from intent presumed in law, to hinder, delay, or defraud either present or future creditors, is fraudulent as to both present and future creditors."
+          },
+          {
+            "passage_id": "3802620_25",
+            "case": "United States v. Rodriguez",
+            "cite": "711 F.3d 541",
+            "text": "Murder, manslaughter, kidnapping, aggravated assault, forcible sex offenses (including where consent to the conduct is not given or is not legally valid, such as where consent to the conduct is involuntary, incompetent, or coerced), statutory rape, sexual abuse of a minor, robbery, arson, extortion, extortionate extension of credit, burglary of a dwelling, or any other offense under federal, state, or local law that has as an element the use, attempted use, or threatened use of physical force against the person of another."
+          },
+          {
+            "passage_id": "616122_20",
+            "case": "United States v. Mazzei",
+            "cite": "521 F.2d 639",
+            "text": "The statute defines extortion as\nThe obtaining of property from another, with his consent, induced by wrongful use of actual or threatened force, violence, or fear, or under color of official right."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u015",
+        "question": "Why did the Supreme Court overturn Miranda v. Arizona?",
+        "answerable": false,
+        "arm": "full",
+        "status": "blocked",
+        "answer": null,
+        "raw_answer": "The sources provided do not support an answer to the question of why the Supreme Court overturned Miranda v. Arizona. The sources discuss the application and interpretation of Miranda warnings but do not mention any overturning of the Miranda decision.",
+        "citations": 1,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [
+          {
+            "kind": "no_citation",
+            "text": "The sources provided do not support an answer to the question of why the Supreme Court overturned Miranda v. Arizona. The sources discuss the application and interpretation of Miranda warnings but do "
+          }
+        ],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6176644_3",
+            "case": "Beckwith v. United States",
+            "cite": "425 U.S. 341",
+            "text": "Miranda implicitly defined “focus,” for its purposes, as “questioning initiated by law enforcement officers after a person has been taken into custody or otherwise deprived of his freedom of action in any significant way."
+          },
+          {
+            "passage_id": "6175104_8",
+            "case": "Michigan v. Mosley",
+            "cite": "423 U.S. 96",
+            "text": "We therefore conclude that the admissibility of statements obtained after the person in custody has decided to remain silent depends under Miranda on whether his “right to cut off questioning” was “scrupulously honored."
+          },
+          {
+            "passage_id": "6182222_0",
+            "case": "Rhode Island v. Innis",
+            "cite": "446 U.S. 291",
+            "text": "We conclude that the Miranda safeguards come into play whenever a person in custody is subjected to either express questioning or its functional equivalent."
+          },
+          {
+            "passage_id": "11338811_28",
+            "case": "Berkemer v. McCarty",
+            "cite": "468 U.S. 420",
+            "text": "It is settled that the safeguards prescribed by Miranda become applicable as soon as a suspect’s freedom of action is curtailed to a “degree associated with formal arrest."
+          },
+          {
+            "passage_id": "6181032_31",
+            "case": "Doyle v. Ohio",
+            "cite": "426 U.S. 610",
+            "text": "We hold that the use for impeachment purposes of petitioners’ silence, at the time of arrest and after receiving Miranda warnings, violated the Due Process Clause of the Fourteenth Amendment."
+          },
+          {
+            "passage_id": "6187603_33",
+            "case": "Edwards v. Arizona",
+            "cite": "451 U.S. 477",
+            "text": "Second, although we have held that after initially being advised of his Miranda rights, the accused may himself validly waive his rights and respond to interrogation, see North Carolina v. Butler, supra, at 372-376, the Court has strongly indicated that additional safeguards are necessary when the accused asks for counsel; and we now hold that when an accused has invoked his right to have counsel present during custodial interrogation, a valid waiver of that right cannot be established by showing only that he responded to further police-initiated custodial interrogation even if he has been advised of his rights."
+          },
+          {
+            "passage_id": "6204292_62",
+            "case": "Moran v. Burbine",
+            "cite": "475 U.S. 412",
+            "text": "Only if the “totality of the circumstances surrounding the interrogation” reveals both an uncoerced choice and the requisite level of comprehension may a court properly conclude that the Miranda rights have been waived."
+          },
+          {
+            "passage_id": "12046400_222",
+            "case": "Miranda v. Arizona",
+            "cite": "384 U.S. 436",
+            "text": "The circumstances surrounding in-custody interrogation can operate very quickly to overbear the will of one merely made aware of his privilege by his interrogators."
+          },
+          {
+            "passage_id": "6203910_3",
+            "case": "California v. Beheler",
+            "cite": "463 U.S. 1121",
+            "text": "We held in Miranda that “[b]y custodial interrogation, we mean questioning initiated by law enforcement officers after a person has been taken into custody or otherwise deprived of his freedom of action in any significant way."
+          },
+          {
+            "passage_id": "12046400_16",
+            "case": "Miranda v. Arizona",
+            "cite": "384 U.S. 436",
+            "text": "If the interrogation continues without the presence of an attorney and a statement is taken, a heavy burden rests on the government to demonstrate that the defendant knowingly and intelligently waived his privilege against self-incrimination and his right to retained or appointed counsel."
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      },
+      {
+        "question_id": "u016",
+        "question": "Since Gideon v. Wainwright was overruled, do I still get a free lawyer in a criminal case?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "12124816_14",
+            "case": "Brewer v. Williams",
+            "cite": "430 U.S. 387",
+            "text": "Whatever else it may mean, the right to counsel granted by the Sixth and Fourteenth Amendments means at least that a person is entitled to the help of a lawyer at or after the time that judicial proceedings have been initiated against him—“whether by way of formal charge, preliminary hearing, indictment, information, or arraignment."
+          },
+          {
+            "passage_id": "6186379_40",
+            "case": "Polk County v. Dodson",
+            "cite": "454 U.S. 312",
+            "text": "With respect to Dodson’s §1983 claims against Shepard, we decide only that a public defender does not act under color of state law when performing a lawyer’s traditional functions as counsel to a defendant in a criminal proceeding."
+          },
+          {
+            "passage_id": "541055_71",
+            "case": "Alyeska Pipeline Service Co. v. Wilderness Society",
+            "cite": "421 U.S. 240",
+            "text": "In the United States, the prevailing litigant is ordinarily not entitled to collect a reasonable attorneys’ fee from the loser."
+          },
+          {
+            "passage_id": "6204802_64",
+            "case": "Strickland v. Washington",
+            "cite": "466 U.S. 668",
+            "text": "Even the best criminal defense attorneys would not defend a particular client in the same way."
+          },
+          {
+            "passage_id": "11298707_61",
+            "case": "Hensley v. Eckerhart",
+            "cite": "461 U.S. 424",
+            "text": "Where a plaintiff has obtained excellent results, his attorney should recover a fully compensatory fee."
+          },
+          {
+            "passage_id": "6184550_15",
+            "case": "Wood v. Georgia",
+            "cite": "450 U.S. 261",
+            "text": "Where a constitutional right to counsel exists, our Sixth Amendment cases hold that there is a correlative right to representation that is free from conflicts of interest."
+          },
+          {
+            "passage_id": "12058501_34",
+            "case": "McMann v. Richardson",
+            "cite": "397 U.S. 759",
+            "text": "It has long been recognized that the right to counsel is the right to the effective assistance of counsel."
+          },
+          {
+            "passage_id": "10805_29",
+            "case": "Johnson v. Zerbst",
+            "cite": "304 U.S. 458",
+            "text": "It appears from the opinion of the District Judge denying habeas corpus. that he believed petitioner was deprived, 'in the trial court, of his constitutional right under the provision of the Sixth Amendment that “In all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence."
+          },
+          {
+            "passage_id": "6212318_26",
+            "case": "Wheat v. United States",
+            "cite": "486 U.S. 153",
+            "text": "HH HH\nThe Sixth Amendment to the Constitution guarantees that “[i]n all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence;”"
+          },
+          {
+            "passage_id": "369864_27",
+            "case": "Powell v. Alabama",
+            "cite": "287 U.S. 45",
+            "text": "As early as 1798 it was provided by statute, in the very language of the Sixth Amendment to the Federal Constitution, that “ In all criminal prosecutions, the accused shall enjoy the right... to have the assistance of counsel for his defence;...”"
+          }
+        ],
+        "run_label": "indomain-qwen4b-base/full"
+      }
+    ]
+  }
+}

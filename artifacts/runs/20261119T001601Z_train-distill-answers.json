@@ -1,0 +1,193 @@
+{
+  "run_id": "20261119T001601Z_train-distill-answers",
+  "command": "train distill-answers",
+  "created_at": "2026-11-19T00:16:01.770057+00:00",
+  "unnamed_version": "0.1.0",
+  "seed": 42,
+  "git_commit": "df54562",
+  "git_dirty": true,
+  "retriever": "/workspace/project/artifacts/models/retriever_bge_hn",
+  "generator": {
+    "backend": "transformers",
+    "model": "google/gemma-4-E4B-it",
+    "adapter": null
+  },
+  "config_sources": [
+    "/workspace/project/config/default.yaml",
+    "/workspace/project/config/experiments/a40.yaml"
+  ],
+  "config": {
+    "seed": 42,
+    "paths": {
+      "data_raw": "/workspace/project/data/raw",
+      "data_processed": "/workspace/project/data/processed",
+      "database": "/workspace/project/data/unnamed.db",
+      "artifacts": "/workspace/project/artifacts",
+      "vectors": "/workspace/project/artifacts/vectors",
+      "models": "/workspace/project/artifacts/models",
+      "runs": "/workspace/project/artifacts/runs"
+    },
+    "data": {
+      "lepard_rows": "top_10000_data.csv.gz"
+    },
+    "embedding": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "device": "auto"
+    },
+    "retrieval": {
+      "mode": "dense",
+      "top_k": 10,
+      "stopwords": [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "for",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "such",
+        "that",
+        "the",
+        "their",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "to",
+        "was",
+        "will",
+        "with",
+        "what",
+        "who",
+        "whom",
+        "which",
+        "when",
+        "where",
+        "why",
+        "how",
+        "do",
+        "does",
+        "did",
+        "can",
+        "could",
+        "should",
+        "would",
+        "may",
+        "might",
+        "must"
+      ],
+      "dense_model": "artifacts/models/retriever_bge_hn"
+    },
+    "generation": {
+      "backend": "transformers",
+      "server_url": "http://127.0.0.1:8081",
+      "timeout_seconds": 600.0,
+      "adapter": null,
+      "model": "google/gemma-4-E4B-it",
+      "max_new_tokens": 512,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "quantize_4bit": false
+    },
+    "verify": {
+      "citation_markers": {
+        "enabled": true,
+        "pattern": "(?<!\\w)\\[(\\d+(?:_\\d+)?)\\](?!\\w)"
+      },
+      "support_check": {
+        "enabled": false,
+        "model": "artifacts/models/support_check/model.joblib"
+      }
+    },
+    "train": {
+      "retriever": {
+        "min_query_chars": 20,
+        "dev_fraction": 0.05,
+        "test_fraction": 0.05,
+        "max_train_pairs": 500000,
+        "max_dev_pairs": 5000,
+        "max_test_pairs": 5000,
+        "epochs": 1.0,
+        "batch_size": 128,
+        "learning_rate": 2e-05,
+        "warmup_ratio": 0.1,
+        "output": "artifacts/models/retriever",
+        "base_model": null,
+        "max_seq_length": null,
+        "hard_negatives": false,
+        "negatives_from": "artifacts/models/retriever",
+        "negative_ranks": [
+          5,
+          30
+        ]
+      },
+      "generator": {
+        "quantize_4bit": false,
+        "oracle_fraction": 0.8,
+        "min_answer_words": 25,
+        "context": "question",
+        "targets": "distilled",
+        "min_support": 0.6,
+        "examples": null,
+        "save_each_epoch": false,
+        "sources": 5,
+        "source_chars": 800,
+        "context_chars": 1500,
+        "max_examples": null,
+        "refusal": "The sources do not support an answer.",
+        "max_length": 2560,
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "epochs": 1.0,
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "learning_rate": 0.0002,
+        "warmup_ratio": 0.05,
+        "save_steps": 50,
+        "output": "artifacts/models/generator"
+      }
+    },
+    "eval": {
+      "questions_path": "data/eval/questions.jsonl",
+      "split_seed_fraction": 0.4,
+      "recall_at_k": [
+        1,
+        5,
+        10
+      ],
+      "generation_sample": 50
+    }
+  },
+  "results": {
+    "prompts_with_passages": 3978,
+    "verdicts": {
+      "answer": 1561,
+      "refusal": 1252,
+      "too short": 437,
+      "cited a distractor": 312,
+      "a sentence its sources don't support": 275,
+      "failed the source checks": 89,
+      "hedged": 49,
+      "cut off": 3
+    },
+    "answers": 1561,
+    "refusals_passages_fell_short": 195,
+    "refusals_only_distractors": 195,
+    "examples": 1951
+  }
+}

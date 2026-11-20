@@ -27,7 +27,29 @@ from unnamed.rag.results import CaseSummary, SearchResult
 from unnamed.verify.checks import check_answer, prose_word_count
 from unnamed.verify.support import split_sentences
 
+# Gemma 4's end of turn, for a tokenizer whose template can't be asked (the test fake).
 _TURN_END = "<turn|>\n"
+_MARKER = "Q7xANSWERx7Q"
+
+
+def turn_end(tokenizer: Any) -> str:
+    """What the chat template writes after an answer, so the model learns to stop.
+
+    Gemma 4 ends a turn with ``<turn|>``, Qwen with ``<|im_end|>``. Rendering a short
+    chat and taking what follows the answer gets it right for either.
+    """
+    from unnamed.rag.generate import chat_text
+
+    try:
+        text = chat_text(
+            tokenizer,
+            [{"role": "user", "content": "Q"}, {"role": "assistant", "content": _MARKER}],
+            add_generation_prompt=False,
+        )
+    except Exception:
+        return _TURN_END
+    _, found, after = text.rpartition(_MARKER)
+    return after if found and after.strip() else _TURN_END
 
 def _excerpt(short_citation: str) -> str:
     """CLERC writes these as ``<citation>\\n\\n<excerpt>``."""
@@ -95,11 +117,18 @@ def build_sources(
     rng: random.Random,
     *,
     answerable: bool,
+    similar: list[str] | None = None,
+    hard_ids: list[str] | None = None,
 ) -> tuple[list[SearchResult], dict[str, str]]:
     """The sources one example shows, shuffled, and each real citation's source id.
 
     An answerable example shows excerpts of the cases its paragraph cites, filled up
     with distractors. An unanswerable one shows only distractors.
+
+    With ``similar`` (passages most like the question, from other cases, best first),
+    each distractor slot takes the next of them with chance ``cfg.hard_distractors``.
+    Their source ids are added to ``hard_ids``. Without it, the random draws are the
+    same as before, so earlier training files can be rebuilt exactly.
     """
     sources: list[SearchResult] = []
     marked: dict[str, str] = {}
@@ -124,8 +153,14 @@ def build_sources(
         for (cite, _), short in list(pairs)[: cfg.sources]:
             excerpt = _window(_excerpt(short), row["gold_text"], cfg.source_chars)
             add_source(cite, _case_name_for(cite, row["gold_text"]), excerpt)
-    while len(sources) < cfg.sources and distractor_pool:
-        add_source(None, None, rng.choice(distractor_pool)[: cfg.source_chars])
+    hard = list(similar or [])
+    while len(sources) < cfg.sources and (distractor_pool or hard):
+        if hard and (not distractor_pool or rng.random() < cfg.hard_distractors):
+            add_source(None, None, hard.pop(0)[: cfg.source_chars])
+            if hard_ids is not None:
+                hard_ids.append(sources[-1].passage_id)
+        else:
+            add_source(None, None, rng.choice(distractor_pool)[: cfg.source_chars])
     rng.shuffle(sources)
     return sources, marked
 
@@ -227,17 +262,18 @@ def prepare_examples(
 
 
 def encode_example(
-    tokenizer: Any, example: dict[str, Any], max_length: int
+    tokenizer: Any, example: dict[str, Any], max_length: int, end: str | None = None
 ) -> dict[str, list[int]] | None:
     """Tokenize so loss covers only the answer. An example too long to fit is skipped,
     because cutting it could remove the instructions or the sources it relies on."""
-    prompt = tokenizer.apply_chat_template(
-        [{"role": "user", "content": example["prompt"]}],
-        tokenize=False,
-        add_generation_prompt=True,
+    from unnamed.rag.generate import chat_text
+
+    prompt = chat_text(
+        tokenizer, [{"role": "user", "content": example["prompt"]}], add_generation_prompt=True
     )
+    ending = end or turn_end(tokenizer)
     prompt_ids = tokenizer(prompt, add_special_tokens=False)["input_ids"]
-    answer_ids = tokenizer(example["completion"] + _TURN_END, add_special_tokens=False)["input_ids"]
+    answer_ids = tokenizer(example["completion"] + ending, add_special_tokens=False)["input_ids"]
     if len(prompt_ids) + len(answer_ids) > max_length:
         return None
     return {
@@ -268,15 +304,34 @@ class PadCollator:
         }
 
 
+# Gemma 4 has vision and audio parts with their own attention, kept frozen; a text-only
+# model (Qwen, Gemma 3) has only the one.
+_MULTIMODAL_TARGETS = r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj)"
+_TEXT_TARGETS = r".*self_attn\.(q_proj|k_proj|v_proj|o_proj)"
+# Every linear layer of the text model: attention and MLP (report Appendix A).
+_MULTIMODAL_ALL = (
+    r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)"
+)
+_TEXT_ALL = r".*(self_attn|mlp)\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)"
+
+
+def lora_targets(model: Any, layers: str = "attention") -> str:
+    names = (name for name, _ in model.named_modules())
+    multimodal = any("language_model" in name for name in names)
+    if layers == "all":
+        return _MULTIMODAL_ALL if multimodal else _TEXT_ALL
+    return _MULTIMODAL_TARGETS if multimodal else _TEXT_TARGETS
+
+
 def attach_lora(model: Any, cfg: GeneratorTrainConfig) -> Any:
-    """Add LoRA to the text model only. Gemma 4's vision and audio parts stay untouched."""
+    """Add LoRA to the text model: attention only, or every linear layer."""
     from peft import LoraConfig, get_peft_model
 
     lora = LoraConfig(
         r=cfg.lora_r,
         lora_alpha=cfg.lora_alpha,
         lora_dropout=cfg.lora_dropout,
-        target_modules=r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj)",
+        target_modules=lora_targets(model, cfg.lora_layers),
         task_type="CAUSAL_LM",
     )
     return get_peft_model(model, lora)
@@ -316,9 +371,10 @@ def train_generator(
     import torch
     from transformers import Trainer, TrainingArguments
 
+    end = turn_end(tokenizer)
     with examples_path.open(encoding="utf-8") as handle:
         all_encoded = [
-            encode_example(tokenizer, json.loads(line), cfg.max_length) for line in handle
+            encode_example(tokenizer, json.loads(line), cfg.max_length, end) for line in handle
         ]
     encoded = [example for example in all_encoded if example is not None]
     if not encoded:
@@ -336,9 +392,10 @@ def train_generator(
         gradient_checkpointing_kwargs={"use_reentrant": False},
         bf16=torch.cuda.is_available() and torch.cuda.is_bf16_supported(),
         seed=seed,
-        save_strategy="steps",
+        # Saving every epoch keeps each one, so the best can be chosen on dev questions.
+        save_strategy="epoch" if cfg.save_each_epoch else "steps",
         save_steps=cfg.save_steps,
-        save_total_limit=2,
+        save_total_limit=None if cfg.save_each_epoch else 2,
         logging_steps=20,
         remove_unused_columns=False,
         report_to="none",

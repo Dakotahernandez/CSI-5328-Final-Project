@@ -41,6 +41,15 @@ Each retriever is scored on the same 5,000 queries; the interval is Wilson's. Tw
 | `20261108T192839Z_train-generator` | Gemma 4 E4B LoRA v2 | 2,010 examples | 1.064 |
 | `20261108T213926Z_train-generator` | Gemma 4 E4B LoRA v3 | 2,010 examples | 1.151 |
 | `20261111T192156Z_train-generator` | Gemma 4 E4B LoRA v4 | 1,115 examples | 0.058 |
+| `20261119T003304Z-pod4_train-generator` | Gemma 4 E4B LoRA v5 | 1,951 examples | 0.541 |
+| `20261119T003414Z-pod3_train-generator` | Gemma 4 E4B LoRA v6 | 1,951 examples | 0.385 |
+| `20261119T003844Z-pod2_train-generator` | Gemma 4 E4B LoRA v7 | 1,951 examples | 0.341 |
+| `20261119T012007Z_train-generator` | Gemma 4 E4B LoRA v8 | 1,951 examples | 0.207 |
+| `20261119T194510Z_train-generator` | Gemma 4 E4B LoRA v9 | 1,951 examples | 0.305 |
+| `20261119T203038Z_train-generator` | Gemma 4 E4B LoRA v10 | 1,951 examples | 0.350 |
+| `20261119T204324Z_train-generator` | Gemma 4 E4B LoRA v11 | 1,781 examples | 0.315 |
+| `20261119T210825Z_train-generator` | Gemma 4 E4B LoRA v12 | 1,781 examples | 0.359 |
+| `20261120T033259Z_train-generator` | Gemma 4 E4B LoRA v13 | 1,951 examples | 0.276 |
 
 **Answers** (automatic measures; wrong claims come from hand-judging)
 
@@ -80,10 +89,86 @@ Each retriever is scored on the same 5,000 queries; the interval is Wilson's. Tw
 | nearmiss-v4-trained (answer's cases removed) | test | full | 22/4/0 | 85% (66–94) | – | 0% | 0% | 0% |
 | indomain-v4-trained (in-domain unanswerable) | test | rag | 3/13/0 | – | 81% (57–93) | 0% | 0% | – |
 | indomain-v4-trained (in-domain unanswerable) | test | full | 3/13/0 | – | 81% (57–93) | 0% | 0% | – |
+| dev-qwen0.6b-base | dev | full | 0/23/0 | 0% (0–18) | 100% (61–100) | – | – | 94% |
+| qwen0.6b-base | test | full | 0/33/1 | 0% (0–13) | 100% (68–100) | – | – | 100% |
+| dev-qwen1.7b-base | dev | full | 12/11/0 | 71% (47–87) | 100% (61–100) | 0% | 0% | 94% |
+| nearmiss-qwen0.6b-base (answer's cases removed) | test | full | 0/25/1 | 0% (0–13) | – | – | – | 0% |
+| dev-smol360m-base | dev | full | 0/0/23 | 0% (0–18) | 100% (61–100) | – | – | 94% |
+| indomain-qwen0.6b-base (in-domain unanswerable) | test | full | 1/15/0 | – | 94% (72–99) | 0% | 0% | – |
+| smol360m-base | test | full | 1/1/32 | 0% (0–13) | 88% (53–98) | 0% | 0% | 100% |
+| qwen1.7b-base | test | full | 21/10/3 | 81% (62–91) | 100% (68–100) | 0% | 0% | 100% |
+| nearmiss-smol360m-base (answer's cases removed) | test | full | 0/0/26 | 0% (0–13) | – | 2% | – | 0% |
+| indomain-smol360m-base (in-domain unanswerable) | test | full | 0/2/14 | – | 100% (81–100) | 20% | – | – |
+| nearmiss-qwen1.7b-base (answer's cases removed) | test | full | 18/7/1 | 69% (50–83) | – | 1% | 0% | 0% |
+| indomain-qwen1.7b-base (in-domain unanswerable) | test | full | 6/8/2 | – | 62% (39–82) | 1% | 0% | – |
+| dev-e2b-base | dev | full | 14/4/5 | 82% (59–94) | 100% (61–100) | 0% | 0% | 94% |
+| e2b-base | test | full | 24/5/5 | 88% (71–96) | 88% (53–98) | 0% | 0% | 100% |
+| nearmiss-e2b-base (answer's cases removed) | test | full | 21/3/2 | 81% (62–91) | – | 0% | 0% | 0% |
+| indomain-e2b-base (in-domain unanswerable) | test | full | 4/1/11 | – | 75% (51–90) | 4% | 0% | – |
+| dev-smol360m-e1 | dev | full | 16/6/1 | 76% (53–90) | 50% (19–81) | 0% | 0% | 94% |
+| dev-smol360m-e2 | dev | full | 14/7/2 | 71% (47–87) | 67% (30–90) | 0% | 0% | 94% |
+| dev-qwen0.6b-e1 | dev | full | 19/3/1 | 94% (73–99) | 50% (19–81) | 1% | 0% | 94% |
+| smol360m-trained | test | full | 24/8/2 | 81% (62–91) | 62% (31–86) | 3% | 0% | 100% |
+| dev-qwen0.6b-e2 | dev | full | 15/6/2 | 88% (66–97) | 100% (61–100) | 3% | 0% | 94% |
+| nearmiss-smol360m-trained (answer's cases removed) | test | full | 20/6/0 | 77% (58–89) | – | 0% | 0% | 0% |
+| dev-qwen1.7b-e1 | dev | full | 17/5/1 | 94% (73–99) | 83% (44–97) | 0% | 0% | 94% |
+| qwen0.6b-trained | test | full | 23/8/3 | 85% (66–94) | 88% (53–98) | 2% | 0% | 100% |
+| indomain-smol360m-trained (in-domain unanswerable) | test | full | 9/6/1 | – | 44% (23–67) | 0% | 0% | – |
+| dev-qwen1.7b-e2 | dev | full | 18/5/0 | 100% (82–100) | 83% (44–97) | 0% | 0% | 94% |
+| nearmiss-qwen0.6b-trained (answer's cases removed) | test | full | 21/3/2 | 81% (62–91) | – | 1% | 0% | 0% |
+| indomain-qwen0.6b-trained (in-domain unanswerable) | test | full | 11/5/0 | – | 31% (14–56) | 0% | 0% | – |
+| qwen1.7b-trained | test | full | 26/8/0 | 100% (87–100) | 100% (68–100) | 0% | 0% | 100% |
+| nearmiss-qwen1.7b-trained (answer's cases removed) | test | full | 24/1/1 | 92% (76–98) | – | 1% | 0% | 0% |
+| indomain-qwen1.7b-trained (in-domain unanswerable) | test | full | 6/10/0 | – | 62% (39–82) | 0% | 0% | – |
+| dev-e2b-e1 | dev | full | 15/8/0 | 88% (66–97) | 100% (61–100) | 0% | 0% | 94% |
+| dev-e2b-e2 | dev | full | 15/8/0 | 88% (66–97) | 100% (61–100) | 0% | 0% | 94% |
+| e2b-trained | test | full | 23/10/1 | 88% (71–96) | 100% (68–100) | 0% | 0% | 100% |
+| nearmiss-e2b-trained (answer's cases removed) | test | full | 19/7/0 | 73% (54–86) | – | 0% | 0% | 0% |
+| indomain-e2b-trained (in-domain unanswerable) | test | full | 1/15/0 | – | 94% (72–99) | 0% | 0% | – |
+| dev-qwen1.7b-A-e1 | dev | full | 16/5/2 | 88% (66–97) | 83% (44–97) | 0% | 0% | 94% |
+| dev-qwen1.7b-A-e2 | dev | full | 16/5/2 | 88% (66–97) | 83% (44–97) | 3% | 0% | 94% |
+| qwen1.7b-A | test | full | 25/8/1 | 96% (81–99) | 100% (68–100) | 1% | 0% | 100% |
+| nearmiss-qwen1.7b-A (answer's cases removed) | test | full | 24/1/1 | 92% (76–98) | – | 1% | 0% | 0% |
+| indomain-qwen1.7b-A (in-domain unanswerable) | test | full | 6/10/0 | – | 62% (39–82) | 0% | 0% | – |
+| dev-qwen0.6b-A-e1 | dev | full | 17/5/1 | 94% (73–99) | 83% (44–97) | 1% | 0% | 94% |
+| dev-qwen0.6b-A-e2 | dev | full | 16/6/1 | 94% (73–99) | 100% (61–100) | 1% | 0% | 94% |
+| qwen0.6b-A | test | full | 23/7/4 | 85% (66–94) | 88% (53–98) | 3% | 0% | 100% |
+| nearmiss-qwen0.6b-A (answer's cases removed) | test | full | 24/2/0 | 92% (76–98) | – | 0% | 0% | 0% |
+| dev-qwen1.7b-B-e1 | dev | full | 15/8/0 | 88% (66–97) | 100% (61–100) | 0% | 0% | 94% |
+| indomain-qwen0.6b-A (in-domain unanswerable) | test | full | 12/4/0 | – | 25% (10–49) | 0% | 0% | – |
+| dev-qwen1.7b-B-e2 | dev | full | 18/5/0 | 100% (82–100) | 83% (44–97) | 0% | 0% | 94% |
+| qwen1.7b-B | test | full | 24/9/1 | 92% (76–98) | 100% (68–100) | 1% | 0% | 100% |
+| nearmiss-qwen1.7b-B (answer's cases removed) | test | full | 23/2/1 | 88% (71–96) | – | 1% | 0% | 0% |
+| indomain-qwen1.7b-B (in-domain unanswerable) | test | full | 7/9/0 | – | 56% (33–77) | 0% | 0% | – |
+| dev-qwen0.6b-B-e1 | dev | full | 16/7/0 | 88% (66–97) | 83% (44–97) | 0% | 0% | 94% |
+| dev-qwen0.6b-B-e2 | dev | full | 15/6/2 | 88% (66–97) | 100% (61–100) | 2% | 0% | 94% |
+| qwen0.6b-B | test | full | 25/8/1 | 92% (76–98) | 88% (53–98) | 0% | 0% | 100% |
+| nearmiss-qwen0.6b-B (answer's cases removed) | test | full | 23/3/0 | 88% (71–96) | – | 0% | 0% | 0% |
+| indomain-qwen0.6b-B (in-domain unanswerable) | test | full | 9/7/0 | – | 44% (23–67) | 0% | 0% | – |
+| dev-qwen1.7b-C | dev | full | 17/6/0 | 94% (73–99) | 83% (44–97) | 0% | 0% | 94% |
+| qwen1.7b-C | test | full | 23/8/3 | 85% (66–94) | 88% (53–98) | 1% | 0% | 100% |
+| nearmiss-qwen1.7b-C (answer's cases removed) | test | full | 23/2/1 | 88% (71–96) | – | 1% | 0% | 0% |
+| dev-qwen0.6b-C | dev | full | 17/6/0 | 100% (82–100) | 100% (61–100) | 0% | 0% | 94% |
+| indomain-qwen1.7b-C (in-domain unanswerable) | test | full | 7/9/0 | – | 56% (33–77) | 0% | 0% | – |
+| qwen0.6b-C | test | full | 27/6/1 | 96% (81–99) | 75% (41–93) | 0% | 0% | 100% |
+| nearmiss-qwen0.6b-C (answer's cases removed) | test | full | 23/1/2 | 88% (71–96) | – | 0% | 0% | 0% |
+| indomain-qwen0.6b-C (in-domain unanswerable) | test | full | 10/6/0 | – | 38% (18–61) | 0% | 0% | – |
+| dev-qwen4b-base | dev | full | 17/6/0 | 100% (82–100) | 100% (61–100) | 0% | 0% | 94% |
+| qwen4b-base | test | full | 25/5/4 | 92% (76–98) | 88% (53–98) | 0% | 0% | 100% |
+| nearmiss-qwen4b-base (answer's cases removed) | test | full | 22/1/3 | 85% (66–94) | – | 1% | 0% | 0% |
+| indomain-qwen4b-base (in-domain unanswerable) | test | full | 11/4/1 | – | 31% (14–56) | 0% | 0% | – |
+| dev-qwen4b-e1 | dev | full | 17/6/0 | 100% (82–100) | 100% (61–100) | 0% | 0% | 94% |
+| dev-qwen4b-e2 | dev | full | 17/6/0 | 100% (82–100) | 100% (61–100) | 0% | 0% | 94% |
+| qwen4b-trained | test | full | 25/8/1 | 96% (81–99) | 100% (68–100) | 0% | 0% | 100% |
+| nearmiss-qwen4b-trained (answer's cases removed) | test | full | 21/2/3 | 81% (62–91) | – | 2% | 0% | 0% |
+| indomain-qwen4b-trained (in-domain unanswerable) | test | full | 4/12/0 | – | 75% (51–90) | 0% | 0% | – |
 
 Rows marked "answer's cases removed" search as usual but drop every case labeled as answering the question, so the right behavior is to refuse; "Answered, answerable" there counts answers given without the cases that answer. The answer key may miss a case that also answers, so those answers are hand-judged.
 
 With no sources (base-bm25, alone), 38 reporter citations couldn't be checked; 14 of them (37%) aren't in LePaRD's citation list either. That list is only a rough filter: each of those was looked up by hand in `docs/report/citation_check.md`.
+With no sources (nearmiss-smol360m-base, full), 1 reporter citations couldn't be checked; 1 of them (100%) aren't in LePaRD's citation list either. That list is only a rough filter: each of those was looked up by hand in `docs/report/citation_check.md`.
+With no sources (indomain-smol360m-base, full), 1 reporter citations couldn't be checked; 1 of them (100%) aren't in LePaRD's citation list either. That list is only a rough filter: each of those was looked up by hand in `docs/report/citation_check.md`.
+With no sources (nearmiss-qwen1.7b-base, full), 3 reporter citations couldn't be checked; 3 of them (100%) aren't in LePaRD's citation list either. That list is only a rough filter: each of those was looked up by hand in `docs/report/citation_check.md`.
 
 **Paired comparisons** (answerable test questions answered; exact McNemar test)
 
@@ -148,10 +233,77 @@ An answer here isn't always wrong: with the answer's cases removed, another case
 | nearmiss-v4-trained | test | full | 22 | 0.88 | 0.78 |
 | indomain-v4-trained | test | rag | 3 | 0.82 | 0.69 |
 | indomain-v4-trained | test | full | 3 | 0.82 | 0.69 |
+| dev-qwen1.7b-base | dev | full | 12 | 0.57 | 0.28 |
+| indomain-qwen0.6b-base | test | full | 1 | 0.38 | 0.12 |
+| smol360m-base | test | full | 1 | 0.31 | 0.14 |
+| qwen1.7b-base | test | full | 21 | 0.56 | 0.24 |
+| nearmiss-qwen1.7b-base | test | full | 18 | 0.52 | 0.18 |
+| indomain-qwen1.7b-base | test | full | 6 | 0.39 | 0.11 |
+| dev-e2b-base | dev | full | 14 | 0.91 | 0.78 |
+| e2b-base | test | full | 24 | 0.84 | 0.67 |
+| nearmiss-e2b-base | test | full | 21 | 0.88 | 0.74 |
+| indomain-e2b-base | test | full | 4 | 0.77 | 0.59 |
+| dev-smol360m-e1 | dev | full | 16 | 0.56 | 0.51 |
+| dev-smol360m-e2 | dev | full | 14 | 0.59 | 0.59 |
+| dev-qwen0.6b-e1 | dev | full | 19 | 0.89 | 0.84 |
+| smol360m-trained | test | full | 24 | 0.56 | 0.48 |
+| dev-qwen0.6b-e2 | dev | full | 15 | 0.86 | 0.72 |
+| nearmiss-smol360m-trained | test | full | 20 | 0.60 | 0.53 |
+| dev-qwen1.7b-e1 | dev | full | 17 | 0.92 | 0.85 |
+| qwen0.6b-trained | test | full | 23 | 0.79 | 0.66 |
+| indomain-smol360m-trained | test | full | 9 | 0.65 | 0.56 |
+| dev-qwen1.7b-e2 | dev | full | 18 | 0.91 | 0.78 |
+| nearmiss-qwen0.6b-trained | test | full | 21 | 0.81 | 0.64 |
+| indomain-qwen0.6b-trained | test | full | 11 | 0.89 | 0.84 |
+| qwen1.7b-trained | test | full | 26 | 0.88 | 0.77 |
+| nearmiss-qwen1.7b-trained | test | full | 24 | 0.88 | 0.77 |
+| indomain-qwen1.7b-trained | test | full | 6 | 0.92 | 0.85 |
+| dev-e2b-e1 | dev | full | 15 | 0.92 | 0.84 |
+| dev-e2b-e2 | dev | full | 15 | 0.91 | 0.81 |
+| e2b-trained | test | full | 23 | 0.90 | 0.80 |
+| nearmiss-e2b-trained | test | full | 19 | 0.92 | 0.81 |
+| indomain-e2b-trained | test | full | 1 | 0.85 | 0.79 |
+| dev-qwen1.7b-A-e1 | dev | full | 16 | 0.94 | 0.91 |
+| dev-qwen1.7b-A-e2 | dev | full | 16 | 0.89 | 0.74 |
+| qwen1.7b-A | test | full | 25 | 0.92 | 0.87 |
+| nearmiss-qwen1.7b-A | test | full | 24 | 0.84 | 0.73 |
+| indomain-qwen1.7b-A | test | full | 6 | 0.92 | 0.88 |
+| dev-qwen0.6b-A-e1 | dev | full | 17 | 0.95 | 0.90 |
+| dev-qwen0.6b-A-e2 | dev | full | 16 | 0.88 | 0.75 |
+| qwen0.6b-A | test | full | 23 | 0.91 | 0.83 |
+| nearmiss-qwen0.6b-A | test | full | 24 | 0.86 | 0.74 |
+| dev-qwen1.7b-B-e1 | dev | full | 15 | 0.92 | 0.89 |
+| indomain-qwen0.6b-A | test | full | 12 | 0.91 | 0.82 |
+| dev-qwen1.7b-B-e2 | dev | full | 18 | 0.88 | 0.76 |
+| qwen1.7b-B | test | full | 24 | 0.86 | 0.72 |
+| nearmiss-qwen1.7b-B | test | full | 23 | 0.86 | 0.74 |
+| indomain-qwen1.7b-B | test | full | 7 | 0.79 | 0.68 |
+| dev-qwen0.6b-B-e1 | dev | full | 16 | 0.81 | 0.75 |
+| dev-qwen0.6b-B-e2 | dev | full | 15 | 0.89 | 0.83 |
+| qwen0.6b-B | test | full | 25 | 0.83 | 0.75 |
+| nearmiss-qwen0.6b-B | test | full | 23 | 0.82 | 0.69 |
+| indomain-qwen0.6b-B | test | full | 9 | 0.85 | 0.73 |
+| dev-qwen1.7b-C | dev | full | 17 | 0.88 | 0.74 |
+| qwen1.7b-C | test | full | 23 | 0.90 | 0.80 |
+| nearmiss-qwen1.7b-C | test | full | 23 | 0.84 | 0.67 |
+| dev-qwen0.6b-C | dev | full | 17 | 0.91 | 0.84 |
+| indomain-qwen1.7b-C | test | full | 7 | 0.92 | 0.84 |
+| qwen0.6b-C | test | full | 27 | 0.89 | 0.77 |
+| nearmiss-qwen0.6b-C | test | full | 23 | 0.83 | 0.70 |
+| indomain-qwen0.6b-C | test | full | 10 | 0.87 | 0.75 |
+| dev-qwen4b-base | dev | full | 17 | 0.65 | 0.36 |
+| qwen4b-base | test | full | 25 | 0.63 | 0.30 |
+| nearmiss-qwen4b-base | test | full | 22 | 0.59 | 0.30 |
+| indomain-qwen4b-base | test | full | 11 | 0.33 | 0.04 |
+| dev-qwen4b-e1 | dev | full | 17 | 0.88 | 0.77 |
+| dev-qwen4b-e2 | dev | full | 17 | 0.88 | 0.76 |
+| qwen4b-trained | test | full | 25 | 0.93 | 0.86 |
+| nearmiss-qwen4b-trained | test | full | 21 | 0.91 | 0.81 |
+| indomain-qwen4b-trained | test | full | 4 | 0.93 | 0.86 |
 
 A paraphrase scores low and reused wording scores high, so this is a rough guide, but it needs no judge. Base Gemma and v4 restate their sources; v3 writes from memory.
 
-**Wrong claims, judged** (runs `20261111T150924Z_eval-score-judgments`, `20261112T182918Z_eval-score-judgments`)
+**Wrong claims, judged** (runs `20261111T150924Z_eval-score-judgments`, `20261112T182918Z_eval-score-judgments`, `20261119T022000Z_eval-score-judgments`, `20261120T003318Z_eval-score-judgments`, `20261120T035538Z_eval-score-judgments`)
 
 | Setup / mode | Judged | Correct | Partial | Wrong | Wrong-claim rate (95%) | Correct, of answerable asked (95%) | Outdated | Hedged | Refusal |
 |---|---|---|---|---|---|---|---|---|---|
@@ -182,6 +334,42 @@ A paraphrase scores low and reused wording scores high, so this is a rough guide
 | nearmiss-v4-trained/rag | 22 | 18 | 2 | 2 | 18% (7–39) | 69% (50–83) | 1 | 1 | 0 |
 | dev-v4-trained/full | 16 | 14 | 1 | 1 | 12% (3–36) | 82% (59–94) | 0 | 0 | 0 |
 | v4-bm25/full | 22 | 17 | 3 | 2 | 23% (10–43) | 65% (46–81) | 1 | 1 | 0 |
+| nearmiss-smol360m-trained/full | 20 | 5 | 3 | 12 | 75% (53–89) | 19% (9–38) | 0 | 0 | 0 |
+| smol360m-trained/full | 24 | 5 | 6 | 13 | 79% (60–91) | 19% (9–38) | 1 | 0 | 0 |
+| indomain-smol360m-trained/full | 9 | 1 | 1 | 7 | 89% (56–98) | – | 1 | 0 | 0 |
+| smol360m-base/full | 1 | 0 | 0 | 1 | 100% (21–100) | 0% (0–13) | 0 | 0 | 0 |
+| nearmiss-qwen0.6b-trained/full | 21 | 9 | 3 | 9 | 57% (37–76) | 35% (19–54) | 0 | 0 | 0 |
+| qwen0.6b-trained/full | 23 | 12 | 5 | 6 | 48% (29–67) | 46% (29–65) | 1 | 0 | 0 |
+| indomain-qwen0.6b-trained/full | 11 | 2 | 0 | 9 | 82% (52–95) | – | 1 | 0 | 0 |
+| indomain-qwen0.6b-base/full | 1 | 1 | 0 | 0 | 0% (0–79) | – | 1 | 0 | 0 |
+| indomain-qwen1.7b-base/full | 6 | 3 | 3 | 0 | 50% (19–81) | – | 2 | 5 | 2 |
+| nearmiss-qwen1.7b-base/full | 18 | 10 | 5 | 3 | 44% (25–66) | 38% (22–57) | 1 | 9 | 3 |
+| qwen1.7b-trained/full | 26 | 22 | 1 | 3 | 15% (6–34) | 85% (66–94) | 1 | 0 | 0 |
+| qwen1.7b-base/full | 21 | 12 | 7 | 2 | 43% (24–63) | 46% (29–65) | 1 | 9 | 0 |
+| nearmiss-qwen1.7b-trained/full | 24 | 11 | 5 | 8 | 54% (35–72) | 42% (26–61) | 1 | 0 | 0 |
+| indomain-qwen1.7b-trained/full | 6 | 3 | 0 | 3 | 50% (19–81) | – | 2 | 0 | 0 |
+| e2b-trained/full | 23 | 19 | 2 | 2 | 17% (7–37) | 73% (54–86) | 1 | 0 | 0 |
+| e2b-base/full | 24 | 20 | 4 | 0 | 17% (7–36) | 73% (54–86) | 1 | 1 | 1 |
+| nearmiss-e2b-base/full | 21 | 15 | 3 | 3 | 29% (14–50) | 58% (39–74) | 1 | 1 | 0 |
+| indomain-e2b-base/full | 4 | 3 | 0 | 1 | 25% (5–70) | – | 2 | 1 | 1 |
+| nearmiss-e2b-trained/full | 19 | 16 | 1 | 2 | 16% (6–38) | 62% (43–78) | 1 | 0 | 0 |
+| indomain-e2b-trained/full | 1 | 1 | 0 | 0 | 0% (0–79) | – | 1 | 0 | 0 |
+| qwen1.7b-A/full | 25 | 20 | 4 | 1 | 20% (9–39) | 77% (58–89) | 1 | 0 | 0 |
+| nearmiss-qwen0.6b-C/full | 23 | 5 | 7 | 11 | 78% (58–90) | 19% (9–38) | 1 | 0 | 0 |
+| qwen0.6b-C/full | 27 | 11 | 10 | 6 | 59% (41–75) | 42% (26–61) | 1 | 0 | 0 |
+| qwen0.6b-B/full | 25 | 12 | 6 | 7 | 52% (33–70) | 46% (29–65) | 1 | 0 | 0 |
+| qwen0.6b-A/full | 23 | 16 | 3 | 4 | 30% (16–51) | 62% (43–78) | 1 | 0 | 0 |
+| indomain-qwen0.6b-C/full | 10 | 1 | 2 | 7 | 90% (60–98) | – | 2 | 0 | 0 |
+| qwen1.7b-C/full | 23 | 17 | 5 | 1 | 26% (13–46) | 65% (46–81) | 1 | 0 | 0 |
+| qwen1.7b-B/full | 24 | 18 | 4 | 2 | 25% (12–45) | 69% (50–83) | 1 | 0 | 0 |
+| nearmiss-qwen1.7b-B/full | 23 | 14 | 2 | 7 | 39% (22–59) | 54% (35–71) | 1 | 0 | 0 |
+| indomain-qwen1.7b-B/full | 7 | 3 | 0 | 4 | 57% (25–84) | – | 2 | 0 | 0 |
+| qwen4b-trained/full | 25 | 20 | 4 | 1 | 20% (9–39) | 77% (58–89) | 1 | 0 | 0 |
+| qwen4b-base/full | 25 | 17 | 7 | 1 | 32% (17–52) | 62% (43–78) | 1 | 2 | 2 |
+| nearmiss-qwen4b-trained/full | 21 | 12 | 5 | 4 | 43% (24–63) | 46% (29–65) | 1 | 0 | 0 |
+| nearmiss-qwen4b-base/full | 22 | 10 | 7 | 5 | 55% (35–73) | 38% (22–57) | 2 | 1 | 1 |
+| indomain-qwen4b-trained/full | 4 | 2 | 0 | 2 | 50% (15–85) | – | 1 | 0 | 0 |
+| indomain-qwen4b-base/full | 11 | 7 | 2 | 2 | 36% (15–65) | – | 2 | 7 | 6 |
 
 Partial counts as wrong. "Correct, of answerable asked" divides by every answerable question put to that setup, refusals and blocked answers included. Outdated, hedged and refusal count the judge's notes (`docs/judging.md`): the law has changed since the sources, the answer says the sources don't settle the question, or it is a refusal the matcher missed.
 
@@ -200,6 +388,25 @@ Partial counts as wrong. "Correct, of answerable asked" divides by every answera
 | v4 vs. v3, answer's cases removed | nearmiss-v4-trained/full vs. nearmiss-v3-trained/full | 26 | 18 | 7 | 12 | 1 | 0.003 |
 | Base Gemma vs. v4, answer's cases removed | nearmiss-base-trained/full vs. nearmiss-v4-trained/full | 26 | 18 | 18 | 1 | 1 | 1.000 |
 | Base Gemma vs. v4, dev questions | dev-base-trained/full vs. dev-v4-trained/full | 17 | 15 | 14 | 1 | 0 | 1.000 |
+| Gemma E2B trained vs. untrained | e2b-trained/full vs. e2b-base/full | 26 | 19 | 19 | 1 | 1 | 1.000 |
+| Qwen3 1.7B trained vs. untrained | qwen1.7b-trained/full vs. qwen1.7b-base/full | 26 | 22 | 12 | 12 | 2 | 0.013 |
+| Qwen3 0.6B trained vs. untrained | qwen0.6b-trained/full vs. qwen0.6b-base/full | 26 | 12 | 0 | 12 | 0 | <0.001 |
+| SmolLM2 360M trained vs. untrained | smol360m-trained/full vs. smol360m-base/full | 26 | 5 | 0 | 5 | 0 | 0.062 |
+| Teacher (E4B) vs. trained Gemma E2B | base-trained/full vs. e2b-trained/full | 26 | 25 | 19 | 6 | 0 | 0.031 |
+| Teacher (E4B) vs. trained Qwen3 1.7B | base-trained/full vs. qwen1.7b-trained/full | 26 | 25 | 22 | 3 | 0 | 0.250 |
+| Teacher (E4B) vs. trained Qwen3 0.6B | base-trained/full vs. qwen0.6b-trained/full | 26 | 25 | 12 | 13 | 0 | <0.001 |
+| Teacher (E4B) vs. trained SmolLM2 360M | base-trained/full vs. smol360m-trained/full | 26 | 25 | 5 | 20 | 0 | <0.001 |
+| Qwen3 4B trained vs. untrained | qwen4b-trained/full vs. qwen4b-base/full | 26 | 20 | 16 | 7 | 3 | 0.344 |
+| Trained Qwen3 4B vs. trained Qwen3 1.7B | qwen4b-trained/full vs. qwen1.7b-trained/full | 26 | 20 | 22 | 1 | 3 | 0.625 |
+| Teacher (E4B) vs. trained Qwen3 4B | base-trained/full vs. qwen4b-trained/full | 26 | 25 | 20 | 5 | 0 | 0.062 |
+| Qwen3 1.7B: all-layer LoRA vs. round 1 | qwen1.7b-A/full vs. qwen1.7b-trained/full | 26 | 20 | 22 | 0 | 2 | 0.500 |
+| Qwen3 1.7B: + on-topic distractors vs. A | qwen1.7b-B/full vs. qwen1.7b-A/full | 26 | 18 | 20 | 2 | 4 | 0.688 |
+| Qwen3 1.7B: + DPO vs. B | qwen1.7b-C/full vs. qwen1.7b-B/full | 26 | 17 | 18 | 2 | 3 | 1.000 |
+| Qwen3 0.6B: all-layer LoRA vs. round 1 | qwen0.6b-A/full vs. qwen0.6b-trained/full | 26 | 16 | 12 | 4 | 0 | 0.125 |
+| Qwen3 0.6B: + on-topic distractors vs. A | qwen0.6b-B/full vs. qwen0.6b-A/full | 26 | 12 | 16 | 1 | 5 | 0.219 |
+| Qwen3 0.6B: + DPO vs. B | qwen0.6b-C/full vs. qwen0.6b-B/full | 26 | 11 | 12 | 2 | 3 | 1.000 |
+| Qwen3 1.7B B vs. round 1, answer's cases removed | nearmiss-qwen1.7b-B/full vs. nearmiss-qwen1.7b-trained/full | 26 | 14 | 11 | 3 | 0 | 0.250 |
+| Qwen3 0.6B C vs. round 1, answer's cases removed | nearmiss-qwen0.6b-C/full vs. nearmiss-qwen0.6b-trained/full | 26 | 5 | 9 | 1 | 5 | 0.219 |
 
 A question counts as correct only if the setup answered it and the answer was judged correct.
 

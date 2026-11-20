@@ -5,7 +5,8 @@ your part before it's due. Read this first, then `docs/report/report.md` (the dr
 report, about 25 minutes). Every number below comes from `docs/report/results.md`, which
 is generated from the run records in `artifacts/runs/`.
 
-Written 2026-11-18. The proposal's timeline puts the report and presentation in the week
+Written 2026-11-18; updated 2026-11-19 with the small-model work (5.10, 5.11), Qwen3 4B, and merged adapters. The
+proposal's timeline puts the report and presentation in the week
 of Dec 2–9.
 
 ---
@@ -221,6 +222,53 @@ similarities. Then it trains classifiers to predict "judged correct".
   passage faithfully but apply it to a different question, which similarity can't
   detect.
 
+### 5.10 Smaller models trained on Gemma's answers (distillation)
+
+Because base E4B already gets 25 of 26, we used it as a *teacher*: E4B answered 5,000
+training prompts, the v4 filters kept 1,951 grounded answers and refusals, and four
+smaller open models were trained on them with LoRA. Judged, test questions (correct of
+26, and the share of answers with a wrong claim):
+
+| Model | Untrained | Trained | Wrong claims, trained |
+|---|---|---|---|
+| Gemma 4 E4B (teacher) | 25 | v4: 25 | 4% |
+| Gemma 4 E2B | 19 | 19 | 17% |
+| **Qwen3 1.7B** | 12 | **22** (p = 0.013) | **15%** |
+| Qwen3 0.6B | 0 | 12 | 48% |
+| SmolLM2-360M | 0 | 5 | 79% |
+
+- **Here training clearly matters:** Qwen3 1.7B goes from 12 to 22, within three of the
+  teacher (not a significant gap) at half its size. This is our best answer to "does
+  fine-tuning help?".
+- **The smallest models learn the format, not the law:** they cite real passages and
+  pass the checks, but most of their answers are wrong.
+- **The automatic measures overstated the students:** Qwen3 1.7B looked identical to
+  the teacher until the answers were judged.
+- **Bigger didn't help:** Qwen3 4B trained the same way got 20 of 26 (20% wrong claims),
+  no better than Qwen3 1.7B's 22.
+- Full record: `docs/report/small_models.md`; report §4.5; slide 14.
+
+### 5.11 Round 2: trying to make them better (didn't work)
+
+From a literature review (report Appendix A), three changes, each added to the last,
+on Qwen3 1.7B and 0.6B: (A) LoRA on every layer, (B) on-topic distractor passages in
+training, (C) DPO on the student's own answers that the checks reject. We also scored
+MiniCheck, a small published fact-checker, on our judged answers.
+
+| Correct of 26 | Round 1 | A | B | C |
+|---|---|---|---|---|
+| Qwen3 1.7B | **22** | 20 | 18 | 17 |
+| Qwen3 0.6B | 12 | **16** | 12 | 11 |
+
+- **No change beat round 1, and no difference is significant.** Round 1's Qwen3 1.7B
+  is still the best small model.
+- **The one clear effect matched its aim:** on-topic distractors made Qwen3 1.7B better
+  when the answer's own cases were missing (14 correct against 11).
+- **DPO did nothing measurable;** most of its pairs taught the student to answer more.
+- **MiniCheck** ranks answers about as well as our trained check (AUC 0.725 against
+  0.73) without needing any labels, so it wasn't added to the system.
+- Plan and results: `docs/training-log.md`, "Round 2 plan" and after.
+
 ## 6. How the project maps to the course
 
 Worth saying in the presentation, since it's a graduate AI course:
@@ -234,13 +282,16 @@ Worth saying in the presentation, since it's a graduate AI course:
 | 5–6: neural networks, optimizers | Retriever fine-tuning (contrastive loss, in-batch and hard negatives); LoRA fine-tuning with AdamW; the small network in the support check |
 | 7: GMM, EM | The Gaussian mixture baseline for the support check |
 | 8: transformers, LLMs | The retriever (MiniLM, BGE) and the generator (Gemma 4) |
+| Beyond the lectures | Knowledge distillation into smaller students (5.10); DPO preference tuning and a literature review of methods (5.11) |
 
 ## 7. What's weak (know this before Q&A)
 
 - **Small test set.** 34 test questions, one training seed. Even 26 of 26 has a 95%
   interval of 87–100%. Gaps of two or three questions mean nothing.
-- **The answers were judged by an AI model (Claude), not by us.** It judged all 285
-  distinct answers from a shuffled sheet with the setup hidden. That's disclosed in the
+- **The answers were judged by an AI model (Claude), not by us.** It judged about 790
+  distinct answers (285 for Gemma, 302 for the small models, 207 for round 2) from
+  shuffled sheets with the setup hidden, over several days, so its readings may have
+  drifted between rounds. That's disclosed in the
   report (`docs/report/judging_notes.md`). We still owe our own check of a sample (your
   job, section 9). The trained support check learns from these labels, so it learns
   that judge.
@@ -250,6 +301,9 @@ Worth saying in the presentation, since it's a graduate AI course:
   so "relevant case retrieved: 100%" is optimistic. The Recall@10 benchmark (5.1) is the
   unbiased comparison.
 - **Old law passes.** Nothing in the corpus marks a case as overruled.
+- **Adapters are now merged by default** (`generation.merge_adapter`, Nov 19): answers
+  about 24% faster, but every reported result was measured unmerged. To reproduce one
+  exactly, add `--set generation.merge_adapter=false`.
 - **The demo isn't the measured system.** The GUI defaults to the newer BGE retriever,
   and on a Mac it runs an untrained 4-bit Gemma.
 
@@ -272,12 +326,30 @@ Worth saying in the presentation, since it's a graduate AI course:
 - **"What's AUC 0.73 actually buy you?"**
   - It halves v3's wrong claims at the cost of 1 correct answer.
   - It's useless on base Gemma and v4. That is the limit of similarity-based checking.
+- **"Why not just train a bigger student?"**
+  - We did: Qwen3 4B, trained the same way, got 20 of 26 with 20% wrong claims, no better
+    than Qwen3 1.7B's 22 (not significant either way). It was the most cautious student
+    (declined 12 of the 16 questions the corpus can't answer) but tended to pad correct
+    answers with rules that don't apply.
+- **"So can a small model replace Gemma?"**
+  - Qwen3 1.7B trained on Gemma's answers gets 22 of 26 against Gemma's 25, but makes
+    about four times as many wrong claims (15% against 4%). Good enough for a cheap
+    demo, not to replace the teacher.
+- **"Why didn't round 2 help?"**
+  - With 26 questions, gains of 2–4 can't be told from noise; none were significant.
+  - On-topic distractors made the teacher refuse much more, so the student learned
+    caution from fewer answers: better on the hard near-miss questions, worse on the
+    plain ones.
+  - DPO's pairs were mostly "the student refused where the teacher answered", so it
+    pushed toward answering, not toward being right.
 - **"What would you do next?"**
   - A check that reads the question and the passage together (a cross-encoder or an
     entailment model) instead of comparing them from a distance.
   - A record of overruled cases.
 
 ## 9. What you need to do
+
+The full list for both of us, with boxes to tick, is `docs/CHECKLIST.md`. Yours:
 
 In order of importance:
 
@@ -308,13 +380,17 @@ In order of importance:
    Also check references 4, 6, 10 and 11, and the venues of 1 and 2, against the
    originals (the report lists which are unverified).
 4. **Split the presentation with Dakota.** The slides are a private Claude artifact:
-   - 15 slides, with speaker notes; outline in `docs/presentation/README.md`.
+   - 17 slides, with speaker notes; outline, and which slides cover each item of the
+     grading rubric, in `docs/presentation/README.md`.
    - Dakota has to share it with you from its Share menu.
    - A natural split: Dakota takes slides 1–9 (problem, system, data, retrieval,
-     training, checks, answers); you take 10–15 (judged results, hard tests, old law,
-     trained check, limits, conclusions), or the other way round.
-   - Slide 10 has a `κ = [__]` placeholder for the number from step 1, and slide 14's
+     training, checks, answers); you take 10–17 (judged results, hard tests, old law,
+     trained check, small models, efficiency, limits, conclusions), or the other way
+     round.
+   - Slide 10 has a `κ = [__]` placeholder for the number from step 1, and slide 16's
      speaker notes have a reminder to say how it came out.
+   - Slides 14 and 15 were changed on Nov 19 and haven't been checked on screen; look
+     at both for text running off the slide.
 
 ## 10. Running it yourself (optional)
 
@@ -353,14 +429,17 @@ python3.12 -m venv .venv
 | `docs/report/judging_notes.md` | How the AI judge applied them, and how to check it |
 | `docs/report/citation_check.md` | The 14 hand-checked citations |
 | `docs/presentation/README.md` | Slide outline and link |
+| `docs/report/small_models.md` | The small-model and round 2 experiments in full |
 | `src/unnamed/` | The code: `rag/` retrieval and answering, `verify/` the checks, `train/` training, `eval/` scoring, `api/` the GUI backend, `cli.py` the `unnamed` command |
 | `scripts/` | One-off runs: pod scripts, `stress_checks.py`, `support_check.py`, `report_tables.py` |
 | `data/eval/` | Our questions |
 | `artifacts/runs/` | One JSON record per experiment, with the exact settings and code version |
-| `artifacts/judging/` | The three judged sheets and their answer keys |
+| `artifacts/judging/` | The judged sheets and their answer keys (Gemma, v4, small models, round 2) |
 
-**GPU time.** All on rented Runpod pods (A40, A100, A6000, RTX PRO 6000), Nov 6–12, at
-$0.59 to $2.49 an hour; the later runs cost about $1–3 each. Each run, its cost, and
+**GPU time.** All on rented Runpod pods (A40, A100, A6000, RTX PRO 6000), Nov 6–19, at
+$0.59 to $2.49 an hour. The Gemma runs (Nov 6–12) cost about $1–3 each. The small-model
+runs (Nov 18–19) used several pods at once; Qwen3 4B cost about $1 (one A40, under 2 hours); round 2 alone cost about $22 (two A100s for about 5 hours), about $8 of
+it idle time while results waited to be copied back. Each run, its cost, and
 why are in `docs/training-log.md`.
 
 ## 12. Glossary

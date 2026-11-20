@@ -365,6 +365,31 @@ CORRECT_PAIRS = [
     ("nearmiss-base-trained/full", "nearmiss-v4-trained/full",
      "Base Gemma vs. v4, answer's cases removed"),
     ("dev-base-trained/full", "dev-v4-trained/full", "Base Gemma vs. v4, dev questions"),
+    # Small students, trained on base E4B's grounded answers: did training help, and how
+    # far is each from the teacher?
+    ("e2b-trained/full", "e2b-base/full", "Gemma E2B trained vs. untrained"),
+    ("qwen1.7b-trained/full", "qwen1.7b-base/full", "Qwen3 1.7B trained vs. untrained"),
+    ("qwen0.6b-trained/full", "qwen0.6b-base/full", "Qwen3 0.6B trained vs. untrained"),
+    ("smol360m-trained/full", "smol360m-base/full", "SmolLM2 360M trained vs. untrained"),
+    ("base-trained/full", "e2b-trained/full", "Teacher (E4B) vs. trained Gemma E2B"),
+    ("base-trained/full", "qwen1.7b-trained/full", "Teacher (E4B) vs. trained Qwen3 1.7B"),
+    ("base-trained/full", "qwen0.6b-trained/full", "Teacher (E4B) vs. trained Qwen3 0.6B"),
+    ("base-trained/full", "smol360m-trained/full", "Teacher (E4B) vs. trained SmolLM2 360M"),
+    # Qwen3 4B, round 1's recipe (docs/training-log.md, "Qwen3 4B plan").
+    ("qwen4b-trained/full", "qwen4b-base/full", "Qwen3 4B trained vs. untrained"),
+    ("qwen4b-trained/full", "qwen1.7b-trained/full", "Trained Qwen3 4B vs. trained Qwen3 1.7B"),
+    ("base-trained/full", "qwen4b-trained/full", "Teacher (E4B) vs. trained Qwen3 4B"),
+    # Round 2 (docs/training-log.md, "Round 2 plan"): each variant against the last.
+    ("qwen1.7b-A/full", "qwen1.7b-trained/full", "Qwen3 1.7B: all-layer LoRA vs. round 1"),
+    ("qwen1.7b-B/full", "qwen1.7b-A/full", "Qwen3 1.7B: + on-topic distractors vs. A"),
+    ("qwen1.7b-C/full", "qwen1.7b-B/full", "Qwen3 1.7B: + DPO vs. B"),
+    ("qwen0.6b-A/full", "qwen0.6b-trained/full", "Qwen3 0.6B: all-layer LoRA vs. round 1"),
+    ("qwen0.6b-B/full", "qwen0.6b-A/full", "Qwen3 0.6B: + on-topic distractors vs. A"),
+    ("qwen0.6b-C/full", "qwen0.6b-B/full", "Qwen3 0.6B: + DPO vs. B"),
+    ("nearmiss-qwen1.7b-B/full", "nearmiss-qwen1.7b-trained/full",
+     "Qwen3 1.7B B vs. round 1, answer's cases removed"),
+    ("nearmiss-qwen0.6b-C/full", "nearmiss-qwen0.6b-trained/full",
+     "Qwen3 0.6B C vs. round 1, answer's cases removed"),
 ]
 
 
@@ -420,9 +445,12 @@ def judgment_table() -> list[str]:
     ]
     rows = []
     for first, second, question in CORRECT_PAIRS:
-        if first not in scores or second not in scores:
+        # A setup that was asked but answered nothing (untrained Qwen3 0.6B refused every
+        # test question) has no judged answers: it got none right.
+        if not all(s in scores or asked.get(s) for s in (first, second)):
             continue
-        a, b = scores[first].get("by_question"), scores[second].get("by_question")
+        a = scores[first].get("by_question") if first in scores else {}
+        b = scores[second].get("by_question") if second in scores else {}
         shared = set(asked.get(first, [])) & set(asked.get(second, []))
         if a is None or b is None or not shared:
             continue

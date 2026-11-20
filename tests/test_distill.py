@@ -137,3 +137,106 @@ def test_distill_keeps_grounded_answers_and_the_refusal_mix(tmp_path):
     before = sum(calls)
     assert distill(ROWS, out, cache, generate, GEN, PATTERN, 42, batch_size=8) == summary
     assert sum(calls) == before
+
+
+def test_a_saved_reply_counts_only_for_the_same_prompt(tmp_path):
+    from unnamed.train.distill import _digest, read_replies
+
+    cache = tmp_path / "replies.jsonl"
+    cache.write_text(
+        json.dumps({"index": 0, "prompt": _digest("P"), "reply": "kept"}) + "\n"
+        + json.dumps({"index": 1, "prompt": _digest("old prompt"), "reply": "stale"}) + "\n",
+        encoding="utf-8",
+    )
+    assert read_replies(cache, {0: "P", 1: "new prompt"}) == {0: "kept"}
+
+
+# Round 2: on-topic distractors.
+HARD = "A rule about hearsay offered for its truth, from another case."
+SIMILAR = {row["question"]: [f"{HARD} {n}" for n in range(3)] for row in ROWS}
+GEN_HARD = GEN.model_copy(update={"hard_distractors": 0.5})
+
+
+def test_without_similar_passages_prompts_are_built_as_before():
+    # Same random draws, so round 1's training file and reply cache still match.
+    assert build_prompts(ROWS, GEN, 42) == build_prompts(ROWS, GEN_HARD, 42, similar=None)
+    assert all(e["hard_ids"] == [] for e in build_prompts(ROWS, GEN, 42, similar=SIMILAR))
+
+
+def test_some_distractors_are_on_topic_and_marked():
+    prompts = build_prompts(ROWS, GEN_HARD, 42, similar=SIMILAR)
+    with_hard = [e for e in prompts if e["hard_ids"]]
+    assert len(with_hard) > len(prompts) // 2
+    for example in with_hard:
+        texts = {s["passage_id"]: s["text"] for s in example["sources"]}
+        assert all(texts[i].startswith(HARD) for i in example["hard_ids"])
+        assert not set(example["hard_ids"]) & set(example["oracle_ids"])
+
+
+def test_an_on_topic_prompt_with_no_excerpt_is_a_refusal_only_if_the_teacher_refuses(tmp_path):
+    prompts = build_prompts(ROWS, GEN_HARD, 42, similar=SIMILAR)
+    hard_only = {e["prompt"] for e in prompts if not e["oracle_ids"] and e["hard_ids"]}
+    assert hard_only
+    asked = []
+
+    def generate(batch):
+        asked.extend(batch)
+        return ["The sources do not support an answer." for _ in batch]
+
+    out = tmp_path / "train.jsonl"
+    distill(ROWS, out, tmp_path / "replies.jsonl", generate, GEN_HARD, PATTERN, 42,
+            batch_size=8, similar=SIMILAR)
+    assert hard_only <= set(asked)  # the teacher saw them
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert all("sources" in r and "allowed_ids" in r for r in rows)
+
+
+def test_a_reply_may_cite_an_on_topic_passage_when_there_is_no_excerpt():
+    from unnamed.train.distill import allowed_ids
+
+    example = _example(oracle=())
+    assert allowed_ids(example) == {"100_1", "200_2"}
+    assert allowed_ids(_example()) == {"100_1"}
+
+
+def test_find_similar_skips_the_rows_own_cases():
+    import numpy as np
+
+    from unnamed.train.distill import find_similar
+
+    rows = [
+        {"question": "q1", "citations": [["1 U.S. 1", ""]],
+         "short_citations": ["1 U.S. 1\n\nown text"]},
+        {"question": "q2", "citations": [["2 U.S. 2", ""]],
+         "short_citations": ["2 U.S. 2\n\nother text"]},
+    ]
+
+    def encode(texts):
+        return np.asarray([[1.0, 0.0] if "own" in t or t == "q1" else [0.0, 1.0] for t in texts])
+
+    similar = find_similar(rows, encode, top_k=5)
+    assert similar["q1"] == ["other text"]
+    assert similar["q2"] == ["own text"]
+
+
+def test_refusals_stay_a_fifth_when_few_prompts_show_only_unrelated_passages(tmp_path):
+    prompts = build_prompts(ROWS, GEN_HARD, 42, similar=SIMILAR)
+    by_prompt = {e["prompt"]: e for e in prompts}
+
+    def generate(batch):
+        replies = []
+        for prompt in batch:
+            example = by_prompt[prompt]
+            if example["oracle_ids"] and int(prompt.split("What is rule ")[1][:3]) % 3:
+                replies.append(GROUNDED.replace("100_1", example["oracle_ids"][0]))
+            else:
+                replies.append("The sources do not support an answer.")
+        return replies
+
+    out = tmp_path / "train.jsonl"
+    summary = distill(ROWS, out, tmp_path / "replies.jsonl", generate, GEN_HARD, PATTERN, 42,
+                      batch_size=8, similar=SIMILAR)
+    wanted = round(summary["answers"] * 0.25)
+    refusals = summary["refusals_passages_fell_short"] + summary["refusals_only_distractors"]
+    assert summary["refusals_only_distractors"] < wanted // 2
+    assert refusals == wanted

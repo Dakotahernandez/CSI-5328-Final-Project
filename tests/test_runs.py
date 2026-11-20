@@ -98,3 +98,11 @@ def test_two_runs_in_the_same_second_get_different_records(tmp_path, monkeypatch
     assert first != second
     assert runs.load_run(first)["results"] == {"n": 1}
     assert runs.load_run(second)["results"] == {"n": 2}
+
+
+def test_a_machine_tag_keeps_parallel_records_apart(monkeypatch):
+    when = datetime(2026, 8, 27, 14, 30, 5, tzinfo=timezone.utc)
+    monkeypatch.setenv("UNNAMED_RUN_TAG", "pod-2")
+    assert runs.make_run_id("eval generation", when) == "20260827T143005Z-pod2_eval-generation"
+    monkeypatch.delenv("UNNAMED_RUN_TAG")
+    assert runs.make_run_id("eval generation", when) == "20260827T143005Z_eval-generation"

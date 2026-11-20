@@ -59,6 +59,9 @@ generation:
   timeout_seconds: 600
   # Path to a trained LoRA adapter, for the transformers backend.
   adapter: null
+  # Fold the adapter into the weights when it loads: same answers, faster (no effect on
+  # a 4-bit model).
+  merge_adapter: true
   model: google/gemma-4-E4B-it
   max_new_tokens: 768
   # 0 so the same question gets the same answer when experiments are repeated.
@@ -130,12 +133,28 @@ train:
     # For distilled targets: the least share of a sentence's content words that must be in
     # the passages it cites.
     min_support: 0.6
+    # The training file; null: train-distilled.jsonl or train.jsonl, by `targets`.
+    examples: null
+    # Keep a checkpoint at the end of every epoch, to choose among them on dev questions.
+    save_each_epoch: false
     sources: 5
     source_chars: 800
     context_chars: 1500
     max_examples: null
     refusal: The sources do not support an answer.
     max_length: 2560
+    # attention: LoRA on the text model's attention only (v1 to v4, round 1 students).
+    # all: every linear layer, attention and MLP (round 2; report Appendix A).
+    lora_layers: attention
+    # Distilled targets only: the share of distractor slots given to the passages most
+    # like the question, from other cases (round 2). 0: all distractors random.
+    hard_distractors: 0.0
+    # Those passages, from `train find-distractors`; needed when hard_distractors > 0.
+    similar_passages: null
+    # `train dpo`: preference tuning on top of a trained adapter.
+    dpo_beta: 0.1
+    dpo_sft_weight: 1.0
+    dpo_learning_rate: 0.00005
     lora_r: 16
     lora_alpha: 32
     lora_dropout: 0.05

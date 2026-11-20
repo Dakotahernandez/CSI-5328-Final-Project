@@ -110,6 +110,14 @@ sentence share at least 60% of its content words with the passages it cites. Whe
 Gemma refuses because the real excerpts don't answer the question, that is kept as a
 refusal example. Refusals stay at 20% of the set, half of them of this harder kind.
 
+**Smaller students.** The same recipe distills base E4B into four smaller open models:
+Gemma 4 E2B, Qwen3 1.7B, Qwen3 0.6B and SmolLM2-360M. E4B answers 5,000 training prompts;
+the filter keeps 1,951 examples (1,561 answers, 390 refusals). Each student trains for
+two epochs with the same LoRA settings, on the attention projections of its text model,
+and the epoch is chosen on the dev questions by a rule fixed beforehand (answered
+answerable questions times mean source support). The four ran in parallel on four A40
+pods; training took 16 to 48 minutes each (§4.5).
+
 ### 2.4 Source checks
 
 Every answer must cite at least one retrieved passage by id, and every passage id,
@@ -474,6 +482,74 @@ a passage doesn't answer the question takes more than similarity between the two
 The labels are the AI judge's, so the supervised models learn that judge, and the v3
 row is only 24 answers.
 
+### 4.5 Smaller answer models
+
+Base E4B is right on 25 of 26 answerable test questions, which left v4 no room to show a
+gain. Smaller models start lower. Each student was evaluated untrained and trained on the
+test, near-miss and in-domain questions with the full system (first MiniLM retriever),
+and all 302 distinct answers were judged blind by the same AI judge and rules
+(`docs/report/small_models.md` has the full record).
+
+| Model | Parameters | Correct of 26: untrained → trained | p | Wrong-claim rate, trained | Trained declined, of 8 | Seconds per answer |
+|---|---|---|---|---|---|---|
+| Gemma 4 E4B (teacher) | ~4B effective | 25 → v4: 25 | – | 4% | 8 | – |
+| Gemma 4 E2B | 5.1B loaded | 19 → 19 | 1.000 | 17% | 8 | 8.2 |
+| Qwen3 1.7B | 2.0B | 12 → 22 | 0.013 | 15% | 8 | 4.5 |
+| Qwen3 0.6B | 0.75B | 0 → 12 | < 0.001 | 48% | 7 | 3.3 |
+| SmolLM2-360M | 0.36B | 0 → 5 | 0.062 | 79% | 5 | 2.0 |
+
+p is the exact McNemar test, trained against untrained, on the same 26 questions. Seconds
+per answer are on an A40, trained model, test questions, after loading.
+
+1. **Here training matters.** Qwen3 1.7B goes from 12 to 22 correct, and its wrong-claim
+   rate falls from 43% to 15%. Untrained, it hedged in 9 of its 21 test answers;
+   trained, in none. Against the teacher it is 22 to 25 (p = 0.25), at about half the
+   size. Untrained, Qwen3 0.6B refused 33 of 34 test questions and SmolLM2-360M cited no
+   passage by id; training made both answer.
+2. **The automatic measures overstated the students.** Trained Qwen3 1.7B answers all
+   26, declines all 8 and has the teacher's source support (0.88), but judged it makes
+   about four times as many wrong claims.
+3. **The smallest models learn the format, not the law.** Trained SmolLM2-360M passes
+   the source checks on most answers, yet 79% are wrong or partly wrong; mean source
+   support is 0.56. Its answers cite real passages and quote them correctly, for claims
+   the passage doesn't make, or for a different question. On the in-domain questions,
+   which the corpus can't answer, trained Qwen3 0.6B answered 11 (9 wrong) and
+   SmolLM2-360M 9 (7 wrong); E4B v4 answered 3.
+4. **The checks hold at every size.** Trained SmolLM2-360M and Qwen3 0.6B wrote
+   unsupported citations (3% and 2% of their test citations); none reached a shown
+   answer.
+5. **Harder questions widen the gap.** With the answer's own cases removed (near miss),
+   trained Qwen3 1.7B has a wrong claim in 54% of its answers, against 22% for the
+   teacher.
+6. **E2B gained nothing judged** (19 and 19). It already answered most questions;
+   training made it decline more often, not answer better.
+
+The epoch rule chose epoch 1 for three of the four students; for Qwen3 0.6B, epoch 2
+declined more unanswerable dev questions (6 of 6 against 3) but scored lower on the rule.
+Each student was trained once, with one seed.
+
+**Round 2.** Three changes from the literature (Appendix A) were tried on Qwen3 1.7B and
+0.6B, each added to the last: LoRA on every linear layer (A), on-topic distractors in
+training (B), and DPO on the student's own replies that the checks reject (C).
+
+| Correct of 26 (wrong-claim rate) | Round 1 | A | B | C |
+|---|---|---|---|---|
+| Qwen3 1.7B | **22 (15%)** | 20 (20%) | 18 (25%) | 17 (26%) |
+| Qwen3 0.6B | 12 (48%) | **16 (30%)** | 12 (52%) | 11 (59%) |
+
+None of the differences is significant (exact McNemar; smallest p 0.13), and round 1's
+Qwen3 1.7B remains the best small model. All-layer LoRA helped only the smaller model.
+On-topic distractors helped where they were aimed, the near-miss questions (Qwen3 1.7B:
+14 correct against 11, wrong claims 39% against 54%), but cost plain test accuracy. DPO
+changed nothing measurable: most of its pairs were a student refusing where the teacher
+answered, so it mostly pushed toward answering. Full record:
+`docs/report/small_models.md`, "Round 2".
+
+**A larger student.** Qwen3 4B, trained by round 1's recipe, got 20 of 26 test questions
+right (16 untrained) with a 20% wrong-claim rate: no better than Qwen3 1.7B (22, 15%;
+p = 0.63). It was the most cautious student, declining 12 of the 16 in-domain questions,
+and its usual error was adding a rule that doesn't apply.
+
 ## 5. Discussion and limitations
 
 - **Passing the checks is not being right.** The checks confirm a source was retrieved,
@@ -510,7 +586,8 @@ row is only 24 answers.
   federal topics are unanswerable by design, and the system should refuse them.
 - **Synthetic training questions.** v3's questions are written by a model; only the
   answers are court text.
-- **Scale.** One epoch, one seed, and 34 test questions. An answer rate of 26 of 26 has a
+- **Scale.** One epoch for Gemma E4B and two for each student, one seed, and 34 test
+  questions. An answer rate of 26 of 26 has a
   95% interval of 87–100%, and 8 of 8 declined has 68–100%. A difference of two or three
   questions between setups is not significant (§4.3), and retrieval differences under
   about 0.02 Recall@10 shouldn't be relied on.
@@ -543,6 +620,13 @@ an opinion, with a holding, a pin cite, and a source id, without learning to say
 what the cited passage says. Trained on grounded targets instead, v4 was right on 25.
 What a model is trained on decided whether it stayed grounded; fine-tuning did not beat
 the untrained model with good retrieval, and on this test it had no room to.
+
+Where there is room, training pays. Distilled from E4B's grounded answers, Qwen3 1.7B
+went from 12 to 22 correct of 26 (p = 0.013), within three questions of its teacher at
+half the size. Below that size, the students learned to cite like the teacher but not
+to be right: trained SmolLM2-360M passes the checks on most answers, and 79% of them
+are wrong. The smaller the model, the more the guarantee the checks give (no invented
+citation reaches the user) differs from what the user needs (a true answer).
 
 Passing the checks is not being right. A passing answer cites a real retrieved passage,
 but the passage may not say what the answer claims (46% of v3's answers had a wrong claim,
@@ -584,3 +668,63 @@ cases have been overruled, so an answer resting on one can be flagged or refused
 Titles and authors of references 1–3, 5, 7–9, and 12 were checked against their arXiv
 pages on 2026-11-09 (1, 2, and 12 were corrected). Still to check by hand before
 submitting: the venues of 1 and 2, and references 4, 6, 10, and 11.
+
+## Appendix A. Making small answer models better: a literature review
+
+Written on 2026-11-18, after the small-model results (§4.5), to choose round 2. The
+judged errors of the trained students fall into four kinds: (1) a real passage cited
+for a different question, (2) a supported rule added that doesn't answer the question,
+(3) a passage's holding reversed, and (4) answering when the passages fall short (near
+miss) or the corpus can't answer (in-domain). The source checks catch none of these,
+because each cites a passage that is really there.
+
+| Method | What it changes | Evidence | Fits our failures | Cost here |
+|---|---|---|---|---|
+| LoRA on every linear layer | Where the adapter sits | Attention-only LoRA underperforms even at matched parameter count [13]; all-linear LoRA can match full fine-tuning [14] | All, indirectly: more capacity where facts are stored | A config change |
+| Hard (on-topic) distractors in training | Which wrong passages the model sees | Training on carefully chosen distracting passages raised answer accuracy up to 7.5% over standard RAG training, on 3B and 8B models [15] | (1), (4) | Reuse the retriever's hard-negative mining |
+| Preference tuning on grounded vs. ungrounded answers | Adds a "don't say this" signal | Trust-Align: DPO on 19K preferred/unpreferred RAG responses improved grounded citation and refusal in 26 of 27 models, including Qwen2.5 0.5B–7B [16]; SSFO builds the rejected answer from the model itself [17] | (1)–(4) | Pairs built by our own checks, no labels |
+| A trained claim verifier | Blocks or reranks answers | MiniCheck-FT5 (770M) matches GPT-4 at checking claims against grounding documents, at about 400× lower cost [18]; CaLM verifies a large model with a small one [19] | (1)–(3) | Runs on a laptop |
+| On-policy distillation | The student learns from the teacher's token probabilities on its own outputs | GKD [20]; the Thinking Machines recipe uses per-token reverse KL [21] | All | Needs a teacher with the student's tokenizer |
+| RL with sentence-level rewards | Rewards each sentence's citation and correctness | A 7B model trained this way beat GPT-3.5-turbo at citing [22] | (1)–(3) | Highest: a reward loop on a GPU |
+
+**What we chose for round 2** (`docs/training-log.md`, "Round 2 plan"): the first four
+rows. They fit the approved proposal (training plus automatic checks), reuse code we
+have, and fit the remaining budget. On-policy distillation and RL are left as further
+work.
+
+**What happened** (§4.5): no variant beat round 1's Qwen3 1.7B on the test questions,
+and no difference was significant. The one clear effect matched its purpose: on-topic
+distractors made Qwen3 1.7B better when the answer's own cases were missing. With 26
+test questions and one seed, a gain of a few questions can't be told from noise; a
+larger test set would be needed to rank these methods.
+
+**Caveats from the same literature.** Reranking can raise distraction, because the
+passages a reranker promotes are the most convincing wrong ones [15]; we therefore train
+on them rather than filter them out. Reverse-KL distillation can be unstable for small
+students when the teacher is uncertain [21]. Most of these results are on open-domain
+QA, not law.
+
+### Appendix references
+
+13. Thinking Machines Lab. LoRA Without Regret. 2025 (reproduced in the Hugging Face TRL
+    documentation).
+14. T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer. QLoRA: Efficient Finetuning of
+    Quantized LLMs. NeurIPS 2023.
+15. C. Amiraz et al. The Distracting Effect: Understanding Irrelevant Passages in RAG.
+    ACL 2025.
+16. M. Song et al. Measuring and Enhancing Trustworthiness of LLMs in RAG through
+    Grounded Attributions and Learning to Refuse. ICLR 2025.
+17. SSFO: Self-Supervised Faithfulness Optimization for Retrieval-Augmented Generation.
+    arXiv:2508.17225, 2025.
+18. L. Tang, P. Laban, G. Durrett. MiniCheck: Efficient Fact-Checking of LLMs on Grounding
+    Documents. EMNLP 2024.
+19. I-H. Hsu et al. CaLM: Contrasting Large and Small Language Models to Verify Grounded
+    Generation. Findings of ACL 2024.
+20. R. Agarwal et al. On-Policy Distillation of Language Models: Learning from
+    Self-Generated Mistakes. ICLR 2024.
+21. Thinking Machines Lab. On-Policy Distillation. 2025.
+22. C. Huang, Z. Wu, Y. Hu, W. Wang. Training Language Models to Generate Text with
+    Citations via Fine-grained Rewards. ACL 2024.
+
+References 13–22 were found by web search on 2026-11-18; authors and venues of 15, 16,
+17, 19 and 20 should be checked against the papers before submitting.

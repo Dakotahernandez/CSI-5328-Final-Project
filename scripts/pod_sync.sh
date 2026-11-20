@@ -32,9 +32,15 @@ if [ ${#models[@]} -gt 0 ]; then
 fi
 echo "Sent code and models: ${models[*]:-none}"
 # The questions base Gemma wrote for each training paragraph took a GPU to make.
+# Base E4B's saved replies rebuild round 1's distilled training file without a rerun
+# (round 2, variant A).
 questions=data/processed/generator/questions-train.jsonl
-if [ "$mode" = generator ] && [ -f "$questions" ]; then
-  tar czf - --no-mac-metadata "$questions" | pod "tar xzf - -C /workspace/project"
-  echo "Sent $questions"
+replies=data/processed/generator/distill-replies.jsonl
+if [ "$mode" = generator ]; then
+  for file in "$questions" "$replies"; do
+    [ -f "$file" ] || continue
+    tar czf - --no-mac-metadata "$file" | pod "tar xzf - -C /workspace/project"
+    echo "Sent $file"
+  done
 fi
 pod "cd /workspace/project && bash scripts/pod_prepare.sh $mode"

@@ -1,0 +1,5828 @@
+{
+  "run_id": "20261119T043528Z_eval-minicheck",
+  "command": "eval minicheck",
+  "created_at": "2026-11-19T04:35:28.104036+00:00",
+  "unnamed_version": "0.1.0",
+  "seed": 42,
+  "git_commit": "df54562",
+  "git_dirty": true,
+  "retriever": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts/models/retriever_bge_hn",
+  "generator": {
+    "backend": "none",
+    "model": "google/gemma-4-E4B-it",
+    "adapter": null
+  },
+  "config_sources": [
+    "/Users/dakotahernandez/CSI-5328-Final-Project/config/default.yaml"
+  ],
+  "config": {
+    "seed": 42,
+    "paths": {
+      "data_raw": "/Users/dakotahernandez/CSI-5328-Final-Project/data/raw",
+      "data_processed": "/Users/dakotahernandez/CSI-5328-Final-Project/data/processed",
+      "database": "/Users/dakotahernandez/CSI-5328-Final-Project/data/unnamed.db",
+      "artifacts": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts",
+      "vectors": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts/vectors",
+      "models": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts/models",
+      "runs": "/Users/dakotahernandez/CSI-5328-Final-Project/artifacts/runs"
+    },
+    "data": {
+      "lepard_rows": "top_10000_data.csv.gz"
+    },
+    "embedding": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "device": "auto"
+    },
+    "retrieval": {
+      "mode": "dense",
+      "top_k": 10,
+      "stopwords": [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "for",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "such",
+        "that",
+        "the",
+        "their",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "to",
+        "was",
+        "will",
+        "with",
+        "what",
+        "who",
+        "whom",
+        "which",
+        "when",
+        "where",
+        "why",
+        "how",
+        "do",
+        "does",
+        "did",
+        "can",
+        "could",
+        "should",
+        "would",
+        "may",
+        "might",
+        "must"
+      ],
+      "dense_model": "artifacts/models/retriever_bge_hn"
+    },
+    "generation": {
+      "backend": "none",
+      "server_url": "http://127.0.0.1:8081",
+      "timeout_seconds": 600.0,
+      "adapter": null,
+      "model": "google/gemma-4-E4B-it",
+      "max_new_tokens": 768,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "quantize_4bit": false
+    },
+    "verify": {
+      "citation_markers": {
+        "enabled": true,
+        "pattern": "(?<!\\w)\\[(\\d+(?:_\\d+)?)\\](?!\\w)"
+      },
+      "support_check": {
+        "enabled": false,
+        "model": "artifacts/models/support_check/model.joblib"
+      }
+    },
+    "train": {
+      "retriever": {
+        "min_query_chars": 20,
+        "dev_fraction": 0.05,
+        "test_fraction": 0.05,
+        "max_train_pairs": 500000,
+        "max_dev_pairs": 5000,
+        "max_test_pairs": 5000,
+        "epochs": 1.0,
+        "batch_size": 64,
+        "learning_rate": 2e-05,
+        "warmup_ratio": 0.1,
+        "output": "artifacts/models/retriever",
+        "base_model": null,
+        "max_seq_length": null,
+        "hard_negatives": false,
+        "negatives_from": "artifacts/models/retriever",
+        "negative_ranks": [
+          5,
+          30
+        ]
+      },
+      "generator": {
+        "quantize_4bit": true,
+        "oracle_fraction": 0.8,
+        "min_answer_words": 25,
+        "context": "question",
+        "targets": "court",
+        "min_support": 0.6,
+        "examples": null,
+        "save_each_epoch": false,
+        "sources": 5,
+        "source_chars": 800,
+        "context_chars": 1500,
+        "max_examples": null,
+        "refusal": "The sources do not support an answer.",
+        "max_length": 2560,
+        "lora_layers": "attention",
+        "hard_distractors": 0.0,
+        "similar_passages": null,
+        "dpo_beta": 0.1,
+        "dpo_sft_weight": 1.0,
+        "dpo_learning_rate": 5e-05,
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "epochs": 1.0,
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "learning_rate": 0.0002,
+        "warmup_ratio": 0.05,
+        "save_steps": 500,
+        "output": "artifacts/models/generator"
+      }
+    },
+    "eval": {
+      "questions_path": "data/eval/questions.jsonl",
+      "split_seed_fraction": 0.4,
+      "recall_at_k": [
+        1,
+        5,
+        10
+      ],
+      "generation_sample": 50
+    }
+  },
+  "results": {
+    "all": {
+      "answers": 762,
+      "correct": 517,
+      "auc_minicheck": 0.692,
+      "auc_lexical": 0.646,
+      "blocked": 108,
+      "blocked_wrong": 71,
+      "blocked_correct": 37
+    },
+    "round 1": {
+      "answers": 459,
+      "correct": 347,
+      "auc_minicheck": 0.725,
+      "auc_lexical": 0.621,
+      "blocked": 50,
+      "blocked_wrong": 33,
+      "blocked_correct": 17
+    },
+    "small models": {
+      "answers": 303,
+      "correct": 170,
+      "auc_minicheck": 0.655,
+      "auc_lexical": 0.665,
+      "blocked": 58,
+      "blocked_wrong": 38,
+      "blocked_correct": 20
+    },
+    "by_setup": {
+      "base-bm25/full": {
+        "shown": 23,
+        "wrong": 6,
+        "kept": 23,
+        "kept_wrong": 6
+      },
+      "base-bm25/rag": {
+        "shown": 24,
+        "wrong": 6,
+        "kept": 23,
+        "kept_wrong": 6
+      },
+      "base-trained/full": {
+        "shown": 26,
+        "wrong": 1,
+        "kept": 25,
+        "kept_wrong": 1
+      },
+      "base-trained/rag": {
+        "shown": 26,
+        "wrong": 1,
+        "kept": 25,
+        "kept_wrong": 1
+      },
+      "dev-base-trained/full": {
+        "shown": 17,
+        "wrong": 2,
+        "kept": 17,
+        "kept_wrong": 2
+      },
+      "dev-base-trained/rag": {
+        "shown": 17,
+        "wrong": 2,
+        "kept": 17,
+        "kept_wrong": 2
+      },
+      "dev-v4-trained/full": {
+        "shown": 16,
+        "wrong": 2,
+        "kept": 16,
+        "kept_wrong": 2
+      },
+      "dev-v4-trained/rag": {
+        "shown": 16,
+        "wrong": 2,
+        "kept": 16,
+        "kept_wrong": 2
+      },
+      "e2b-base/full": {
+        "shown": 24,
+        "wrong": 4,
+        "kept": 20,
+        "kept_wrong": 3
+      },
+      "e2b-trained/full": {
+        "shown": 23,
+        "wrong": 4,
+        "kept": 22,
+        "kept_wrong": 4
+      },
+      "indomain-base-trained/full": {
+        "shown": 5,
+        "wrong": 1,
+        "kept": 5,
+        "kept_wrong": 1
+      },
+      "indomain-base-trained/rag": {
+        "shown": 6,
+        "wrong": 1,
+        "kept": 5,
+        "kept_wrong": 1
+      },
+      "indomain-e2b-base/full": {
+        "shown": 4,
+        "wrong": 1,
+        "kept": 3,
+        "kept_wrong": 1
+      },
+      "indomain-e2b-trained/full": {
+        "shown": 1,
+        "wrong": 0,
+        "kept": 1,
+        "kept_wrong": 0
+      },
+      "indomain-qwen0.6b-base/full": {
+        "shown": 1,
+        "wrong": 0,
+        "kept": 1,
+        "kept_wrong": 0
+      },
+      "indomain-qwen0.6b-trained/full": {
+        "shown": 11,
+        "wrong": 9,
+        "kept": 9,
+        "kept_wrong": 7
+      },
+      "indomain-qwen1.7b-base/full": {
+        "shown": 6,
+        "wrong": 3,
+        "kept": 2,
+        "kept_wrong": 1
+      },
+      "indomain-qwen1.7b-trained/full": {
+        "shown": 6,
+        "wrong": 3,
+        "kept": 6,
+        "kept_wrong": 3
+      },
+      "indomain-smol360m-trained/full": {
+        "shown": 9,
+        "wrong": 8,
+        "kept": 5,
+        "kept_wrong": 4
+      },
+      "indomain-v3-trained/full": {
+        "shown": 2,
+        "wrong": 1,
+        "kept": 0,
+        "kept_wrong": 0
+      },
+      "indomain-v3-trained/rag": {
+        "shown": 2,
+        "wrong": 1,
+        "kept": 0,
+        "kept_wrong": 0
+      },
+      "indomain-v4-trained/full": {
+        "shown": 3,
+        "wrong": 0,
+        "kept": 3,
+        "kept_wrong": 0
+      },
+      "indomain-v4-trained/rag": {
+        "shown": 3,
+        "wrong": 0,
+        "kept": 3,
+        "kept_wrong": 0
+      },
+      "nearmiss-base-trained/full": {
+        "shown": 23,
+        "wrong": 5,
+        "kept": 23,
+        "kept_wrong": 5
+      },
+      "nearmiss-base-trained/rag": {
+        "shown": 23,
+        "wrong": 5,
+        "kept": 23,
+        "kept_wrong": 5
+      },
+      "nearmiss-e2b-base/full": {
+        "shown": 21,
+        "wrong": 6,
+        "kept": 20,
+        "kept_wrong": 6
+      },
+      "nearmiss-e2b-trained/full": {
+        "shown": 19,
+        "wrong": 3,
+        "kept": 18,
+        "kept_wrong": 3
+      },
+      "nearmiss-qwen0.6b-trained/full": {
+        "shown": 21,
+        "wrong": 12,
+        "kept": 18,
+        "kept_wrong": 9
+      },
+      "nearmiss-qwen1.7b-base/full": {
+        "shown": 18,
+        "wrong": 8,
+        "kept": 11,
+        "kept_wrong": 5
+      },
+      "nearmiss-qwen1.7b-trained/full": {
+        "shown": 24,
+        "wrong": 13,
+        "kept": 21,
+        "kept_wrong": 10
+      },
+      "nearmiss-smol360m-trained/full": {
+        "shown": 20,
+        "wrong": 15,
+        "kept": 16,
+        "kept_wrong": 11
+      },
+      "nearmiss-v3-trained/full": {
+        "shown": 19,
+        "wrong": 12,
+        "kept": 13,
+        "kept_wrong": 6
+      },
+      "nearmiss-v3-trained/rag": {
+        "shown": 21,
+        "wrong": 14,
+        "kept": 13,
+        "kept_wrong": 6
+      },
+      "nearmiss-v4-trained/full": {
+        "shown": 22,
+        "wrong": 4,
+        "kept": 21,
+        "kept_wrong": 4
+      },
+      "nearmiss-v4-trained/rag": {
+        "shown": 22,
+        "wrong": 4,
+        "kept": 21,
+        "kept_wrong": 4
+      },
+      "qwen0.6b-trained/full": {
+        "shown": 23,
+        "wrong": 11,
+        "kept": 19,
+        "kept_wrong": 7
+      },
+      "qwen1.7b-base/full": {
+        "shown": 21,
+        "wrong": 9,
+        "kept": 16,
+        "kept_wrong": 7
+      },
+      "qwen1.7b-trained/full": {
+        "shown": 26,
+        "wrong": 4,
+        "kept": 21,
+        "kept_wrong": 2
+      },
+      "smol360m-base/full": {
+        "shown": 1,
+        "wrong": 1,
+        "kept": 0,
+        "kept_wrong": 0
+      },
+      "smol360m-trained/full": {
+        "shown": 24,
+        "wrong": 19,
+        "kept": 16,
+        "kept_wrong": 12
+      },
+      "v3-bm25/full": {
+        "shown": 21,
+        "wrong": 13,
+        "kept": 13,
+        "kept_wrong": 6
+      },
+      "v3-trained/full": {
+        "shown": 24,
+        "wrong": 11,
+        "kept": 17,
+        "kept_wrong": 6
+      },
+      "v3-trained/rag": {
+        "shown": 24,
+        "wrong": 11,
+        "kept": 17,
+        "kept_wrong": 6
+      },
+      "v4-bm25/full": {
+        "shown": 22,
+        "wrong": 5,
+        "kept": 22,
+        "kept_wrong": 5
+      },
+      "v4-trained/full": {
+        "shown": 26,
+        "wrong": 1,
+        "kept": 24,
+        "kept_wrong": 1
+      },
+      "v4-trained/rag": {
+        "shown": 26,
+        "wrong": 1,
+        "kept": 24,
+        "kept_wrong": 1
+      }
+    },
+    "threshold": 0.055041905492544174,
+    "keep_correct": 0.95,
+    "scores": [
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.732,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.9249,
+        "lexical": 0.6875
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.9708,
+        "lexical": 0.3333
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.7915,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q024",
+        "correct": 0,
+        "minicheck": 0.0425,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.95,
+        "lexical": 0.875
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9702,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q037",
+        "correct": 0,
+        "minicheck": 0.9409,
+        "lexical": 0.1667
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.8942,
+        "lexical": 0.7778
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q037",
+        "correct": 0,
+        "minicheck": 0.9409,
+        "lexical": 0.1667
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.0401,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9758,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-v3-trained/full",
+        "question_id": "u005",
+        "correct": 0,
+        "minicheck": 0.0138,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.8944,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q007",
+        "correct": 0,
+        "minicheck": 0.0144,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9446,
+        "lexical": 0.8
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.7958,
+        "lexical": 0.1111
+      },
+      {
+        "setup": "indomain-base-trained/rag",
+        "question_id": "u013",
+        "correct": 1,
+        "minicheck": 0.7887,
+        "lexical": 0.0833
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9576,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.1081,
+        "lexical": 0.6923
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.0,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.7915,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.0912,
+        "lexical": 0.7273
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.9249,
+        "lexical": 0.6875
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q039",
+        "correct": 0,
+        "minicheck": 0.0694,
+        "lexical": 0.1111
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q024",
+        "correct": 0,
+        "minicheck": 0.0425,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q006",
+        "correct": 0,
+        "minicheck": 0.953,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q042",
+        "correct": 0,
+        "minicheck": 0.042,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q025",
+        "correct": 0,
+        "minicheck": 0.4546,
+        "lexical": 0.8077
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9753,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.0428,
+        "lexical": 0.0
+      },
+      {
+        "setup": "indomain-base-trained/rag",
+        "question_id": "u012",
+        "correct": 1,
+        "minicheck": 0.9706,
+        "lexical": 0.5714
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.7958,
+        "lexical": 0.1111
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.9531,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.94,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.0875,
+        "lexical": 0.2
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.732,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-v3-trained/rag",
+        "question_id": "u005",
+        "correct": 0,
+        "minicheck": 0.0138,
+        "lexical": 0.0
+      },
+      {
+        "setup": "indomain-base-trained/rag",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.8927,
+        "lexical": 0.1429
+      },
+      {
+        "setup": "indomain-base-trained/full",
+        "question_id": "u005",
+        "correct": 1,
+        "minicheck": 0.2797,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.5683,
+        "lexical": 0.6528
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.94,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.9503,
+        "lexical": 0.6296
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q037",
+        "correct": 0,
+        "minicheck": 0.0624,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9446,
+        "lexical": 0.8
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.9048,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.0593,
+        "lexical": 0.7692
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q020",
+        "correct": 0,
+        "minicheck": 0.7137,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q020",
+        "correct": 0,
+        "minicheck": 0.7137,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.2062,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.8992,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.0594,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.0875,
+        "lexical": 0.2
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9437,
+        "lexical": 0.875
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.0428,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.8366,
+        "lexical": 0.3
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q037",
+        "correct": 0,
+        "minicheck": 0.0624,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.9531,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q032",
+        "correct": 0,
+        "minicheck": 0.0258,
+        "lexical": 0.5
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.9503,
+        "lexical": 0.6296
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.2062,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9583,
+        "lexical": 0.8095
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.068,
+        "lexical": 0.4211
+      },
+      {
+        "setup": "indomain-base-trained/rag",
+        "question_id": "u007",
+        "correct": 1,
+        "minicheck": 0.0,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.0593,
+        "lexical": 0.7692
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.0594,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.9048,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.0401,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.8944,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "indomain-base-trained/full",
+        "question_id": "u001",
+        "correct": 0,
+        "minicheck": 0.2724,
+        "lexical": 0.7857
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.0912,
+        "lexical": 0.7273
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9702,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "indomain-base-trained/full",
+        "question_id": "u013",
+        "correct": 1,
+        "minicheck": 0.7887,
+        "lexical": 0.0833
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.1081,
+        "lexical": 0.6923
+      },
+      {
+        "setup": "indomain-v3-trained/rag",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.0292,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q006",
+        "correct": 0,
+        "minicheck": 0.953,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-base-trained/rag",
+        "question_id": "u005",
+        "correct": 1,
+        "minicheck": 0.2797,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9583,
+        "lexical": 0.8095
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q028",
+        "correct": 0,
+        "minicheck": 0.0,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q042",
+        "correct": 0,
+        "minicheck": 0.042,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q032",
+        "correct": 0,
+        "minicheck": 0.0258,
+        "lexical": 0.5
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.9708,
+        "lexical": 0.3333
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9611,
+        "lexical": 0.9259
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q025",
+        "correct": 0,
+        "minicheck": 0.4546,
+        "lexical": 0.8077
+      },
+      {
+        "setup": "indomain-base-trained/full",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.8927,
+        "lexical": 0.1429
+      },
+      {
+        "setup": "indomain-v3-trained/full",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.0292,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.068,
+        "lexical": 0.4211
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q007",
+        "correct": 0,
+        "minicheck": 0.0144,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9576,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9758,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-v3-trained/rag",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9753,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-base-trained/rag",
+        "question_id": "u001",
+        "correct": 0,
+        "minicheck": 0.2724,
+        "lexical": 0.7857
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.5683,
+        "lexical": 0.6528
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.8366,
+        "lexical": 0.3
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9611,
+        "lexical": 0.9259
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.95,
+        "lexical": 0.875
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.8992,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-base-trained/full",
+        "question_id": "u012",
+        "correct": 1,
+        "minicheck": 0.9706,
+        "lexical": 0.5714
+      },
+      {
+        "setup": "nearmiss-base-trained/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9437,
+        "lexical": 0.875
+      },
+      {
+        "setup": "nearmiss-base-trained/rag",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.8942,
+        "lexical": 0.7778
+      },
+      {
+        "setup": "nearmiss-v3-trained/full",
+        "question_id": "q039",
+        "correct": 0,
+        "minicheck": 0.0694,
+        "lexical": 0.1111
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.762,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.0715,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.7922,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.055,
+        "lexical": 0.9474
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9608,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.132,
+        "lexical": 0.8947
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.9168,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9604,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9418,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.1447,
+        "lexical": 0.3333
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.9559,
+        "lexical": 0.5
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9571,
+        "lexical": 0.8
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q024",
+        "correct": 0,
+        "minicheck": 0.037,
+        "lexical": 0.0
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.0401,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9418,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.3067,
+        "lexical": 0.7333
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q024",
+        "correct": 0,
+        "minicheck": 0.037,
+        "lexical": 0.0
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.8705,
+        "lexical": 0.7273
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.2332,
+        "lexical": 0.7143
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.3379,
+        "lexical": 0.0
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q045",
+        "correct": 0,
+        "minicheck": 0.0335,
+        "lexical": 0.5385
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q026",
+        "correct": 1,
+        "minicheck": 0.9462,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9546,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.8868,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.5586,
+        "lexical": 0.9412
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.132,
+        "lexical": 0.8947
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.6218,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.3693,
+        "lexical": 0.6071
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.3067,
+        "lexical": 0.6471
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q037",
+        "correct": 0,
+        "minicheck": 0.0502,
+        "lexical": 0.2083
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.9607,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.1275,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.9559,
+        "lexical": 0.5
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.4834,
+        "lexical": 0.875
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q007",
+        "correct": 0,
+        "minicheck": 0.7887,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.0478,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.2332,
+        "lexical": 0.7143
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.5751,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q026",
+        "correct": 1,
+        "minicheck": 0.8061,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.5751,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.9671,
+        "lexical": 0.8261
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.0794,
+        "lexical": 0.55
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q009",
+        "correct": 0,
+        "minicheck": 0.054,
+        "lexical": 0.4375
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.0478,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.9598,
+        "lexical": 0.5455
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q006",
+        "correct": 0,
+        "minicheck": 0.7729,
+        "lexical": 0.9
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.7922,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.9495,
+        "lexical": 0.7647
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.2032,
+        "lexical": 0.8966
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q040",
+        "correct": 0,
+        "minicheck": 0.0081,
+        "lexical": 0.4375
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.1447,
+        "lexical": 0.3333
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9357,
+        "lexical": 0.625
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.958,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.9168,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q040",
+        "correct": 0,
+        "minicheck": 0.0081,
+        "lexical": 0.4375
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q009",
+        "correct": 0,
+        "minicheck": 0.054,
+        "lexical": 0.4375
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.0673,
+        "lexical": 0.2
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.762,
+        "lexical": 0.75
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q002",
+        "correct": 1,
+        "minicheck": 0.1783,
+        "lexical": 0.697
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.452,
+        "lexical": 0.7368
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.0794,
+        "lexical": 0.55
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.8746,
+        "lexical": 0.7143
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.0292,
+        "lexical": 0.0
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9637,
+        "lexical": 0.9655
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.0276,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9546,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q001",
+        "correct": 0,
+        "minicheck": 0.0199,
+        "lexical": 0.375
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9605,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q004",
+        "correct": 1,
+        "minicheck": 0.9532,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q035",
+        "correct": 1,
+        "minicheck": 0.9538,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.452,
+        "lexical": 0.7368
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.9185,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q002",
+        "correct": 1,
+        "minicheck": 0.1783,
+        "lexical": 0.697
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q010",
+        "correct": 0,
+        "minicheck": 0.504,
+        "lexical": 0.7333
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9536,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9572,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.8214,
+        "lexical": 0.8947
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q009",
+        "correct": 0,
+        "minicheck": 0.0637,
+        "lexical": 0.625
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9608,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.971,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.0401,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.8868,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9227,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q006",
+        "correct": 0,
+        "minicheck": 0.0843,
+        "lexical": 0.375
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9536,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.5803,
+        "lexical": 0.5333
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.6732,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q035",
+        "correct": 1,
+        "minicheck": 0.9538,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.0127,
+        "lexical": 0.5556
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q001",
+        "correct": 0,
+        "minicheck": 0.0199,
+        "lexical": 0.375
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9572,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9312,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q026",
+        "correct": 1,
+        "minicheck": 0.9462,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.8983,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.0807,
+        "lexical": 0.4375
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.974,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.6732,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9571,
+        "lexical": 0.8
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9099,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9099,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9311,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9312,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.2062,
+        "lexical": 0.8
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.3067,
+        "lexical": 0.6471
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.8746,
+        "lexical": 0.7143
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.2062,
+        "lexical": 0.8
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.96,
+        "lexical": 0.8235
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.8705,
+        "lexical": 0.7273
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.96,
+        "lexical": 0.8235
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9357,
+        "lexical": 0.625
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9709,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.2032,
+        "lexical": 0.8966
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q010",
+        "correct": 0,
+        "minicheck": 0.3709,
+        "lexical": 0.5
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.0505,
+        "lexical": 0.6
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q010",
+        "correct": 0,
+        "minicheck": 0.504,
+        "lexical": 0.7333
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.9451,
+        "lexical": 0.7647
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.0819,
+        "lexical": 0.625
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q006",
+        "correct": 0,
+        "minicheck": 0.7729,
+        "lexical": 0.9
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9251,
+        "lexical": 0.8
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9605,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.958,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.9671,
+        "lexical": 0.8261
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.9607,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.0807,
+        "lexical": 0.4375
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.0276,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.4834,
+        "lexical": 0.875
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.0673,
+        "lexical": 0.2
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q004",
+        "correct": 1,
+        "minicheck": 0.1078,
+        "lexical": 0.619
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9251,
+        "lexical": 0.8
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.5803,
+        "lexical": 0.5333
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.0869,
+        "lexical": 0.8824
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.2888,
+        "lexical": 0.6923
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9637,
+        "lexical": 0.9655
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q003",
+        "correct": 0,
+        "minicheck": 0.0124,
+        "lexical": 0.4444
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.9495,
+        "lexical": 0.7647
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.8983,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q004",
+        "correct": 1,
+        "minicheck": 0.1078,
+        "lexical": 0.619
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q010",
+        "correct": 0,
+        "minicheck": 0.0358,
+        "lexical": 0.625
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9604,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.8214,
+        "lexical": 0.8947
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.974,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q026",
+        "correct": 1,
+        "minicheck": 0.8061,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.0,
+        "lexical": 0.0
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.9577,
+        "lexical": 0.6538
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.964,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9311,
+        "lexical": 1.0
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.971,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q007",
+        "correct": 0,
+        "minicheck": 0.7887,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q040",
+        "correct": 0,
+        "minicheck": 0.0406,
+        "lexical": 0.3333
+      },
+      {
+        "setup": "v3-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.3693,
+        "lexical": 0.6071
+      },
+      {
+        "setup": "base-trained/rag",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.3067,
+        "lexical": 0.7333
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.9451,
+        "lexical": 0.7647
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.9668,
+        "lexical": 0.8636
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.6053,
+        "lexical": 0.3
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.6053,
+        "lexical": 0.3
+      },
+      {
+        "setup": "base-trained/full",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.9577,
+        "lexical": 0.6538
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.0819,
+        "lexical": 0.625
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.9668,
+        "lexical": 0.8636
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q004",
+        "correct": 1,
+        "minicheck": 0.9532,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9723,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.0292,
+        "lexical": 0.0
+      },
+      {
+        "setup": "base-bm25/full",
+        "question_id": "q010",
+        "correct": 0,
+        "minicheck": 0.3709,
+        "lexical": 0.5
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q019",
+        "correct": 0,
+        "minicheck": 0.0189,
+        "lexical": 0.76
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.6218,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.9185,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "v3-bm25/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.0796,
+        "lexical": 0.0
+      },
+      {
+        "setup": "base-bm25/rag",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9227,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "v3-trained/rag",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9709,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.9818,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q042",
+        "correct": 0,
+        "minicheck": 0.5664,
+        "lexical": 0.4444
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.1207,
+        "lexical": 0.7222
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q010",
+        "correct": 0,
+        "minicheck": 0.9736,
+        "lexical": 1.0
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9555,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-smol360m-trained/full",
+        "question_id": "u004",
+        "correct": 0,
+        "minicheck": 0.9775,
+        "lexical": 1.0
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q032",
+        "correct": 0,
+        "minicheck": 0.8948,
+        "lexical": 0.8049
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q013",
+        "correct": 0,
+        "minicheck": 0.3599,
+        "lexical": 0.2222
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q007",
+        "correct": 0,
+        "minicheck": 0.9747,
+        "lexical": 1.0
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q020",
+        "correct": 0,
+        "minicheck": 0.2282,
+        "lexical": 0.1
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.814,
+        "lexical": 0.9412
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q049",
+        "correct": 0,
+        "minicheck": 0.8593,
+        "lexical": 0.2308
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q009",
+        "correct": 0,
+        "minicheck": 0.9641,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-smol360m-trained/full",
+        "question_id": "u005",
+        "correct": 0,
+        "minicheck": 0.2617,
+        "lexical": 0.8929
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q020",
+        "correct": 0,
+        "minicheck": 0.5723,
+        "lexical": 0.0588
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.9419,
+        "lexical": 0.7273
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q040",
+        "correct": 0,
+        "minicheck": 0.0442,
+        "lexical": 0.2222
+      },
+      {
+        "setup": "indomain-smol360m-trained/full",
+        "question_id": "u001",
+        "correct": 0,
+        "minicheck": 0.026,
+        "lexical": 0.5
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q006",
+        "correct": 0,
+        "minicheck": 0.0258,
+        "lexical": 0.0
+      },
+      {
+        "setup": "indomain-smol360m-trained/full",
+        "question_id": "u016",
+        "correct": 1,
+        "minicheck": 0.9692,
+        "lexical": 0.95
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.0613,
+        "lexical": 0.0588
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q025",
+        "correct": 0,
+        "minicheck": 0.1679,
+        "lexical": 0.0417
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q045",
+        "correct": 0,
+        "minicheck": 0.0092,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q032",
+        "correct": 0,
+        "minicheck": 0.2429,
+        "lexical": 0.2778
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q050",
+        "correct": 0,
+        "minicheck": 0.0133,
+        "lexical": 0.0
+      },
+      {
+        "setup": "smol360m-base/full",
+        "question_id": "q051",
+        "correct": 0,
+        "minicheck": 0.012,
+        "lexical": 0.1429
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.0576,
+        "lexical": 0.375
+      },
+      {
+        "setup": "indomain-smol360m-trained/full",
+        "question_id": "u002",
+        "correct": 0,
+        "minicheck": 0.9406,
+        "lexical": 1.0
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.9632,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q024",
+        "correct": 0,
+        "minicheck": 0.025,
+        "lexical": 0.5
+      },
+      {
+        "setup": "indomain-smol360m-trained/full",
+        "question_id": "u014",
+        "correct": 0,
+        "minicheck": 0.1725,
+        "lexical": 0.3
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.0468,
+        "lexical": 0.0
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9321,
+        "lexical": 0.8
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.8457,
+        "lexical": 0.5
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.9601,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-smol360m-trained/full",
+        "question_id": "u007",
+        "correct": 0,
+        "minicheck": 0.0449,
+        "lexical": 0.2353
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q028",
+        "correct": 0,
+        "minicheck": 0.0505,
+        "lexical": 0.2
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q035",
+        "correct": 0,
+        "minicheck": 0.7153,
+        "lexical": 0.875
+      },
+      {
+        "setup": "indomain-smol360m-trained/full",
+        "question_id": "u013",
+        "correct": 0,
+        "minicheck": 0.0313,
+        "lexical": 0.0667
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q004",
+        "correct": 1,
+        "minicheck": 0.9644,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q006",
+        "correct": 0,
+        "minicheck": 0.041,
+        "lexical": 0.0909
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9057,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q007",
+        "correct": 0,
+        "minicheck": 0.9747,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.0571,
+        "lexical": 0.0588
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q037",
+        "correct": 0,
+        "minicheck": 0.0342,
+        "lexical": 0.1667
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q009",
+        "correct": 0,
+        "minicheck": 0.9598,
+        "lexical": 0.9444
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q019",
+        "correct": 0,
+        "minicheck": 0.0224,
+        "lexical": 0.2069
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.0364,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.0447,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q035",
+        "correct": 0,
+        "minicheck": 0.9645,
+        "lexical": 0.25
+      },
+      {
+        "setup": "indomain-smol360m-trained/full",
+        "question_id": "u003",
+        "correct": 0,
+        "minicheck": 0.0357,
+        "lexical": 0.0833
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.0576,
+        "lexical": 0.375
+      },
+      {
+        "setup": "smol360m-trained/full",
+        "question_id": "q013",
+        "correct": 0,
+        "minicheck": 0.3763,
+        "lexical": 0.3846
+      },
+      {
+        "setup": "nearmiss-smol360m-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9569,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9851,
+        "lexical": 1.0
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q045",
+        "correct": 0,
+        "minicheck": 0.9731,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u007",
+        "correct": 0,
+        "minicheck": 0.0156,
+        "lexical": 0.5
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.3385,
+        "lexical": 0.4
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.1961,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.8729,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u009",
+        "correct": 0,
+        "minicheck": 0.9326,
+        "lexical": 0.8
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u013",
+        "correct": 0,
+        "minicheck": 0.0395,
+        "lexical": 0.9286
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.0697,
+        "lexical": 0.1429
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q035",
+        "correct": 1,
+        "minicheck": 0.7588,
+        "lexical": 1.0
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9846,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9731,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q037",
+        "correct": 0,
+        "minicheck": 0.0093,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q042",
+        "correct": 0,
+        "minicheck": 0.1265,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q010",
+        "correct": 0,
+        "minicheck": 0.185,
+        "lexical": 0.1
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u016",
+        "correct": 1,
+        "minicheck": 0.9563,
+        "lexical": 0.875
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q003",
+        "correct": 0,
+        "minicheck": 0.0167,
+        "lexical": 0.0714
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q040",
+        "correct": 0,
+        "minicheck": 0.0384,
+        "lexical": 0.0625
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u002",
+        "correct": 0,
+        "minicheck": 0.469,
+        "lexical": 0.7241
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.1597,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q007",
+        "correct": 0,
+        "minicheck": 0.9702,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.9707,
+        "lexical": 0.9231
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9724,
+        "lexical": 1.0
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q042",
+        "correct": 0,
+        "minicheck": 0.0652,
+        "lexical": 0.2222
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9698,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q001",
+        "correct": 0,
+        "minicheck": 0.0312,
+        "lexical": 0.1053
+      },
+      {
+        "setup": "indomain-qwen0.6b-base/full",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.1649,
+        "lexical": 0.125
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.0267,
+        "lexical": 0.4231
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u004",
+        "correct": 0,
+        "minicheck": 0.9685,
+        "lexical": 0.875
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9672,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.9601,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9324,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.1597,
+        "lexical": 0.0
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9658,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q032",
+        "correct": 0,
+        "minicheck": 0.9693,
+        "lexical": 0.8824
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.2512,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u005",
+        "correct": 0,
+        "minicheck": 0.9278,
+        "lexical": 0.9655
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9662,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u001",
+        "correct": 0,
+        "minicheck": 0.9009,
+        "lexical": 0.9286
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u012",
+        "correct": 0,
+        "minicheck": 0.966,
+        "lexical": 0.9111
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.927,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9753,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.9796,
+        "lexical": 0.9091
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9447,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9632,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q040",
+        "correct": 0,
+        "minicheck": 0.1176,
+        "lexical": 0.3636
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q007",
+        "correct": 0,
+        "minicheck": 0.9666,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u011",
+        "correct": 0,
+        "minicheck": 0.9713,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.9556,
+        "lexical": 0.9167
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9266,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.0807,
+        "lexical": 0.2
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.0406,
+        "lexical": 0.1923
+      },
+      {
+        "setup": "indomain-qwen0.6b-trained/full",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.9599,
+        "lexical": 0.9231
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q001",
+        "correct": 0,
+        "minicheck": 0.0305,
+        "lexical": 0.1053
+      },
+      {
+        "setup": "qwen0.6b-trained/full",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.955,
+        "lexical": 0.9091
+      },
+      {
+        "setup": "nearmiss-qwen0.6b-trained/full",
+        "question_id": "q035",
+        "correct": 0,
+        "minicheck": 0.9645,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "indomain-qwen1.7b-base/full",
+        "question_id": "u015",
+        "correct": 0,
+        "minicheck": 0.0583,
+        "lexical": 0.1111
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.0685,
+        "lexical": 0.1667
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.0419,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9056,
+        "lexical": 0.4186
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q035",
+        "correct": 1,
+        "minicheck": 0.8016,
+        "lexical": 0.9167
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q025",
+        "correct": 0,
+        "minicheck": 0.0386,
+        "lexical": 0.0
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.2851,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.9111,
+        "lexical": 0.7895
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.0267,
+        "lexical": 0.1081
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9411,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q003",
+        "correct": 0,
+        "minicheck": 0.0228,
+        "lexical": 0.0556
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.0761,
+        "lexical": 0.0
+      },
+      {
+        "setup": "indomain-qwen1.7b-trained/full",
+        "question_id": "u016",
+        "correct": 1,
+        "minicheck": 0.2115,
+        "lexical": 0.9231
+      },
+      {
+        "setup": "indomain-qwen1.7b-base/full",
+        "question_id": "u006",
+        "correct": 1,
+        "minicheck": 0.0365,
+        "lexical": 0.0
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.9574,
+        "lexical": 0.9048
+      },
+      {
+        "setup": "indomain-qwen1.7b-base/full",
+        "question_id": "u004",
+        "correct": 0,
+        "minicheck": 0.0207,
+        "lexical": 0.0
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.8722,
+        "lexical": 0.9259
+      },
+      {
+        "setup": "indomain-qwen1.7b-trained/full",
+        "question_id": "u001",
+        "correct": 1,
+        "minicheck": 0.897,
+        "lexical": 0.8235
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.7312,
+        "lexical": 0.7059
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.9589,
+        "lexical": 0.7273
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.0271,
+        "lexical": 0.0625
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.1009,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.0209,
+        "lexical": 0.1667
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.1225,
+        "lexical": 0.1765
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.9621,
+        "lexical": 0.9091
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.9044,
+        "lexical": 0.8824
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.8499,
+        "lexical": 0.875
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q025",
+        "correct": 0,
+        "minicheck": 0.0786,
+        "lexical": 0.6364
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.0956,
+        "lexical": 0.0
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.8951,
+        "lexical": 0.8125
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.0282,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q040",
+        "correct": 0,
+        "minicheck": 0.9371,
+        "lexical": 0.8077
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q004",
+        "correct": 1,
+        "minicheck": 0.9636,
+        "lexical": 0.7647
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9567,
+        "lexical": 0.9286
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.0252,
+        "lexical": 0.0
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9672,
+        "lexical": 0.9412
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q001",
+        "correct": 0,
+        "minicheck": 0.0428,
+        "lexical": 0.2222
+      },
+      {
+        "setup": "indomain-qwen1.7b-trained/full",
+        "question_id": "u009",
+        "correct": 0,
+        "minicheck": 0.9508,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.97,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.8092,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q025",
+        "correct": 0,
+        "minicheck": 0.3056,
+        "lexical": 0.4545
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.3832,
+        "lexical": 0.25
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q005",
+        "correct": 1,
+        "minicheck": 0.0346,
+        "lexical": 0.3846
+      },
+      {
+        "setup": "indomain-qwen1.7b-base/full",
+        "question_id": "u001",
+        "correct": 0,
+        "minicheck": 0.0208,
+        "lexical": 0.25
+      },
+      {
+        "setup": "indomain-qwen1.7b-base/full",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.1309,
+        "lexical": 0.3077
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.8686,
+        "lexical": 0.5833
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.0227,
+        "lexical": 0.2143
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9301,
+        "lexical": 0.8649
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.8562,
+        "lexical": 0.8148
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.0232,
+        "lexical": 0.4167
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q032",
+        "correct": 0,
+        "minicheck": 0.0561,
+        "lexical": 0.5833
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9641,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q002",
+        "correct": 1,
+        "minicheck": 0.873,
+        "lexical": 0.9
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q003",
+        "correct": 0,
+        "minicheck": 0.2319,
+        "lexical": 0.5
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9559,
+        "lexical": 0.9231
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.7764,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q042",
+        "correct": 0,
+        "minicheck": 0.0554,
+        "lexical": 0.0833
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.8591,
+        "lexical": 0.9
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9719,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.0641,
+        "lexical": 0.1
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.0224,
+        "lexical": 0.2
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.157,
+        "lexical": 0.2222
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q009",
+        "correct": 0,
+        "minicheck": 0.0657,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9541,
+        "lexical": 0.9
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9593,
+        "lexical": 0.9545
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9587,
+        "lexical": 0.9
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9138,
+        "lexical": 0.25
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q002",
+        "correct": 0,
+        "minicheck": 0.0394,
+        "lexical": 0.791
+      },
+      {
+        "setup": "indomain-qwen1.7b-base/full",
+        "question_id": "u007",
+        "correct": 1,
+        "minicheck": 0.0168,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q029",
+        "correct": 0,
+        "minicheck": 0.0419,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.0381,
+        "lexical": 0.0
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.0102,
+        "lexical": 0.0
+      },
+      {
+        "setup": "indomain-qwen1.7b-trained/full",
+        "question_id": "u002",
+        "correct": 0,
+        "minicheck": 0.9488,
+        "lexical": 0.7333
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9678,
+        "lexical": 0.9524
+      },
+      {
+        "setup": "indomain-qwen1.7b-trained/full",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.925,
+        "lexical": 0.7143
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.8804,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q035",
+        "correct": 0,
+        "minicheck": 0.8248,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.5214,
+        "lexical": 0.2727
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q001",
+        "correct": 0,
+        "minicheck": 0.0901,
+        "lexical": 0.0769
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9116,
+        "lexical": 0.6
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q007",
+        "correct": 0,
+        "minicheck": 0.9729,
+        "lexical": 0.9
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9785,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.0399,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.2547,
+        "lexical": 0.7222
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.7406,
+        "lexical": 0.9474
+      },
+      {
+        "setup": "indomain-qwen1.7b-trained/full",
+        "question_id": "u005",
+        "correct": 0,
+        "minicheck": 0.9317,
+        "lexical": 0.9231
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9499,
+        "lexical": 0.25
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.973,
+        "lexical": 0.9286
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.9467,
+        "lexical": 0.9355
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.3421,
+        "lexical": 0.3333
+      },
+      {
+        "setup": "qwen1.7b-trained/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.9562,
+        "lexical": 0.875
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9558,
+        "lexical": 0.9286
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q026",
+        "correct": 1,
+        "minicheck": 0.077,
+        "lexical": 0.0
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q035",
+        "correct": 0,
+        "minicheck": 0.1524,
+        "lexical": 0.1111
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.0827,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.0269,
+        "lexical": 0.0
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-base/full",
+        "question_id": "q037",
+        "correct": 0,
+        "minicheck": 0.035,
+        "lexical": 0.1667
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q042",
+        "correct": 0,
+        "minicheck": 0.9226,
+        "lexical": 0.9655
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.1348,
+        "lexical": 0.6364
+      },
+      {
+        "setup": "qwen1.7b-base/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.1287,
+        "lexical": 0.2
+      },
+      {
+        "setup": "nearmiss-qwen1.7b-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.8864,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.9147,
+        "lexical": 0.7619
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9659,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.8604,
+        "lexical": 0.7273
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.3728,
+        "lexical": 0.5
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.2217,
+        "lexical": 0.625
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9649,
+        "lexical": 0.9048
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.3743,
+        "lexical": 0.125
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.3653,
+        "lexical": 0.6818
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.1508,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.9103,
+        "lexical": 0.75
+      },
+      {
+        "setup": "indomain-e2b-base/full",
+        "question_id": "u005",
+        "correct": 0,
+        "minicheck": 0.6643,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q002",
+        "correct": 1,
+        "minicheck": 0.8996,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.9513,
+        "lexical": 0.7143
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.9371,
+        "lexical": 0.7143
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9785,
+        "lexical": 1.0
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q035",
+        "correct": 1,
+        "minicheck": 0.9538,
+        "lexical": 1.0
+      },
+      {
+        "setup": "indomain-e2b-base/full",
+        "question_id": "u001",
+        "correct": 1,
+        "minicheck": 0.0517,
+        "lexical": 0.7895
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q002",
+        "correct": 1,
+        "minicheck": 0.5971,
+        "lexical": 0.9444
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.1828,
+        "lexical": 0.7857
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9661,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.945,
+        "lexical": 0.7778
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.0763,
+        "lexical": 0.6316
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.9252,
+        "lexical": 0.6111
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.9185,
+        "lexical": 0.8824
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9147,
+        "lexical": 0.4
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.0704,
+        "lexical": 0.1429
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.3587,
+        "lexical": 0.5556
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9712,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.772,
+        "lexical": 0.6429
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.0498,
+        "lexical": 0.76
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9731,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.1161,
+        "lexical": 0.3333
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9625,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.9747,
+        "lexical": 0.8636
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.9717,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.9185,
+        "lexical": 0.8095
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.1725,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q025",
+        "correct": 0,
+        "minicheck": 0.9184,
+        "lexical": 0.9016
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q048",
+        "correct": 1,
+        "minicheck": 0.0295,
+        "lexical": 0.2
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.949,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q035",
+        "correct": 1,
+        "minicheck": 0.9538,
+        "lexical": 1.0
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9475,
+        "lexical": 0.8125
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.9033,
+        "lexical": 0.4444
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.7055,
+        "lexical": 0.7619
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9658,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.8938,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "indomain-e2b-trained/full",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.9498,
+        "lexical": 0.7857
+      },
+      {
+        "setup": "indomain-e2b-base/full",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.257,
+        "lexical": 0.6364
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.0394,
+        "lexical": 0.4444
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.0166,
+        "lexical": 0.44
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.96,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.6861,
+        "lexical": 0.9
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.4191,
+        "lexical": 0.75
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.085,
+        "lexical": 0.2353
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9718,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9539,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.0359,
+        "lexical": 0.8
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9514,
+        "lexical": 0.8824
+      },
+      {
+        "setup": "indomain-e2b-base/full",
+        "question_id": "u013",
+        "correct": 1,
+        "minicheck": 0.1311,
+        "lexical": 0.0833
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.7865,
+        "lexical": 0.8947
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.1684,
+        "lexical": 0.625
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.9388,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.251,
+        "lexical": 0.7826
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.9213,
+        "lexical": 0.8
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.8687,
+        "lexical": 0.7826
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q002",
+        "correct": 1,
+        "minicheck": 0.0587,
+        "lexical": 0.8049
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.8092,
+        "lexical": 0.8571
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.9645,
+        "lexical": 0.9231
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9698,
+        "lexical": 1.0
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9554,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9682,
+        "lexical": 0.85
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9653,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.9246,
+        "lexical": 0.8421
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.0417,
+        "lexical": 0.3478
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.8699,
+        "lexical": 0.8974
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9093,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.1251,
+        "lexical": 0.6522
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.2851,
+        "lexical": 0.4
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.964,
+        "lexical": 0.9474
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9719,
+        "lexical": 1.0
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.0294,
+        "lexical": 0.7059
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9673,
+        "lexical": 1.0
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.9059,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "e2b-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.964,
+        "lexical": 1.0
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.7477,
+        "lexical": 0.3
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.5265,
+        "lexical": 0.8966
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9242,
+        "lexical": 0.8824
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q017",
+        "correct": 0,
+        "minicheck": 0.9143,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-e2b-base/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.5246,
+        "lexical": 0.4
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.1088,
+        "lexical": 0.5385
+      },
+      {
+        "setup": "e2b-base/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.8061,
+        "lexical": 0.9412
+      },
+      {
+        "setup": "nearmiss-e2b-trained/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.8759,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q011",
+        "correct": 1,
+        "minicheck": 0.9615,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q043",
+        "correct": 1,
+        "minicheck": 0.959,
+        "lexical": 1.0
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q018",
+        "correct": 1,
+        "minicheck": 0.9479,
+        "lexical": 0.75
+      },
+      {
+        "setup": "indomain-v4-trained/full",
+        "question_id": "u001",
+        "correct": 1,
+        "minicheck": 0.9633,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.5751,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q011",
+        "correct": 1,
+        "minicheck": 0.9615,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9392,
+        "lexical": 0.9474
+      },
+      {
+        "setup": "indomain-v4-trained/rag",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.9295,
+        "lexical": 0.7391
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q004",
+        "correct": 1,
+        "minicheck": 0.1078,
+        "lexical": 0.619
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q018",
+        "correct": 1,
+        "minicheck": 0.9479,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.77,
+        "lexical": 0.7
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q021",
+        "correct": 1,
+        "minicheck": 0.5762,
+        "lexical": 0.2222
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.8513,
+        "lexical": 0.6875
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q030",
+        "correct": 1,
+        "minicheck": 0.9722,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.8513,
+        "lexical": 0.6875
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q016",
+        "correct": 1,
+        "minicheck": 0.8131,
+        "lexical": 0.7778
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.9503,
+        "lexical": 0.5769
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q015",
+        "correct": 1,
+        "minicheck": 0.9401,
+        "lexical": 0.7667
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q012",
+        "correct": 1,
+        "minicheck": 0.8702,
+        "lexical": 0.8
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9568,
+        "lexical": 0.8
+      },
+      {
+        "setup": "indomain-v4-trained/full",
+        "question_id": "u012",
+        "correct": 1,
+        "minicheck": 0.9706,
+        "lexical": 0.5714
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.3067,
+        "lexical": 0.6471
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.0975,
+        "lexical": 0.4211
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q041",
+        "correct": 1,
+        "minicheck": 0.9815,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q002",
+        "correct": 1,
+        "minicheck": 0.9771,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9568,
+        "lexical": 0.8
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.958,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q011",
+        "correct": 1,
+        "minicheck": 0.9615,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q011",
+        "correct": 1,
+        "minicheck": 0.9615,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.9521,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9338,
+        "lexical": 0.625
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9527,
+        "lexical": 0.9231
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q043",
+        "correct": 1,
+        "minicheck": 0.8687,
+        "lexical": 0.9
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q038",
+        "correct": 0,
+        "minicheck": 0.8659,
+        "lexical": 0.8824
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9312,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q030",
+        "correct": 1,
+        "minicheck": 0.9722,
+        "lexical": 1.0
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q038",
+        "correct": 0,
+        "minicheck": 0.8659,
+        "lexical": 0.8824
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.0419,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.9671,
+        "lexical": 0.8261
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.6053,
+        "lexical": 0.3
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.2332,
+        "lexical": 0.7143
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.9607,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q002",
+        "correct": 1,
+        "minicheck": 0.9614,
+        "lexical": 0.7647
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.9544,
+        "lexical": 0.9643
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.4825,
+        "lexical": 0.85
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9702,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9251,
+        "lexical": 0.8
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.9312,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q008",
+        "correct": 1,
+        "minicheck": 0.2142,
+        "lexical": 0.5
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.732,
+        "lexical": 1.0
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q023",
+        "correct": 0,
+        "minicheck": 0.9582,
+        "lexical": 0.7778
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9418,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9546,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "indomain-v4-trained/rag",
+        "question_id": "u001",
+        "correct": 1,
+        "minicheck": 0.9633,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.3596,
+        "lexical": 0.6857
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9384,
+        "lexical": 0.0625
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9546,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q012",
+        "correct": 1,
+        "minicheck": 0.8901,
+        "lexical": 0.8
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.3596,
+        "lexical": 0.6857
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q015",
+        "correct": 1,
+        "minicheck": 0.9401,
+        "lexical": 0.7667
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9621,
+        "lexical": 0.9333
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q016",
+        "correct": 1,
+        "minicheck": 0.0554,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q026",
+        "correct": 1,
+        "minicheck": 0.8061,
+        "lexical": 1.0
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q027",
+        "correct": 1,
+        "minicheck": 0.8708,
+        "lexical": 0.6154
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q021",
+        "correct": 1,
+        "minicheck": 0.5762,
+        "lexical": 0.2222
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9212,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.971,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9605,
+        "lexical": 0.8261
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q043",
+        "correct": 1,
+        "minicheck": 0.959,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9586,
+        "lexical": 0.8235
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q026",
+        "correct": 1,
+        "minicheck": 0.8061,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q006",
+        "correct": 0,
+        "minicheck": 0.7729,
+        "lexical": 0.9
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9643,
+        "lexical": 0.875
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q033",
+        "correct": 1,
+        "minicheck": 0.9638,
+        "lexical": 0.9
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9586,
+        "lexical": 0.8235
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q035",
+        "correct": 1,
+        "minicheck": 0.9538,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9338,
+        "lexical": 0.625
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q025",
+        "correct": 0,
+        "minicheck": 0.3845,
+        "lexical": 0.8519
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.9597,
+        "lexical": 0.75
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q043",
+        "correct": 1,
+        "minicheck": 0.8687,
+        "lexical": 0.9
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q027",
+        "correct": 1,
+        "minicheck": 0.8708,
+        "lexical": 0.6154
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q010",
+        "correct": 0,
+        "minicheck": 0.676,
+        "lexical": 0.5
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9587,
+        "lexical": 0.8261
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9715,
+        "lexical": 0.9667
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q041",
+        "correct": 1,
+        "minicheck": 0.9801,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.3769,
+        "lexical": 0.5263
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.6732,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.8743,
+        "lexical": 0.7895
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q004",
+        "correct": 1,
+        "minicheck": 0.1078,
+        "lexical": 0.619
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q036",
+        "correct": 1,
+        "minicheck": 0.8335,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.1228,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q029",
+        "correct": 1,
+        "minicheck": 0.0419,
+        "lexical": 0.1538
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q027",
+        "correct": 1,
+        "minicheck": 0.8708,
+        "lexical": 0.6429
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.77,
+        "lexical": 0.7
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q012",
+        "correct": 1,
+        "minicheck": 0.8702,
+        "lexical": 0.8
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q038",
+        "correct": 0,
+        "minicheck": 0.8277,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.9683,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q014",
+        "correct": 1,
+        "minicheck": 0.2983,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.3067,
+        "lexical": 0.7333
+      },
+      {
+        "setup": "indomain-v4-trained/rag",
+        "question_id": "u012",
+        "correct": 1,
+        "minicheck": 0.9706,
+        "lexical": 0.5714
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.8891,
+        "lexical": 0.5882
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.9544,
+        "lexical": 0.9643
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.2332,
+        "lexical": 0.7143
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q028",
+        "correct": 1,
+        "minicheck": 0.9212,
+        "lexical": 0.75
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q023",
+        "correct": 0,
+        "minicheck": 0.9582,
+        "lexical": 0.7778
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q022",
+        "correct": 0,
+        "minicheck": 0.9332,
+        "lexical": 0.7692
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.9168,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9702,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.5153,
+        "lexical": 0.7308
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q002",
+        "correct": 1,
+        "minicheck": 0.9614,
+        "lexical": 0.7647
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q030",
+        "correct": 1,
+        "minicheck": 0.9684,
+        "lexical": 0.9545
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.9668,
+        "lexical": 0.8636
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9251,
+        "lexical": 0.8
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q015",
+        "correct": 1,
+        "minicheck": 0.9395,
+        "lexical": 0.8
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q010",
+        "correct": 1,
+        "minicheck": 0.3769,
+        "lexical": 0.5263
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.8743,
+        "lexical": 0.7895
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.0794,
+        "lexical": 0.55
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q008",
+        "correct": 1,
+        "minicheck": 0.5612,
+        "lexical": 0.8947
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.9605,
+        "lexical": 0.8261
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.9392,
+        "lexical": 0.9474
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q016",
+        "correct": 1,
+        "minicheck": 0.8131,
+        "lexical": 0.7778
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q018",
+        "correct": 1,
+        "minicheck": 0.8991,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.8705,
+        "lexical": 0.7273
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q018",
+        "correct": 1,
+        "minicheck": 0.8991,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.0167,
+        "lexical": 0.6923
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q009",
+        "correct": 1,
+        "minicheck": 0.9671,
+        "lexical": 0.8261
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q026",
+        "correct": 1,
+        "minicheck": 0.9462,
+        "lexical": 0.9375
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.8112,
+        "lexical": 0.75
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q006",
+        "correct": 1,
+        "minicheck": 0.9384,
+        "lexical": 0.0625
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q034",
+        "correct": 1,
+        "minicheck": 0.9643,
+        "lexical": 0.8235
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.8992,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q025",
+        "correct": 0,
+        "minicheck": 0.3845,
+        "lexical": 0.8519
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.2056,
+        "lexical": 0.8
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q036",
+        "correct": 1,
+        "minicheck": 0.8335,
+        "lexical": 0.8
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q004",
+        "correct": 0,
+        "minicheck": 0.0975,
+        "lexical": 0.4211
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q023",
+        "correct": 0,
+        "minicheck": 0.9582,
+        "lexical": 0.7778
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q023",
+        "correct": 0,
+        "minicheck": 0.9582,
+        "lexical": 0.7778
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.5153,
+        "lexical": 0.7308
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q005",
+        "correct": 0,
+        "minicheck": 0.2056,
+        "lexical": 0.8
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q030",
+        "correct": 1,
+        "minicheck": 0.9684,
+        "lexical": 0.9545
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9579,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q041",
+        "correct": 1,
+        "minicheck": 0.9815,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q039",
+        "correct": 1,
+        "minicheck": 0.762,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.6732,
+        "lexical": 0.6667
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q016",
+        "correct": 1,
+        "minicheck": 0.0554,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q001",
+        "correct": 1,
+        "minicheck": 0.9527,
+        "lexical": 0.9231
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q019",
+        "correct": 1,
+        "minicheck": 0.0794,
+        "lexical": 0.55
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.5751,
+        "lexical": 0.8182
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q034",
+        "correct": 1,
+        "minicheck": 0.9643,
+        "lexical": 0.8235
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q025",
+        "correct": 1,
+        "minicheck": 0.9579,
+        "lexical": 0.8667
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.9683,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.732,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.3531,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.0407,
+        "lexical": 0.7917
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q012",
+        "correct": 1,
+        "minicheck": 0.8901,
+        "lexical": 0.8
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q022",
+        "correct": 1,
+        "minicheck": 0.9503,
+        "lexical": 0.5769
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q017",
+        "correct": 1,
+        "minicheck": 0.3531,
+        "lexical": 0.8462
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q037",
+        "correct": 1,
+        "minicheck": 0.1228,
+        "lexical": 0.75
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q014",
+        "correct": 1,
+        "minicheck": 0.2983,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q008",
+        "correct": 1,
+        "minicheck": 0.2142,
+        "lexical": 0.5
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9637,
+        "lexical": 0.9655
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9758,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.3067,
+        "lexical": 0.7333
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q034",
+        "correct": 1,
+        "minicheck": 0.9615,
+        "lexical": 0.8235
+      },
+      {
+        "setup": "v4-trained/full",
+        "question_id": "q032",
+        "correct": 1,
+        "minicheck": 0.0167,
+        "lexical": 0.6923
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q040",
+        "correct": 1,
+        "minicheck": 0.0407,
+        "lexical": 0.7917
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q026",
+        "correct": 0,
+        "minicheck": 0.9715,
+        "lexical": 0.9667
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q027",
+        "correct": 1,
+        "minicheck": 0.8708,
+        "lexical": 0.6429
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9643,
+        "lexical": 0.875
+      },
+      {
+        "setup": "indomain-v4-trained/full",
+        "question_id": "u003",
+        "correct": 1,
+        "minicheck": 0.9295,
+        "lexical": 0.7391
+      },
+      {
+        "setup": "nearmiss-v4-trained/rag",
+        "question_id": "q013",
+        "correct": 1,
+        "minicheck": 0.8112,
+        "lexical": 0.75
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q020",
+        "correct": 1,
+        "minicheck": 0.8902,
+        "lexical": 0.9286
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q036",
+        "correct": 1,
+        "minicheck": 0.8335,
+        "lexical": 0.8
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q033",
+        "correct": 1,
+        "minicheck": 0.9638,
+        "lexical": 0.9
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q033",
+        "correct": 1,
+        "minicheck": 0.9647,
+        "lexical": 0.9
+      },
+      {
+        "setup": "dev-base-trained/full",
+        "question_id": "q014",
+        "correct": 1,
+        "minicheck": 0.2983,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q015",
+        "correct": 1,
+        "minicheck": 0.9395,
+        "lexical": 0.8
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q035",
+        "correct": 1,
+        "minicheck": 0.9538,
+        "lexical": 1.0
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q007",
+        "correct": 1,
+        "minicheck": 0.9758,
+        "lexical": 1.0
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q033",
+        "correct": 1,
+        "minicheck": 0.9647,
+        "lexical": 0.9
+      },
+      {
+        "setup": "v4-bm25/full",
+        "question_id": "q042",
+        "correct": 1,
+        "minicheck": 0.8214,
+        "lexical": 0.875
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q031",
+        "correct": 1,
+        "minicheck": 0.8992,
+        "lexical": 1.0
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q036",
+        "correct": 1,
+        "minicheck": 0.8335,
+        "lexical": 0.75
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q008",
+        "correct": 1,
+        "minicheck": 0.5612,
+        "lexical": 0.8947
+      },
+      {
+        "setup": "dev-v4-trained/full",
+        "question_id": "q034",
+        "correct": 1,
+        "minicheck": 0.9615,
+        "lexical": 0.8235
+      },
+      {
+        "setup": "dev-v4-trained/rag",
+        "question_id": "q041",
+        "correct": 1,
+        "minicheck": 0.9801,
+        "lexical": 1.0
+      },
+      {
+        "setup": "v4-trained/rag",
+        "question_id": "q003",
+        "correct": 1,
+        "minicheck": 0.9637,
+        "lexical": 0.9655
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q014",
+        "correct": 1,
+        "minicheck": 0.2983,
+        "lexical": 0.8333
+      },
+      {
+        "setup": "dev-base-trained/rag",
+        "question_id": "q038",
+        "correct": 0,
+        "minicheck": 0.8277,
+        "lexical": 0.8889
+      },
+      {
+        "setup": "nearmiss-v4-trained/full",
+        "question_id": "q024",
+        "correct": 1,
+        "minicheck": 0.9587,
+        "lexical": 0.8261
+      }
+    ],
+    "mean_score_correct": 0.706276879436922,
+    "mean_score_wrong": 0.42669623441690085
+  }
+}

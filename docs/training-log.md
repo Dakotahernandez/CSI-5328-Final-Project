@@ -716,3 +716,185 @@ row is 24 answers.
 **In the system.** `verify.support_check.enabled` (off by default) adds it as a fourth
 check in `unnamed ask` and the GUI; a blocked answer is reported as `unsupported`. The
 model is 2 KB, in `artifacts/models/support_check/`, rebuilt by the script.
+
+## Small students plan (Nov 18, written before the run; not run yet)
+
+**Question.** How small can the answer model be and stay grounded? With the trained
+retriever, base Gemma 4 E4B is right on 25 of 26 test questions, which left v4 no room to
+show a gain. A smaller untrained model has room: untrained Qwen3-0.6B, tried on the Mac
+on one real question, refused it outright.
+
+**Students.** Gemma 4 E2B (inside the proposal), then Qwen3 1.7B and Qwen3 0.6B as the
+extension. Gemma 3 1B and 270M were the first choice but are gated behind Google's
+license, which needs an account and token we don't put on pods; the Qwen3 models are
+Apache 2.0 and ungated.
+
+**Recipe** (`scripts/pod_small.sh`). The v4 recipe, distilled into each student:
+
+1. Teacher: base E4B answers the first 5,000 training prompts (v4 used 3,000); the v4
+   filters pick the targets. Small models need more data, so the set is larger.
+2. LoRA rank 16, as for v4, for 2 epochs, keeping a checkpoint after each.
+3. Dev questions choose the epoch, by a rule fixed in the script: the most
+   (answerable questions answered) × (mean source support of the answers shown); ties to
+   more unanswerable questions declined, then to the earlier epoch. The test questions
+   play no part.
+4. Each student untrained and trained, full system, first MiniLM retriever: test,
+   near-miss and in-domain questions. Each run records its time per answer.
+5. One blind judging sheet of the test-question answers.
+
+**Code changes** for models other than Gemma 4 (tested on the Mac with tiny random
+copies of Gemma 4 E4B, Gemma 4 E2B and Qwen3-0.6B, `scripts/smoke_generator.py MODEL`):
+the end-of-turn marker comes from the model's chat template (`<|im_end|>` for Qwen),
+prompts are rendered with thinking off, LoRA goes on the text model's attention whatever
+the module names, cached teacher replies are tied to their exact prompt, and
+`train.generator.examples` and `save_each_epoch` are new settings.
+
+**Budget.** $13 left on Runpod. Expected about 1.5 to 2.5 hours, $1.50 on an A6000 or
+A40, about $4–5 on an RTX PRO 6000.
+
+**What would count.** A trained student close to E4B's 25 correct, and clearly above
+its own untrained score, at a fraction of the size and answer time.
+
+## Round 2 plan (small students, 2026-11-18)
+
+Written before any round 2 run. Why and the literature: report Appendix A.
+
+**Students:** Qwen3 1.7B (the best of round 1) and Qwen3 0.6B (to see whether the gains
+reach a model that small). Teacher: base Gemma 4 E4B, as in round 1.
+
+**Three variants per student**, each changing one thing over the last:
+
+- **A. All-layer LoRA.** Round 1's training file, LoRA on every linear layer of the text
+  model (attention and MLP) instead of attention only. Rank 16, as before.
+- **B. A + on-topic distractors.** A new training file: half of each prompt's distractor
+  slots hold the passages most similar to the question (trained MiniLM retriever, other
+  cases only); the rest are random, as before. Base E4B answers every prompt that has an
+  on-topic passage, including ones with no real excerpt; a prompt like that becomes a
+  refusal only if E4B refuses it, and an answer only if E4B's answer passes the v4
+  filters. 5,000 rows, the same filters as round 1.
+- **C. B + DPO.** The B student answers B's training prompts, sampling at temperature
+  0.8. Each reply that fails the v4 filters, or that MiniCheck finds a sentence of
+  unsupported, or that answers where E4B refused (or refuses where E4B answered), is a
+  rejected answer; E4B's target for the same prompt is the preferred one. One epoch of
+  DPO (beta 0.1, LoRA learning rate 5e-5, plus the usual SFT loss on the preferred answer), starting from B's
+  adapter, which is also the reference model.
+
+**Choosing.** A and B train 2 epochs, keeping both; the dev questions choose the epoch,
+by round 1's rule. C has one epoch. Test, near-miss and in-domain questions are run for
+the chosen A, B and C of each student, once.
+
+**Judging.** One blind sheet. The test answers of all six get judged; the near-miss and
+in-domain answers of the best variant per student, picked on dev, also get judged.
+
+**MiniCheck** (`lytang/MiniCheck-Flan-T5-Large`) is also scored, before round 2 runs,
+as a support check on the 761 answers already judged, against the lexical support and
+the trained check (AUC by the AI judge's labels). It is turned on in the system only if
+it beats them on the round 1 answers.
+
+**What would count as a gain:** more correct test answers than round 1 (22 of 26 for
+Qwen3 1.7B, 12 for 0.6B) with a wrong-claim rate no higher, or a lower wrong-claim rate
+with no fewer correct. With 26 questions, only a difference of about 5 or more is likely
+to be significant.
+
+**How to run** (two A40 pods; nothing has run yet):
+
+```bash
+scripts/pod_sync.sh TEACHER_HOST TEACHER_PORT generator
+scripts/pod_sync.sh A_HOST A_PORT generator
+# teacher pod: B's file, then Qwen3 1.7B B and C
+ssh ... "cd /workspace/project && tmux new -d 'ROLE=teacher bash scripts/pod_round2.sh 2>&1 | tee logs/round2.log'"
+# pod A: round 1's file again, A for both students, then Qwen3 0.6B B and C
+ssh ... "cd /workspace/project && tmux new -d 'ROLE=a STUDENTS=\"qwen1.7b:Qwen/Qwen3-1.7B qwen0.6b:Qwen/Qwen3-0.6B\" STUDENTS_BC=qwen0.6b:Qwen/Qwen3-0.6B bash scripts/pod_round2.sh 2>&1 | tee logs/round2.log'"
+# on the Mac, in the background: hand B's file to pod A, and fetch each pod when done
+scripts/pod_round2_watch.sh relay TEACHER_HOST TEACHER_PORT A_HOST A_PORT
+scripts/pod_round2_watch.sh fetch TEACHER_HOST TEACHER_PORT
+scripts/pod_round2_watch.sh fetch A_HOST A_PORT
+```
+
+Checked before any pod: unit tests for each piece, and DPO on Qwen3 0.6B on the Mac
+(80 toy pairs: loss fell, pairs ranked right rose from about half to all).
+
+**MiniCheck on the judged answers** (run `20261119T043528Z_eval-minicheck`, on the Mac,
+before any round 2 pod). Each answer scored by its weakest cited claim; AUC against the
+AI judge's labels:
+
+| Answers | Count | MiniCheck | Lexical support | Trained check (labels) |
+|---|---|---|---|---|
+| Round 1 | 459 | 0.725 | 0.621 | 0.73 |
+| Small models | 303 | 0.655 | 0.665 | – |
+
+At the cut-off that keeps 95% of round 1's correct answers (0.055), it blocks 33 of
+round 1's 112 wrong answers for 17 correct ones (the trained check: 41 for 20), and on
+the small models 38 of 133 wrong for 20 of 170 correct. MiniCheck's own cut-off, 0.5,
+blocks 133 of 517 correct answers. So, by the rule above, MiniCheck is not turned on in
+the system: it ties the trained check on round 1 (without needing labels) and doesn't
+beat lexical support on the small models, whose errors are mostly a real passage used
+for a different question, which a claim-level checker can't see. `train dpo` uses it at
+0.055 to reject a student's reply, where a rare false alarm only costs a pair.
+
+**Fixed during the run (2:20 PM Central, before any B training finished).** B's training
+file first came out with 202 refusals in 1,627 examples (12%), not the planned 20%. As
+in round 1, half the refusals were to come from prompts showing only unrelated passages,
+but with on-topic distractors almost every prompt shows one (24 were left). Now the
+refusals those prompts can't supply come from prompts whose real or on-topic passages
+fell short (base E4B refused them); round 1's file is unchanged by this. Rebuilt from the
+saved replies: 1,781 examples, 1,425 answers and 356 refusals (332 that fell short, 24
+with only unrelated passages). The teacher's B training was stopped and restarted on it;
+pod A had not used the first file. E4B's verdicts on the 4,976 prompts: 1,706 refusals,
+1,425 answers kept, 935 cited a distractor, 452 too short, 295 with an unsupported
+sentence, 110 failed the source checks, 46 hedged, 7 cut off.
+
+**Round 2 results** (judged; full record in `docs/report/small_models.md`, "Round 2").
+Correct of 26 test questions, round 1 → A → B → C: Qwen3 1.7B 22 → 20 → 18 → 17;
+Qwen3 0.6B 12 → 16 → 12 → 11. No step is significant (exact McNemar; smallest p 0.13).
+By the plan's test for a gain, none of A, B or C is one, except that A cut Qwen3 0.6B's
+wrong-claim rate from 48% to 30% with more correct (16 against 12), which meets it, not
+significantly. Qwen3 1.7B B did better with the answer's cases removed (14 against 11
+correct, 39% against 54% wrong claims). Dev chose epoch 1 for both A's and epoch 2 for
+both B's. The pods finished at 4:18 and 4:29 PM Central but sat until about 6:10 PM:
+the Mac slept on battery, so the fetch watchers didn't run.
+
+## Merged adapters (Nov 19)
+
+`generation.merge_adapter` (default true) now folds a LoRA adapter into the model's
+weights when it loads (PEFT `merge_and_unload`), so answering no longer runs the
+adapter's extra matrix products at every generated token. It is skipped for a 4-bit
+model, where merging would round the adapter into the quantized weights.
+
+Tested on the Mac (Apple GPU, 16-bit), Qwen3 0.6B with round 2's all-layer B adapter,
+six answerable test prompts, greedy, up to 200 new tokens:
+
+| | Seconds per answer | Tokens per second |
+|---|---|---|
+| Unmerged | 2.16 | 50.5 |
+| Merged | 1.64 | 61.0 |
+
+Five of the six answers were identical; the sixth was the same up to character 483,
+where the merged model stopped one sentence sooner. Folding the adapter into 16-bit
+weights rounds it slightly, which can flip a near-tie between two next tokens.
+
+**Every result reported so far was measured unmerged.** To reproduce one exactly, set
+`--set generation.merge_adapter=false`. The GPU speed-up wasn't measured; round 2's
+unmerged all-layer adapters were the slowest case (Qwen3 1.7B: 7.5 seconds per answer
+against 4.5 for attention-only), so that is where merging should help most.
+
+## Qwen3 4B plan (Nov 19, written before the run)
+
+The same recipe as round 1's students, which is still the best (`docs/report/small_models.md`):
+round 1's training file (1,951 examples from base E4B, rebuilt from the saved replies),
+LoRA rank 16 on attention only, 2 epochs, the epoch chosen on dev by round 1's rule.
+Untrained and trained runs on dev, test, near-miss and in-domain questions, full system,
+first MiniLM retriever, adapters not merged (`generation.merge_adapter=false`), so the
+numbers compare with round 1. One blind sheet of the test, near-miss and in-domain
+answers, judged by the same rules.
+
+The question: does a model twice Qwen3 1.7B's size close the gap to the teacher (E4B,
+25 of 26 correct, 4% wrong claims), against round 1's Qwen3 1.7B (22 of 26, 15%)?
+Script: `TEACHER=1 STUDENTS=qwen4b:Qwen/Qwen3-4B GEN_EXTRA="--set
+generation.merge_adapter=false" bash scripts/pod_small.sh`.
+
+**Qwen3 4B results** (full record in `docs/report/small_models.md`). Correct of 26 test
+questions: 16 untrained, 20 trained (p = 0.34), against round 1's Qwen3 1.7B 22
+(p = 0.63) and E4B 25 (p = 0.06). Wrong-claim rate 20% (Qwen3 1.7B: 15%). Dev chose
+epoch 2. Trained in 42 minutes on an A40; the pod ran 8:14–9:58 PM Central, about $1,
+with the Mac held awake and the results fetched within a minute of finishing.

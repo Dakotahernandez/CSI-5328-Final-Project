@@ -12,6 +12,7 @@ import json
 import os
 import platform
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -649,20 +650,11 @@ def train_write_questions(
     console.print(summary)
 
 
-@train_app.command("distill-answers")
-def train_distill_answers(
-    limit: int | None = typer.Option(None, "--limit", min=1, help="Use only the first N rows."),
-    batch_size: int = typer.Option(16, "--batch-size", help="Prompts per batch."),
-) -> None:
-    """Build the training set from base Gemma's own answers, kept only when their
-    sources support them. Needs a GPU."""
+def _distill_rows(cfg: Config, limit: int | None) -> list[dict[str, Any]]:
+    """CLERC's training rows that have a written question, as distillation reads them."""
     from unnamed.data.download import CLERC, local_path
-    from unnamed.rag.generate import TransformersGenerator
-    from unnamed.runs import save_run
-    from unnamed.train.distill import distill
     from unnamed.train.questions import read_questions
 
-    cfg = state.config()
     rows_path = local_path(cfg.paths.data_raw, CLERC, "generation/train.jsonl")
     folder = cfg.paths.data_processed / "generator"
     questions = read_questions(folder / "questions-train.jsonl")
@@ -675,14 +667,75 @@ def train_distill_answers(
     with rows_path.open(encoding="utf-8") as handle:
         rows = [json.loads(line) for line in handle]
     rows = [row | {"question": questions[i]} for i, row in enumerate(rows) if i in questions]
-    rows = rows[:limit]
+    return rows[:limit]
+
+
+@train_app.command("find-distractors")
+def train_find_distractors(
+    limit: int | None = typer.Option(None, "--limit", min=1, help="Use only the first N rows."),
+    model: str = typer.Option(
+        "artifacts/models/retriever", "--model", help="Sentence encoder for similarity."
+    ),
+    top_k: int = typer.Option(10, "--top-k", help="Passages kept per question."),
+    out_name: str = typer.Option(
+        "similar-passages.jsonl", "--out", help="File name in data/processed/generator/."
+    ),
+) -> None:
+    """For each training question, the passages most like it from other cases: on-topic
+    distractors for `train distill-answers` (train.generator.hard_distractors)."""
+    from sentence_transformers import SentenceTransformer
+
+    from unnamed.runs import save_run
+    from unnamed.train.distill import find_similar, write_similar
+
+    cfg = state.config()
+    rows = _distill_rows(cfg, limit)
+    encoder = SentenceTransformer(model)
+    similar = find_similar(
+        rows,
+        lambda texts: encoder.encode(texts, batch_size=128, normalize_embeddings=True),
+        top_k,
+    )
+    out = cfg.paths.data_processed / "generator" / out_name
+    write_similar(out, similar)
+    summary = {"rows": len(rows), "questions": len(similar), "model": model, "out": str(out)}
+    console.print(summary)
+    console.print(f"Run record: {save_run(cfg, 'train find-distractors', summary)}")
+
+
+@train_app.command("distill-answers")
+def train_distill_answers(
+    limit: int | None = typer.Option(None, "--limit", min=1, help="Use only the first N rows."),
+    batch_size: int = typer.Option(16, "--batch-size", help="Prompts per batch."),
+    out_name: str = typer.Option(
+        "train-distilled.jsonl", "--out", help="File name in data/processed/generator/."
+    ),
+) -> None:
+    """Build the training set from base Gemma's own answers, kept only when their
+    sources support them. Needs a GPU."""
+    from unnamed.rag.generate import TransformersGenerator
+    from unnamed.runs import save_run
+    from unnamed.train.distill import distill, read_similar
+
+    cfg = state.config()
+    folder = cfg.paths.data_processed / "generator"
+    rows = _distill_rows(cfg, limit)
+    gen_cfg = cfg.train.generator
+    similar = None
+    if gen_cfg.hard_distractors > 0:
+        path = gen_cfg.similar_passages or folder / "similar-passages.jsonl"
+        if not path.exists():
+            console.print(f"[red]hard_distractors needs {path}.[/red] Run: unnamed train "
+                          "find-distractors")
+            raise typer.Exit(code=1)
+        similar = read_similar(path)
     # Base Gemma, no adapter, and not sampling, as when it answers test questions.
     generator = TransformersGenerator(
         cfg.generation.model_copy(update={"temperature": 0.0}), adapter=None
     )
     summary = distill(
         rows,
-        folder / "train-distilled.jsonl",
+        folder / out_name,
         folder / "distill-replies.jsonl",
         lambda prompts: generator.generate_many(prompts, batch_size),
         cfg.train.generator,
@@ -690,6 +743,7 @@ def train_distill_answers(
         cfg.seed,
         batch_size=batch_size * 4,
         on_progress=lambda done, total: console.print(f"{done}/{total} answers"),
+        similar=similar,
     )
     console.print(summary)
     console.print(f"Run record: {save_run(cfg, 'train distill-answers', summary)}")
@@ -709,7 +763,8 @@ def train_generator_cmd() -> None:
     summary = train_generator(
         model,
         tokenizer,
-        cfg.paths.data_processed / "generator" / (
+        cfg.train.generator.examples
+        or cfg.paths.data_processed / "generator" / (
             "train-distilled.jsonl" if cfg.train.generator.targets == "distilled" else "train.jsonl"
         ),
         _model_output(cfg, cfg.train.generator.output),
@@ -718,6 +773,111 @@ def train_generator_cmd() -> None:
     )
     console.print(summary)
     console.print(f"Run record: {save_run(cfg, 'train generator', summary)}")
+
+
+def _minicheck_cut(cfg: Config) -> float:
+    """The cut-off from the latest `eval minicheck` run, else MiniCheck's own 0.5."""
+    for path in sorted((cfg.project_root / "artifacts" / "runs").glob("*eval-minicheck.json"),
+                       reverse=True):
+        threshold = json.loads(path.read_text(encoding="utf-8"))["results"].get("threshold")
+        if threshold is not None:
+            return float(threshold)
+    return 0.5
+
+
+@train_app.command("dpo")
+def train_dpo_cmd(
+    adapter: Path = typer.Option(..., "--adapter", help="The trained adapter to start from."),
+    examples: Path = typer.Option(
+        ..., "--examples", help="Its training file, from train distill-answers."
+    ),
+    out: Path = typer.Option(..., "--out", help="Where to save the new adapter."),
+    samples: int = typer.Option(2, "--samples", min=1, help="Replies sampled per prompt."),
+    temperature: float = typer.Option(0.8, "--temperature", min=0.01),
+    limit: int | None = typer.Option(None, "--limit", min=1, help="Use only N prompts."),
+    batch_size: int = typer.Option(16, "--batch-size", help="Prompts per batch."),
+    minicheck: bool = typer.Option(
+        True, "--minicheck/--no-minicheck", help="Also reject replies MiniCheck finds unsupported."
+    ),
+    minicheck_threshold: float | None = typer.Option(
+        None, "--minicheck-threshold",
+        help="Default: the cut-off scripts/minicheck_eval.py chose on judged answers.",
+    ),
+) -> None:
+    """Preference-tune a student on its own replies that the checks show are wrong
+    (round 2, variant C). Needs a GPU."""
+    import gc
+
+    import torch
+    from peft import PeftModel
+    from transformers import AutoTokenizer
+
+    from unnamed.rag.generate import TransformersGenerator
+    from unnamed.runs import save_run
+    from unnamed.train.dpo import build_pairs, read_jsonl, train_dpo
+    from unnamed.train.generator import load_base_model
+
+    cfg = state.config()
+    gen_cfg = cfg.train.generator
+    pattern = cfg.verify.citation_markers.pattern
+    rows = read_jsonl(examples)[:limit]
+    out = _model_output(cfg, out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    # 1. The student's own replies, sampled; saved, so a stopped run reuses them.
+    cache = out / "replies.jsonl"
+    replies: list[list[str]] = read_jsonl(cache)[0]["replies"] if cache.exists() else []
+    if len(replies) != len(rows):
+        generator = TransformersGenerator(
+            cfg.generation.model_copy(update={"temperature": temperature}), adapter=str(adapter)
+        )
+        prompts = [row["prompt"] for row in rows]
+        replies = [[] for _ in rows]
+        for round_ in range(samples):
+            for index, reply in enumerate(generator.generate_many(prompts, batch_size)):
+                replies[index].append(reply)
+            console.print(f"Sampled reply {round_ + 1} of {samples} for {len(rows)} prompts")
+        cache.write_text(json.dumps({"replies": replies}) + "\n", encoding="utf-8")
+        del generator
+        gc.collect()
+        torch.cuda.empty_cache()
+
+    # 2. Pairs: the teacher's target against a reply shown to be worse.
+    verify = None
+    if minicheck:
+        from unnamed.verify.minicheck import MiniCheck
+
+        checker = MiniCheck()
+        cut = minicheck_threshold if minicheck_threshold is not None else _minicheck_cut(cfg)
+        console.print(f"MiniCheck cut-off: {cut:.4f}")
+
+        def verify(reply: str, sources: list[Any]) -> bool:
+            passages = {source.passage_id: source.text for source in sources}
+            score = checker.answer_scores([(reply, passages)], pattern)[0]
+            return score is None or score >= cut
+
+    pairs, reasons = build_pairs(rows, replies, gen_cfg, pattern, verify)
+    (out / "pairs.jsonl").write_text(
+        "".join(json.dumps(pair, ensure_ascii=False) + "\n" for pair in pairs), encoding="utf-8"
+    )
+    console.print({"prompts": len(rows), "pairs": len(pairs), "reasons": dict(reasons)})
+    if minicheck:
+        del checker
+        gc.collect()
+        torch.cuda.empty_cache()
+
+    # 3. DPO from the adapter, which is also the reference.
+    tokenizer = AutoTokenizer.from_pretrained(cfg.generation.model)
+    model = PeftModel.from_pretrained(
+        load_base_model(cfg.generation.model, gen_cfg), str(adapter), is_trainable=True
+    )
+    summary = train_dpo(model, tokenizer, pairs, out, gen_cfg, cfg.seed, log=console.print)
+    summary |= {"prompts": len(rows), "samples": samples, "temperature": temperature,
+                "minicheck": minicheck,
+                "minicheck_threshold": cut if minicheck else None,
+                "reasons": dict(reasons), "adapter": str(adapter)}
+    console.print(summary)
+    console.print(f"Run record: {save_run(cfg, 'train dpo', summary)}")
 
 
 def _retrieve_for(cfg: Config, conn: Any) -> Any:
@@ -951,6 +1111,7 @@ def eval_generation(
             elif sources == "near-miss":
                 top_k = cfg.retrieval.top_k
                 retrieve = without_answer_cases(chosen, retrieve, top_k, depth=top_k * 5)
+            started = time.monotonic()
             items = run_questions(
                 chosen,
                 names,
@@ -970,11 +1131,17 @@ def eval_generation(
         item["run_label"] = f"{label}/{item['arm']}"
     summary = summarize(items)
     _emit_json(summary)
+    seconds = time.monotonic() - started
     payload = {
         "label": label,
         "split": split,
         "questions": str(path),
         "sources": sources,
+        "model": cfg.generation.model,
+        "adapter": cfg.generation.adapter,
+        # Wall time for the answers, after the model loaded; the retriever's searches too.
+        "seconds": round(seconds, 1),
+        "seconds_per_answer": round(seconds / max(len(items), 1), 2),
         "summary": summary,
         "items": items,
     }

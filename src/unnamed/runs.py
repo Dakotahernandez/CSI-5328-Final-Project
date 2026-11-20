@@ -9,6 +9,8 @@ resolved config, the seed, the package version, and the git commit.
 from __future__ import annotations
 
 import json
+import os
+import re
 import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -60,11 +62,16 @@ def _git_dirty(root: Path) -> bool | None:
 
 
 def make_run_id(command: str, when: datetime | None = None) -> str:
-    """Stable, sortable identifier: ``20260827T143005Z_analyze-clusters``."""
+    """Stable, sortable identifier: ``20260827T143005Z_analyze-clusters``.
+
+    With ``UNNAMED_RUN_TAG`` set, the tag follows the time (``20260827T143005Z-pod2_...``),
+    so records from machines running at once can't share a name when copied together.
+    """
     when = when or datetime.now(timezone.utc)
     stamp = when.strftime("%Y%m%dT%H%M%SZ")
+    tag = re.sub(r"[^A-Za-z0-9]", "", os.environ.get("UNNAMED_RUN_TAG", ""))
     slug = command.replace(" ", "-").replace("_", "-")
-    return f"{stamp}_{slug}"
+    return f"{stamp}-{tag}_{slug}" if tag else f"{stamp}_{slug}"
 
 
 def _default(obj: Any) -> Any:

@@ -74,6 +74,9 @@ class TransformersGenerator:
             from peft import PeftModel
 
             model = PeftModel.from_pretrained(model, adapter)
+            if cfg.merge_adapter and not cfg.quantize_4bit:
+                # W + BA once, instead of the LoRA matmuls on every generated token.
+                model = model.merge_and_unload()
         self._model = model.eval()
 
     def generate(self, prompt: str) -> str:
@@ -88,6 +91,23 @@ class TransformersGenerator:
         return replies
 
 
+def chat_text(tokenizer: Any, messages: list[dict[str, str]], add_generation_prompt: bool) -> str:
+    """A chat as the model sees it, with any thinking mode off (Gemma 4, Qwen 3).
+
+    Training and answering both render prompts here, so they can't drift apart. A
+    template that doesn't know about thinking ignores the setting.
+    """
+    try:
+        return tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=add_generation_prompt,
+            enable_thinking=False,
+        )
+    except TypeError:
+        return tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=add_generation_prompt
+        )
+
+
 def generate_batch(
     model: Any, tokenizer: Any, prompts: list[str], cfg: GenerationConfig
 ) -> list[str]:
@@ -96,9 +116,7 @@ def generate_batch(
     import torch
 
     texts = [
-        tokenizer.apply_chat_template(
-            [{"role": "user", "content": prompt}], tokenize=False, add_generation_prompt=True
-        )
+        chat_text(tokenizer, [{"role": "user", "content": prompt}], add_generation_prompt=True)
         for prompt in prompts
     ]
     tokenizer.padding_side = "left"

@@ -91,6 +91,10 @@ class GenerationConfig(_Base):
     server_url: str = "http://127.0.0.1:8081"
     timeout_seconds: float = Field(600.0, gt=0)
     adapter: str | None = None
+    # Fold the adapter into the model's weights when it loads, so answering doesn't run
+    # the LoRA layers separately at every step. Same answers, faster. Ignored for a
+    # 4-bit model, where merging would round the adapter into the quantized weights.
+    merge_adapter: bool = True
     model: str = "google/gemma-4-E4B-it"
     max_new_tokens: int = Field(768, gt=0)
     temperature: float = Field(0.0, ge=0.0, le=2.0)
@@ -179,12 +183,29 @@ class GeneratorTrainConfig(_Base):
     # For distilled targets: the least share of a sentence's content words that must be
     # in the passages it cites.
     min_support: float = Field(0.6, ge=0.0, le=1.0)
+    # The training file; null: train-distilled.jsonl or train.jsonl, by ``targets``.
+    examples: Path | None = None
+    # Keep a checkpoint at the end of every epoch, to choose among them on dev questions.
+    save_each_epoch: bool = False
     sources: int = Field(5, gt=0)
     source_chars: int = Field(800, gt=0)
     context_chars: int = Field(1500, gt=0)
     max_examples: int | None = None
     refusal: str = "The sources do not support an answer."
     max_length: int = Field(2560, gt=0)
+    # attention: the text model's attention projections (v1 to v4, round 1 students).
+    # all: every linear layer of the text model, attention and MLP.
+    lora_layers: Literal["attention", "all"] = "attention"
+    # For distilled targets: the share of distractor slots filled with the passages most
+    # like the question, from other cases. 0 keeps every distractor random.
+    hard_distractors: float = Field(0.0, ge=0.0, le=1.0)
+    # The passages most like each question, for hard_distractors (train find-distractors).
+    similar_passages: Path | None = None
+    # DPO on top of a trained adapter (train dpo).
+    dpo_beta: float = Field(0.1, gt=0.0)
+    # Weight of the ordinary training loss on the preferred answer, added to DPO's.
+    dpo_sft_weight: float = Field(1.0, ge=0.0)
+    dpo_learning_rate: float = Field(5e-5, gt=0)
     lora_r: int = Field(16, gt=0)
     lora_alpha: int = Field(32, gt=0)
     lora_dropout: float = Field(0.05, ge=0.0, lt=1.0)

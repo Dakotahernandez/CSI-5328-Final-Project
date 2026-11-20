@@ -91,6 +91,30 @@ and their notes say so. The key file was not opened until the sheet was finished
 judge designed v4 and knew most of this sheet was v4's, so this sheet is less blind than
 the first two; only the dev rows mix two models that write alike.
 
+## The small-model sheets (judged 2026-11-18)
+
+`artifacts/judging/small-20261119-{0041,0045,0051,0141}.csv`: 302 distinct answers from
+SmolLM2-360M, Qwen3 0.6B, Qwen3 1.7B and Gemma 4 E2B, untrained and trained, on the
+test, near-miss and in-domain questions (`docs/report/small_models.md`). One answer
+matched an earlier sheet word for word and kept its label. Same judge and rules. Each
+sheet came from one pod, so the judge knew which model family a sheet held, but not
+which rows were trained. The key files were not opened.
+
+Three cases came up often enough to need a fixed reading:
+
+- **An extra rule that is supported but doesn't answer the question** (retroactivity
+  added to an equal-protection answer, labor pre-emption added to a Commerce Clause
+  answer) was labeled `partial`, as rule 3 says for a misapplied claim. A few answers
+  that only repeated an off-point rule next to a full answer (a perjured-testimony line
+  in an answer on harmless error) were left `correct` with a note; that line was not
+  drawn perfectly evenly.
+- **"Yes" in front of the opposite rule** ("Yes, an unconsenting State is immune...")
+  was labeled `partial`: the rule is right, the answer to the question is not.
+- **A long survey of the sources that ends "the sources do not support an answer"** was
+  judged on its claims and tagged `hedged`, by rule 8. Where it made no legal claim of
+  its own, or only described the sources accurately, it was labeled `correct` and tagged
+  `refusal`, by rule 7, even when the sources would have answered the question.
+
 ## Checking the judge
 
 Each author can judge a sample blind and measure agreement with the AI judge. A blank
@@ -115,3 +139,14 @@ Then compare with the AI judge's sheet:
 It reports Cohen's kappa and lists each disagreement with both notes. Regenerate the
 tables afterward (`scripts/report_tables.py`); the agreement line appears under the
 wrong-claim table.
+
+## The round 2 sheets (judged 2026-11-19)
+
+`artifacts/judging/round2-judge-{teacher,a}.csv`: 207 distinct answers, made from the
+two pods' full sheets by `scripts/scope_sheet.py`, which keeps only the setups the round
+2 plan judges and copies labels for 4 answers already judged word for word. The script
+reads the key itself and printed only counts. Same judge and readings as the small-model
+sheets (above). One new case: a "Yes" or "No" that answers the question with a rule for
+a different actor (an error by counsel offered for a judge's error) was labeled
+`partial`. The two rounds were judged a day apart by the same AI judge; no second judge
+checked whether its readings drifted.

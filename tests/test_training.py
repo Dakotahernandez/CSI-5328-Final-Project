@@ -300,3 +300,72 @@ def test_reciprocal_rank_fusion_rewards_agreement():
     assert fused[0] == "b"
     assert set(fused) <= {"a", "b", "c", "d"}
     assert fused.index("b") < fused.index("d")
+
+
+class _QwenLikeTokenizer(_Tokenizer):
+    """Renders a chat the way Qwen's template does, and knows about thinking."""
+
+    def apply_chat_template(self, messages, tokenize, add_generation_prompt, enable_thinking=True):
+        text = "".join(f"<|im_start|>{m['role']}\n{m['content']}<|im_end|>\n" for m in messages)
+        if add_generation_prompt:
+            text += "<|im_start|>assistant\n"
+            if not enable_thinking:
+                text += "<think>\n\n</think>\n\n"
+        return text
+
+
+def test_end_of_turn_comes_from_the_template():
+    from unnamed.train.generator import turn_end
+
+    assert turn_end(_QwenLikeTokenizer()) == "<|im_end|>\n"
+    # A template that can't render an answer falls back to Gemma 4's.
+    assert turn_end(_Tokenizer()) == "<turn|>\n"
+
+
+def test_prompts_are_rendered_with_thinking_off():
+    from unnamed.rag.generate import chat_text
+
+    text = chat_text(_QwenLikeTokenizer(), [{"role": "user", "content": "Q"}], True)
+    assert text.endswith("<think>\n\n</think>\n\n")
+    # A template without the setting still renders.
+    assert chat_text(_Tokenizer(), [{"role": "user", "content": "Q"}], True) == "Q"
+
+
+def test_loss_covers_the_models_own_end_of_turn():
+    encoded = encode_example(
+        _QwenLikeTokenizer(), {"prompt": "p", "completion": "answer"}, 512, end="<|im_end|>\n"
+    )
+    answer_len = sum(label != -100 for label in encoded["labels"])
+    assert answer_len == len("answer<|im_end|>\n")
+
+
+def test_lora_goes_on_the_text_model_only():
+    from unnamed.train.generator import lora_targets
+
+    class Model:
+        def __init__(self, names):
+            self._names = names
+
+        def named_modules(self):
+            return [(name, None) for name in self._names]
+
+    gemma = Model(["model.language_model.layers.0.self_attn.q_proj",
+                   "model.vision_tower.layers.0.self_attn.q_proj"])
+    qwen = Model(["model.layers.0.self_attn.q_proj"])
+    assert "language_model" in lora_targets(gemma)
+    assert lora_targets(qwen) == r".*self_attn\.(q_proj|k_proj|v_proj|o_proj)"
+
+
+def test_all_layer_lora_adds_the_mlp():
+    import re
+
+    from unnamed.train.generator import lora_targets
+
+    class Model:
+        def named_modules(self):
+            return [("model.layers.0.self_attn.q_proj", None), ("model.layers.0.mlp.up_proj", None)]
+
+    pattern = lora_targets(Model(), "all")
+    assert re.fullmatch(pattern, "model.layers.0.mlp.down_proj")
+    assert re.fullmatch(pattern, "model.layers.0.self_attn.o_proj")
+    assert not re.fullmatch(lora_targets(Model()), "model.layers.0.mlp.down_proj")
