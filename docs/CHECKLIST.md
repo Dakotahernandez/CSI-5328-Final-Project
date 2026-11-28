@@ -64,11 +64,11 @@ Link and outline: `docs/presentation/README.md`.
 - [ ] **(both) Read the rubric map** in `docs/presentation/README.md`; each rubric item
   has slides behind it.
 
-## 4. Demo (optional, if you show one)
+## 4. Demo
 
-- [ ] **(D) Decide whether to demo.** The GUI runs on the Mac with untrained 4-bit Gemma
-  and the newer BGE retriever, not the measured system; say so if you show it.
-- [ ] **(D) Test it once** the day before, offline if possible.
+- No live demo (decided 2026-11-28); the talk walks through the slides. Slide 16's
+  "Demo differs from the tests" card should become "Small database" in the live deck
+  (already changed in `docs/presentation/ppt_brief.md`).
 
 ## 5. Repository
 
@@ -98,4 +98,6 @@ likely:
 - ~~Merge the LoRA adapters~~ Done Nov 19 (`generation.merge_adapter`, on by default).
 - ~~Train Qwen3 4B the same way~~ Done Nov 19: 20 of 26, no better than Qwen3 1.7B.
 - More test questions, the only way to rank methods like round 2's.
-- Expand the legal database.
+- Expand the legal database: planned as a retrieval-only scaling test (Recall@10 at
+  10k / 100k / 1M passages) in `docs/corpus-scaling-plan.md`; drop it if it slips past
+  Dec 1.

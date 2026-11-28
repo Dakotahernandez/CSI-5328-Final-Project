@@ -34,6 +34,7 @@ data/*.db-wal
 data/*.db-shm
 
 artifacts/vectors/
+artifacts/scale/
 artifacts/models/
 artifacts/manifest.json
 artifacts/*.log

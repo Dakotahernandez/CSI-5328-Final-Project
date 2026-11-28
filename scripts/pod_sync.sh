@@ -19,7 +19,8 @@ printf '{"commit": "%s", "dirty": %s}\n' "$(git rev-parse --short HEAD)" "$dirty
 tar czf - --no-mac-metadata \
   --exclude .git --exclude .venv --exclude frontend/node_modules --exclude frontend/dist \
   --exclude data/raw --exclude data/processed --exclude 'data/unnamed.db*' \
-  --exclude artifacts/models --exclude artifacts/vectors --exclude '__pycache__' \
+  --exclude artifacts/models --exclude artifacts/vectors --exclude artifacts/scale \
+  --exclude '__pycache__' \
   --exclude '*.egg-info' --exclude .pytest_cache --exclude .ruff_cache --exclude .DS_Store . \
   | pod "tar xzf - -C /workspace/project"
 models=()
