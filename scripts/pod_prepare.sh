@@ -15,6 +15,10 @@ if [ ! -x .venv/bin/unnamed ]; then
   python3 -m venv --system-site-packages .venv
   .venv/bin/pip install -q -e ".[train,rag,api,dev]"
 fi
+# pip can install a newer torch than the image's torchvision was built for, and then
+# transformers fails to import (Nov 30). Nothing here uses torchvision.
+.venv/bin/python -c "import torchvision" 2>/dev/null \
+  || python3 -m pip uninstall -y -q torchvision torchaudio
 U=".venv/bin/unnamed -e config/experiments/a40.yaml"
 
 # Gemma is 16 GB, so fetch it while the data downloads. The scaling test doesn't use it.

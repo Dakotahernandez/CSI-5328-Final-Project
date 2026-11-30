@@ -32,6 +32,7 @@ import numpy as np
 from unnamed import db as db_module
 from unnamed.config import load_config
 from unnamed.eval.scale import (
+    SparseBm25,
     build_pool,
     by_citations,
     count_citations,
@@ -40,10 +41,10 @@ from unnamed.eval.scale import (
     read_counts,
     recall,
     shuffled,
+    term_counts,
     text_key,
     write_counts,
 )
-from unnamed.rag.bm25 import Bm25Index
 from unnamed.runs import save_run
 from unnamed.train.retriever import read_pairs
 
@@ -105,8 +106,10 @@ def main() -> None:
     parser.add_argument("--sizes", default="10000,100000,1000000,4000000")
     parser.add_argument("--models", default=None,
                         help="Comma-separated retrievers; default: the BGE and first MiniLM.")
-    parser.add_argument("--bm25-sizes", default="10000,100000",
-                        help="Sizes to score BM25 at; pure-Python BM25 is slow beyond 100k.")
+    parser.add_argument("--bm25-sizes", default=None,
+                        help="Sizes to score BM25 at; default: every size. \"\": none.")
+    parser.add_argument("--pairs", type=Path, default=None,
+                        help="Query pairs; default: data/processed/retriever/<split>.jsonl.")
     parser.add_argument("--passages", type=Path, default=Path("data/raw/lepard/passage_dict.json"))
     parser.add_argument("--split", default="test")
     parser.add_argument("--out", type=Path, default=Path("artifacts/scale"))
@@ -116,11 +119,13 @@ def main() -> None:
 
     cfg = load_config()
     sizes = sorted(int(size) for size in args.sizes.split(","))
-    bm25_sizes = sorted(int(size) for size in args.bm25_sizes.split(",") if size)
-    models = (args.models.split(",") if args.models
-              else [cfg.retrieval.dense_model, cfg.train.retriever.output])
+    bm25_sizes = (sizes if args.bm25_sizes is None
+                  else sorted(int(size) for size in args.bm25_sizes.split(",") if size))
+    models = ([name for name in args.models.split(",") if name] if args.models is not None
+              else [str(cfg.retrieval.dense_model), str(cfg.train.retriever.output)])
 
-    pairs = read_pairs(cfg.paths.data_processed / "retriever" / f"{args.split}.jsonl")
+    pairs_path = args.pairs or cfg.paths.data_processed / "retriever" / f"{args.split}.jsonl"
+    pairs = read_pairs(pairs_path)
     queries = [pair["query"] for pair in pairs]
     gold = [pair["passage_id"] for pair in pairs]
     print(f"{len(pairs):,} {args.split} queries", flush=True)
@@ -150,17 +155,18 @@ def main() -> None:
     pool = build_pool(core, texts, order, max(sizes))
     del texts
     sizes = sorted({min(size, len(pool)) for size in sizes})
+    bm25_sizes = sorted({min(size, len(pool)) for size in bm25_sizes})
     digest = pool_digest(pool)
     print(f"Pool: {len(pool):,} passages ({ordering}), digest {digest}", flush=True)
     keys = {passage_id: text_key(text) for passage_id, text in pool}
     ids = [passage_id for passage_id, _ in pool]
 
-    from sentence_transformers import SentenceTransformer
-
     where = device()
     scores: dict[str, dict[str, dict[str, float]]] = {}
     timing: dict[str, dict[str, float]] = {}
     for name in models:
+        from sentence_transformers import SentenceTransformer
+
         print(f"Model {name}", flush=True)
         model = SentenceTransformer(name, device=where)
         path = args.out / f"vectors_{model_digest(name)}_{digest}.npy"
@@ -181,15 +187,25 @@ def main() -> None:
         timing[name] = {"encode_seconds": encode_seconds, "search_seconds": search_seconds}
         del model, vectors
 
-    for size in (size for size in bm25_sizes if size <= len(pool)):
+    if bm25_sizes:
+        # The same BM25 as the baseline, as a sparse matrix: the baseline's pure-Python
+        # scoring took over an hour at 100,000 passages (tests/test_scale.py checks they agree).
+        print("Counting words for BM25...", flush=True)
+        word_counts, vocab = term_counts(
+            (text for _, text in pool[: max(bm25_sizes)]), cfg.retrieval.stopwords
+        )
+    for size in bm25_sizes:
         print(f"BM25 at {size:,}", flush=True)
-        index = Bm25Index(pool[:size], cfg.retrieval.stopwords)
+        started = time.perf_counter()
+        index = SparseBm25(word_counts[:size], ids[:size], vocab, cfg.retrieval.stopwords)
         ranked = [[hit for hit, _ in index.search(query, max(KS))] for query in queries]
+        timing[f"bm25 at {size}"] = {"search_seconds": time.perf_counter() - started}
         scores.setdefault("bm25", {})[str(size)] = recall(ranked, gold, KS)
         print(f"  {size:>9,}: Recall@10 {scores['bm25'][str(size)]['recall@10']:.3f}", flush=True)
 
     record = save_run(cfg, "eval retrieval-scale", {
         "split": args.split,
+        "pairs": str(pairs_path),
         "queries": len(pairs),
         "ordering": ordering,
         "sizes": sizes,

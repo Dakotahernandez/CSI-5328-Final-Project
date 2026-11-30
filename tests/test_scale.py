@@ -87,3 +87,28 @@ def test_same_text_can_count_as_a_hit():
     ranked = [["a_2", "b_1"]]
     assert recall(ranked, ["a_1"], [1])["recall@1"] == 0.0
     assert recall(ranked, ["a_1"], [1], keys)["recall@1"] == 1.0
+
+
+def test_sparse_bm25_matches_the_baseline():
+    from unnamed.eval.scale import SparseBm25, term_counts
+    from unnamed.rag.bm25 import Bm25Index
+
+    rng = np.random.default_rng(1)
+    words = ["court", "held", "due", "process", "speech", "search", "warrant", "the", "jury",
+             "habeas", "the", "of", "commerce", "clause", "standing", "injury"]
+    passages = [
+        (f"p_{i:03d}", " ".join(rng.choice(words, size=int(rng.integers(3, 25)))))
+        for i in range(120)
+    ]
+    stop = ["the", "of"]
+    counts, vocab = term_counts((text for _, text in passages), stop)
+    ids = [passage_id for passage_id, _ in passages]
+    for size in (40, 120):
+        baseline = Bm25Index(passages[:size], stop)
+        sparse = SparseBm25(counts[:size], ids[:size], vocab, stop)
+        for query in ["due process jury", "search warrant warrant", "commerce", "the of",
+                      "unknown words only", "standing injury court held"]:
+            expected = baseline.search(query, 10)
+            got = sparse.search(query, 10)
+            assert [hit for hit, _ in got] == [hit for hit, _ in expected], (size, query)
+            assert np.allclose([s for _, s in got], [s for _, s in expected])

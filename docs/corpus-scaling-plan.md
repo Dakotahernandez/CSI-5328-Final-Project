@@ -1,6 +1,7 @@
 # Plan: test the retriever on a bigger case database
 
-Written 2026-11-28. Step 1 (code) is done; the pod run hasn't happened yet. There is no live demo in the
+Written 2026-11-28. **Done 2026-11-30**; results in report §4.1 ("At full scale") and
+`docs/training-log.md` ("Retrieval at full scale"). There is no live demo in the
 presentation, so this plan only adds a measured result; it doesn't build a bigger
 database for the GUI.
 
@@ -63,7 +64,7 @@ What was planned:
   report (0.361 for trained MiniLM).
 - [x] `pytest -q` and `ruff check` pass.
 
-### 2. One pod run: about 1 hour, about $1–3
+### 2. One pod run: done Nov 30 (about $2; BM25 moved to the Mac, see the training log)
 
 - [ ] A40 or A100. From the Mac: `scripts/pod_sync.sh HOST PORT scale` (no HF token
   needed; LePaRD is public). Keep the Mac awake and plugged in.
@@ -77,7 +78,7 @@ What was planned:
 Rough time on the GPU (estimates): encoding 1M passages with BGE base takes 5–10 minutes,
 all 4M about 30; scoring takes seconds.
 
-### 3. Write it up: about 1 hour
+### 3. Write it up: done Nov 30 (report, brief, FOR_JOSH, training log)
 
 - [ ] Report §4.1 (retrieval): a small table (passages × retriever → Recall@10) and two
   sentences on what it means. The headline 0.451 stays, labeled "on 10,000 passages".

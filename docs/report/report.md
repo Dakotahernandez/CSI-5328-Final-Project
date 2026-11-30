@@ -244,6 +244,39 @@ it pulls good passages down the list.
 The answer experiments in §4.3 used the first MiniLM retriever; they were run before the
 upgrade and not repeated, since the test questions had already been used.
 
+**At full scale.** 10,000 passages is a small, hand-picked database. To see how the
+retrievers hold up on a realistic one, we kept the 10,000 and added LePaRD's next
+most-quoted passages, up to all 3,919,280 that have text, then scored the same 5,000 test
+queries. No model was retrained. Every query's cited passage is in every database, so
+only the competition grows, and the added passages are the most-quoted ones, the hardest
+competition. (Code: `scripts/retrieval_scale.py`; run records
+`20261130T181529Z_eval-retrieval-scale` for the dense retrievers and
+`20261130T192032Z_eval-retrieval-scale` for BM25.)
+
+| Passages | BGE base (final) | MiniLM (first) | BM25 |
+|---|---|---|---|
+| 10,000 | **0.449** | 0.360 | 0.262 |
+| 100,000 | **0.215** | 0.158 | 0.116 |
+| 1,000,000 | **0.085** | 0.059 | 0.046 |
+| 3,919,280 (all of LePaRD) | **0.054** | 0.038 | 0.033 |
+
+Recall@10 on the 5,000 test queries. The 10,000 row matches the table above to within
+0.002 (the vectors were stored at half precision here).
+
+Every retriever's Recall@10 falls about eightfold from 10,000 passages to 3.9 million,
+but the order never changes: the trained BGE retriever finds the cited passage 1.6 to 1.9
+times as often as BM25 at every size, so training's advantage holds at full scale. The
+absolute numbers are the warning. A 10,000-passage test flatters every retriever: with
+all of LePaRD, the passage the judge cited is in the top 10 for about one query in 18.
+That figure understates usefulness, because Recall@10 credits only the exact passage
+the judge cited, and a database of 3.9 million quotations holds many other passages
+stating the same rule. Counting passages with identical text as hits lifts BGE only from
+0.054 to 0.060, so most competitors differ in wording; we did not judge whether they
+would serve as well as sources. The answer experiments (§4.3) all used the 10,000
+passages, so this changes none of them. Speed is not the limit: once encoded (about 80
+minutes for 3.9 million passages on one A40), an exact search of all of them takes under
+2 ms per query on that GPU, and BM25 as a sparse matrix takes about 40 ms on a laptop.
+
 ### 4.2 What training the answer model taught us
 
 Training Gemma exposed three problems, all in the training data, not the model:
@@ -583,7 +616,9 @@ and its usual error was adding a rule that doesn't apply.
   (e.g. "Consider rewording or dropping"). They were left as they were, because the test
   split had already been used.
 - **Coverage.** 10,000 passages, mostly Supreme Court. Questions on state law or niche
-  federal topics are unanswerable by design, and the system should refuse them.
+  federal topics are unanswerable by design, and the system should refuse them. With all
+  3.9 million LePaRD passages, every retriever's Recall@10 falls about eightfold (§4.1),
+  so the answer results hold for a small database, not a full one.
 - **Synthetic training questions.** v3's questions are written by a model; only the
   answers are court text.
 - **Scale.** One epoch for Gemma E4B and two for each student, one seed, and 34 test
@@ -603,7 +638,8 @@ whose citations or quotes aren't in what was retrieved.
 
 The clearest result is about retrieval. Training on LePaRD raised Recall@10 from 0.26
 (BM25) to 0.45 on held-out citing opinions, with hard negatives giving most of the gain.
-Given retrieved sources, Gemma cited only what it was shown, trained or not, and refused
+Searching all 3.9 million LePaRD passages instead of 10,000, every retriever's recall fell
+about eightfold, but the trained one stayed 1.6 to 1.9 times better than BM25. Given retrieved sources, Gemma cited only what it was shown, trained or not, and refused
 every question whose sources were unrelated. Without sources, it answered everything,
 and at least 7 of its 38 reporter citations pointed to the wrong page or to no case at
 all. That is the failure in *Mata v. Avianca*, reproduced in a few minutes. The source

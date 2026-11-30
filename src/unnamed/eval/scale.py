@@ -173,3 +173,99 @@ def recall(
             else:
                 hits[k] += answer in top or keys[answer] in {keys[pid] for pid in top}
     return {f"recall@{k}": hits[k] / total if total else 0.0 for k in ks}
+
+
+def term_counts(texts: Iterable[str], stopwords: Iterable[str] = ()) -> tuple[Any, dict[str, int]]:
+    """Each passage's word counts, as a sparse matrix (passages by words), and the words.
+
+    Tokenized exactly as the BM25 baseline tokenizes (``unnamed.rag.bm25.tokenize``), so
+    a prefix of the rows is the baseline's index over that many passages.
+    """
+    from array import array
+
+    import numpy as np
+    from scipy import sparse
+
+    from unnamed.rag.bm25 import tokenize
+
+    stop = frozenset(stopwords)
+    vocab: dict[str, int] = {}
+    indptr = array("q", [0])
+    indices = array("i")
+    data = array("i")
+    for text in texts:
+        for word, count in Counter(tokenize(text, stop)).items():
+            indices.append(vocab.setdefault(word, len(vocab)))
+            data.append(count)
+        indptr.append(len(indices))
+    counts = sparse.csr_matrix(
+        (np.frombuffer(data, dtype=np.int32), np.frombuffer(indices, dtype=np.int32),
+         np.frombuffer(indptr, dtype=np.int64)),
+        shape=(len(indptr) - 1, len(vocab)),
+    )
+    return counts, vocab
+
+
+class SparseBm25:
+    """The BM25 baseline (rank_bm25's BM25Okapi) as one sparse matrix.
+
+    Same scores and the same tie-breaking as ``unnamed.rag.bm25.Bm25Index``, but each
+    query is one matrix product, so millions of passages are searchable. ``counts`` holds
+    the first N rows of ``term_counts``; idf and average length come from those rows only.
+    """
+
+    def __init__(
+        self,
+        counts: Any,
+        ids: list[str],
+        vocab: Mapping[str, int],
+        stopwords: Iterable[str] = (),
+        k1: float = 1.5,
+        b: float = 0.75,
+        epsilon: float = 0.25,
+    ) -> None:
+        import numpy as np
+
+        self._ids = ids
+        self._vocab = vocab
+        self._stopwords = frozenset(stopwords)
+        # Work on one float copy throughout, so the weights line up with its entries.
+        matrix = counts.astype(np.float64, copy=True)
+        matrix.sort_indices()
+        n = matrix.shape[0]
+        lengths = np.asarray(matrix.sum(axis=1)).ravel()
+        avgdl = lengths.sum() / n
+        df = np.bincount(matrix.indices, minlength=matrix.shape[1])
+        seen = df > 0
+        idf = np.zeros(matrix.shape[1])
+        idf[seen] = np.log(n - df[seen] + 0.5) - np.log(df[seen] + 0.5)
+        floor = epsilon * idf[seen].mean()
+        idf[seen & (idf < 0)] = floor
+        tf = matrix.data
+        row_len = np.repeat(lengths, np.diff(matrix.indptr))
+        matrix.data = (
+            idf[matrix.indices] * tf * (k1 + 1) / (tf + k1 * (1 - b + b * row_len / avgdl))
+        )
+        self._matrix = matrix.tocsc()
+
+    def search(self, question: str, top_k: int) -> list[tuple[str, float]]:
+        import numpy as np
+
+        from unnamed.rag.bm25 import tokenize
+
+        counts = Counter(
+            self._vocab[word]
+            for word in tokenize(question, self._stopwords)
+            if word in self._vocab and self._vocab[word] < self._matrix.shape[1]
+        )
+        if not counts:
+            return []
+        columns = np.fromiter(counts.keys(), dtype=np.int64)
+        times = np.fromiter(counts.values(), dtype=np.float64)
+        scores = np.asarray(self._matrix[:, columns] @ times).ravel()
+        positive = np.flatnonzero(scores > 0)
+        if len(positive) > top_k:
+            cut = np.partition(scores[positive], -top_k)[-top_k]
+            positive = positive[scores[positive] >= cut]
+        order = sorted(positive, key=lambda i: (-scores[i], self._ids[i]))
+        return [(self._ids[i], float(scores[i])) for i in order[:top_k]]

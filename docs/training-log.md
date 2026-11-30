@@ -898,3 +898,34 @@ questions: 16 untrained, 20 trained (p = 0.34), against round 1's Qwen3 1.7B 22
 (p = 0.63) and E4B 25 (p = 0.06). Wrong-claim rate 20% (Qwen3 1.7B: 15%). Dev chose
 epoch 2. Trained in 42 minutes on an A40; the pod ran 8:14–9:58 PM Central, about $1,
 with the Mac held awake and the results fetched within a minute of finishing.
+
+## Retrieval at full scale (Nov 30)
+
+Plan: `docs/corpus-scaling-plan.md`. Recall@10 on the same 5,000 test queries with the
+10,000 passages plus LePaRD's next most-quoted, up to all 3,919,280 with text (the pool
+digest `95606a7a8f046cc6` was the same on the pod and the Mac). No retraining.
+
+| Passages | BGE + hard negatives | MiniLM (first) | BM25 |
+|---|---|---|---|
+| 10,000 | 0.449 | 0.360 | 0.262 |
+| 100,000 | 0.215 | 0.158 | 0.116 |
+| 1,000,000 | 0.085 | 0.059 | 0.046 |
+| 3,919,280 | 0.054 | 0.038 | 0.033 |
+
+Recall@1 at 3.9M: BGE 0.008, MiniLM 0.005, BM25 0.005. Counting identical-text passages
+as hits: BGE 0.458 / 0.218 / 0.092 / 0.060. Run records:
+`20261130T181529Z_eval-retrieval-scale` (dense, A40) and
+`20261130T192032Z_eval-retrieval-scale` (BM25, Mac).
+
+How it went:
+- One A40 pod, 9:02 AM to 12:31 PM Central, about $2. Citation counting took 5 minutes;
+  BGE encoding ran at about 800 passages a second (80 minutes); MiniLM was much faster.
+- Setup pulled torch 2.15 beside the image's torchvision 0.19 and transformers failed to
+  import. `pod_prepare.sh` now removes torchvision when it can't be imported.
+- The first full run crashed after BGE (a config path passed where a string was
+  expected); fixed, rerun reused the saved vectors.
+- The baseline BM25 (pure-Python `rank_bm25`) ran over 40 minutes at 100,000 passages
+  without finishing, so BM25 moved to the Mac as a sparse matrix (`SparseBm25`), tested
+  to give the same rankings and scores; it reproduced 0.091 / 0.207 / 0.262 at 10,000 and
+  took 192 s for 5,000 queries at 3.9M.
+- A streaming log monitor stalled silently once; polling once a minute was reliable.

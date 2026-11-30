@@ -98,6 +98,6 @@ likely:
 - ~~Merge the LoRA adapters~~ Done Nov 19 (`generation.merge_adapter`, on by default).
 - ~~Train Qwen3 4B the same way~~ Done Nov 19: 20 of 26, no better than Qwen3 1.7B.
 - More test questions, the only way to rank methods like round 2's.
-- Expand the legal database: planned as a retrieval-only scaling test (Recall@10 at
-  10k / 100k / 1M passages) in `docs/corpus-scaling-plan.md`; drop it if it slips past
-  Dec 1.
+- ~~Expand the legal database~~ Done Nov 30 as a retrieval test: Recall@10 at 10k to all
+  3.9M LePaRD passages (report §4.1). If the live Claude deck is still used, slide 5 and
+  slide 16 need the same lines as `docs/presentation/ppt_brief.md`.
