@@ -101,6 +101,9 @@ class GenerationConfig(_Base):
     top_p: float = Field(0.9, gt=0.0, le=1.0)
     # bitsandbytes is CUDA-only; `doctor` rejects this on non-CUDA devices.
     quantize_4bit: bool = False
+    # Which answering prompt to use (src/unnamed/rag/prompts.py). Training always uses
+    # "default", so the trained adapters see the prompt they were trained on.
+    prompt: Literal["default", "focused"] = "default"
 
 
 class CitationMarkerConfig(_Base):

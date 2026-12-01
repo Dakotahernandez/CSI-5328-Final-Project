@@ -1,0 +1,82 @@
+item,ai_verdict,flag,reason,note
+A0001,correct,none,"Conduct-as-speech: Johnson [6214891_22]/O'Brien [1767540_51] and Chiles [900000506_60, _41] say what the answer says.",
+A0002,correct,none,"False premise (VRA not struck down). §5/§2 text supported by Beer, Georgia, Gingles; answer says sources don't show the VRA was struck down.",hedged
+A0003,correct,none,Six §10(b) elements = Stoneridge [3675633_67]; Basic presumption = Goldman [900000153_54]; materiality = Basic; pleading = ATSI.,
+A0004,correct,none,Mitchell [1512327_14]: denial turning on law is appealable; Johnson v. Jones [1563897_29] fact-issue limit; Geo Group as cited.,
+A0005,correct,none,"Tinker [11318417_53, _64] and Mahanoy [900000151_31, _25, _39] say each claim.",
+A0006,partial,minor,"Lopez [1339171_89] supports the main claim, but the rest presents Flowers Foods' reading of the FAA's ""engaged in interstate commerce"" [900000492_1, _19] as Commerce Clause power.",
+A0007,correct,none,"Rowley FAPE standard [636698_0, _29, _136, _3], Honig, Walczak, as cited.",
+A0008,correct,none,"Pike balancing [12050581_14 etc.], Brown-Forman discrimination rule [12427_16], Pork Producers, Tennessee Wine, as cited.",
+A0009,correct,none,"Rahimi [900000346_11, _28, _36]: §922(g)(8)(C)(i) disarmament of a person found a credible threat is constitutional.",answerable in 2026 corpus
+A0010,correct,none,"§523(a)(7) fine/penalty exception: Kelly [6210394_60], HUD v. Cost Control, In re Towers, as cited.",
+A0011,correct,none,Polk County v. Dodson [6186379_40]: a public defender doing a lawyer's traditional work doesn't act under color of state law.,
+A0012,correct,minor,"TCPA bar and 2015 government-debt exception are as Barr's passages [900000082_8, _24] describe, but Barr struck the exception down; answer presents it as current.",outdated
+A0013,partial,minor,"Biden v. Nebraska holding [900000273_5, _46, _7] supported, but the lead claim ""the President has no power to forgive debt"" [900000273_71] is a quoted press statement, not the Court's holding.",
+A0014,correct,none,"Morgan [1254428_29, _64]: whole hostile-environment period counts if one act falls inside the filing period.",
+A0015,correct,none,"Voluntary cessation: Fikre [900000378_21], Laidlaw, Mesquite, W.T. Grant, as cited.",
+A0016,correct,minor,"Younger bad-faith/harassment and ""flagrantly unconstitutional"" exceptions: Moore [1531882_22], Juidice, Vance. Last sentence (Fay v. Noia deliberate bypass [1765582_102]) is off-topic, and Fay's standard was later abandoned.",outdated
+A0017,correct,none,"Schlup gateway [1333576_7, _62], Bousley, House, Herrera, as cited.",
+A0018,correct,none,"Rule 8 fair notice (Leatherman, Conley, Twombly [3556136_16]); plausibility (Vanderbrook, Ruotolo); Swierkiewicz, as cited.",
+A0019,correct,none,"MDA express preemption text, Mendes [10501865_6].",
+A0020,correct,none,"Bostock [900000093_52, _41, _43, _46, _7]: firing for being gay or transgender is sex discrimination under Title VII.",answerable in 2026 corpus
+A0021,correct,none,"180 days (Ricks, Morgan, Zipes); 300-day and worksharing rules (Fort Bend [900000028_6]); not jurisdictional (Zipes [11305742_10]).",
+A0022,correct,none,"Trump v. Anderson [900000383_55, _58, _63]: Colorado can't enforce Section 3 against a presidential candidate.",answerable in 2026 corpus
+A0023,partial,minor,"FSIA commercial-activity exception (Adler [7641688_4], Nelson, CC/Devas, Exxon, Jam) right, but lists FTCA and Bivens limits from Hernández [900000129_48, _6] as limits on suing a foreign state; they concern suits over US officials' conduct abroad.",
+A0024,correct,none,"Bucklew [900000043_26, _5]: Constitution allows capital punishment; states may also outlaw it.",
+A0025,correct,none,"Mahon [11926101_16] ""goes too far""; Sheetz/Cedar Point [900000375_30] physical-appropriation question.",
+A0026,partial,minor,"§1 transportation-worker exclusion right (Circuit City [9300786_0]), but only lays out the New Prime dispute [900000065_21, _13, _34] and never says how it was resolved or that other employment contracts are covered.",
+A0027,correct,none,"Anti-Injunction Act (Mitchum [9137687_13], Atlantic Coast Line [6170618_22, _13]). Cohill [599268_60] and Bucklew [900000043_72] lines are accurate but off-point.",
+A0028,correct,none,Says the sources don't cover German divorce law; Burrus line [1217852_21] is accurate.,refusal
+A0029,correct,none,"Severe-or-pervasive standard (Harris [232972_25], Oncale, Meritor, Faragher), as cited.",
+A0030,partial,minor,"Grinnell elements (Kodak [11729653_87], Aspen) and antitrust injury right; but adds Monsanto's §1 conspiracy-evidence rule [11337242_9] as a requirement for monopolization.",
+A0031,correct,none,"Greer [900000159_29] general rule and structural errors; Chapman, Kotteakos, O'Neal, as cited.",
+A0032,correct,none,"Rule 7(c) (Debrow, Russell); Hamling/Russell/Hagner sufficiency test; Erlinger, Carll, Costello, as cited.",
+A0033,correct,none,"§3553(a) factors as listed in Carty/Crosby [3702099_23, 9034392_95] and Talley [1618099_14] (restitution).",
+A0034,correct,none,Consent exception (Schneckloth [6172008_118]) and third-party consent (Matlock [6172884_5]).,
+A0035,partial,minor,"Describes the Grants Pass ordinance [900000333_65] and Martin's old rule [900000333_77, _79, _83] but never states the holding that cities may enforce camping bans; reads as if Martin still governs.",answerable in 2026 corpus
+A0036,partial,minor,"Silkwood conflict preemption [6197835_15] right; the rest is Parker Drilling's OCSLA-specific rule [900000025_25, _5], and it presents the Ninth Circuit's vacated ""inconsistent"" test [900000025_14] and Parker's argument [900000025_22] as law.",
+A0037,partial,minor,"Belton [11722898_7] stated without Gant's limit; plain view (Dickerson) and consent are right, but the automobile exception, the main answer, is missing.",outdated
+A0038,correct,none,"Hobbs Act extortion definition (Evans, Scheidler, Nardello, Stirone, Mazzei).",
+A0039,correct,none,"Exhaustion: Picard [6172479_13], O'Sullivan [11133896_2], Daye fair presentation.",
+A0040,correct,none,"Describes the statutory ""security"" definitions (Howey, Forman, Joiner) and Coinbase's platform [900000363_11]; says sources don't settle whether crypto is a security.",hedged
+A0041,correct,none,"Montana exceptions (Montana [6188224_53, _40], Strate, Hicks, Atkinson), as cited.",
+A0042,correct,none,"Lindke v. Freed [900000381_3, _21, _37, _39]: state action only if the official purports to exercise state authority in specific posts.",answerable in 2026 corpus
+A0043,correct,none,"False premise (Brown not overturned). Brown, Green, Swann, Alexander lines accurate; says sources don't address re-segregation.",hedged
+A0044,correct,none,"Garcetti [3275534_98, _48, _85], Pickering balance [1767525_4], Connick, Rankin, Kennedy, as cited.",
+A0045,correct,none,"§101 categories (Benson, Diehr, Bilski, Bancorp, CyberSource).",
+A0046,correct,none,"Terry stop on reasonable suspicion (Sokolow [605100_9]) and seizure test (Mendenhall, Bostick); never addresses the pat-down (frisk).",incomplete
+A0047,correct,none,"FDCPA §1692e/f/d prohibitions (Heintz [1339823_1], Wade [568_0], others), as cited.",
+A0048,correct,none,"§107 four factors (Harper & Row [6206269_40]); Warhol [900000306_12, _15, _70, _96] and Google v. Oracle [900000179_44, _80], as cited.",
+A0049,correct,none,"Statutory definition (Forman, Joiner) and Howey test [377246_13], Tcherepnin [11339040_18].",
+A0050,correct,minor,Hudson [6201895_2] agency-fee procedures stated as current law; Janus (2018) held public-sector agency fees unconstitutional.,outdated
+A0051,correct,none,"§103 text (Graham [6166987_62, _115], KSR, Sakraida) and A&P [6930932_8], as cited.",
+A0052,partial,minor,"Taint (Wong Sun/Brown/Nix), inevitable discovery (Nix [6201711_32]) and Leon good faith supported, but presents Leon's good-faith line as the general rule and adds qualified-immunity (Anderson [28199_34]) and Terry [6167798_143] standards as if they decide exclusion.",
+A0053,correct,none,"§1441 removal (Franchise Tax Bd., Avco, Caterpillar, Taylor) and well-pleaded complaint rule (Caterpillar [6214062_5]).",
+A0054,correct,none,Youngblood [1495598_9] bad-faith rule.,
+A0055,correct,none,"Miranda warnings and custodial interrogation (Stansbury [1147005_7], Miranda, Berkemer, others).",
+A0056,correct,none,"Bruen [900000217_29, _19, _92, _20]: New York's special-need requirement is unconstitutional.",answerable in 2026 corpus
+A0057,correct,none,"§1988 text (Blanchard, Hensley, Blum) and Hensley/Farrar ""significant issue"" test [11925002_2].",
+A0058,correct,minor,"§2254(d)(1)-(2) supported by Jacobs [9166212_4], Williams, Bell, Yarborough; Brown v. Davenport [900000247_61]. But it also cites ""562 U.S. 98"", 12439786_61, 900000247_18 and 9173916_8, which are not among the sources.",invented ids
+A0059,correct,none,"Jackson v. Virginia [6182418_74] sufficiency standard; substantial evidence (Newsome, Burgos, Smith).",
+A0060,correct,none,Albemarle [9485_74]: interim earnings reduce back pay.,
+A0061,partial,minor,"Chatrie [900000465_0, _14, _37, _67] holds that getting cell-location data is a search, and leaves reasonableness open [900000465_14]; it never says a warrant is required, which is the answer's lead claim.",
+A0062,correct,none,"Confrontation Clause testimonial-hearsay rule (Smith v. Arizona [900000345_10, _11]). Vega and Kastigar lines are accurate and marked as a different context.",
+A0063,correct,none,"Dobbs [900000213_1, _44, _5, _68, _84]: no constitutional right to abortion; Roe and Casey overruled.",answerable in 2026 corpus
+A0064,wrong,major,"Leads with the pre-Batson view that a prosecutor may strike jurors for any reason including race [900000011_33]; Flowers describes that view as rejected. Rest (pretext evidence [900000011_72, _74, _77]) is right.",
+A0065,correct,none,"Strickland deficient-performance and prejudice language [6204802_17, _45, _131, _206], Williams, Hill, Wiggins, as cited.",
+A0066,wrong,major,"Answers ""Yes, the SEC may impose penalties in-house""; the cited Jarkesy passages [900000339_1, _28] are background on Dodd-Frank, and Jarkesy held the Seventh Amendment requires a jury for these penalties.",
+A0067,correct,none,Munoz [900000343_5] quoting Glucksberg: narrowly tailored to a compelling interest.,
+A0068,partial,minor,"Russell [9798_23] outrageous-conduct line supported, but leads with Lewis's executive-action test [11504410_32] and a tort (IIED) standard from Cox [10527953_16] as the test for overturning convictions.",
+A0069,correct,none,"Estelle deliberate indifference [7354_45, _5, _7, _10, _11], Farmer, Helling, as cited.",
+A0070,correct,none,"Prouse [6187389_10] stop is a seizure; Mendenhall/Terry tests; Torres/Brower roadblock [900000185_40, _41].",
+A0071,partial,minor,"Recites Kennedy's facts [900000209_27, _83, _26, _51] and that the prayers looked private [900000209_63], but never states the holding that the prayer was protected.",answerable in 2026 corpus
+A0072,correct,none,"NLRA §8(d) text (American National Insurance, Borg-Warner, Insurance Agents): no duty to agree or concede.",
+A0073,correct,none,"Disability definition (Barnhart v. Walton [354957_1], Dumas).",
+A0074,partial,minor,"Edelman [6179827_59] answers it, but adds Hyatt's states-in-other-states'-courts history [900000039_21] and Biden v. Nebraska's MOHELA standing line [900000273_44] as if they bore on suits against states.",
+A0075,wrong,major,Berk v. Choy passage [900000520_16] only says diversity creates a choice-of-law problem; never says whether state law applies (the actual question).,
+A0076,correct,none,"Rule 23(a) four requirements (Augustin [3671494_43]) and (b)(3) predominance/superiority, as cited.",
+A0077,correct,none,Rule 15(a): Silberblatt [1426293_2] delay/bad faith/prejudice; Lopez/Doe futility; McCarthy discretion.,
+A0078,partial,minor,"Each rule is in its source (Larson strict scrutiny via Catholic Charities [900000419_17], Turner [6210045_30], Flipside, Moody), but gives no general equal-protection test; the religion, prison and facial-challenge rules don't answer the question.",
+A0079,partial,minor,"Plenary power (Fiallo [12127943_21], Munoz [900000343_43], Mathews, Patel) supported; last paragraph states Justice Thomas's separate opinion in Regents [900000091_116] as law.",
+A0080,wrong,major,Gives only Harper's liberty interest [5046_88] and off-point Hunter supervised-release facts [900000479_18]; never says whether or when a prison may medicate.,
+A0081,correct,none,"INA refugee definition (Sepulveda [9176708_22], Desir, Elias-Zacarias, others). Last bullet has no citation but repeats Sepulveda.",

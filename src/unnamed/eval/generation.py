@@ -132,6 +132,7 @@ def run_questions(
     marker_pattern: str,
     on_item: Callable[[str, str, str], None] = lambda _question, _arm, _status: None,
     overruled: Mapping[str, str] | None = None,
+    prompt_style: str = "default",
 ) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     for question in questions:
@@ -146,6 +147,7 @@ def run_questions(
                 marker_pattern=marker_pattern,
                 use_checks=arm.checks,
                 overruled=overruled,
+                prompt_style=prompt_style,
             )
             reporters = [p.text for p in result.problems if p.kind == "reporter"]
             not_in_dataset = [t for t in reporters if not reporter_keys([t]) <= known]

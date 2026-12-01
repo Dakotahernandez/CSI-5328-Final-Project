@@ -58,10 +58,12 @@ def load_ai_pass(sheet_dir: Path, rows_by_sheet: dict[str, list]) -> dict[str, d
     """
     hints: dict[str, dict] = {}
 
-    def offer(gid: str, verdict: str, flag: str, reason: str, sheet: str) -> None:
+    def offer(gid: str, verdict: str, flag: str, reason: str, sheet: str, note: str = "") -> None:
+        # Sheets come newest first, so a newer sheet's AI pass is kept over an older one.
         old = hints.get(gid)
-        if old is None or RANK.get(flag, 0) > RANK.get(old["flag"], 0):
-            hints[gid] = {"verdict": verdict, "flag": flag, "reason": reason, "from": sheet}
+        if old is None or (old["from"] == sheet and RANK.get(flag, 0) > RANK.get(old["flag"], 0)):
+            hints[gid] = {"verdict": verdict, "flag": flag, "reason": reason, "from": sheet,
+                          "note": note}
 
     for name, rows in rows_by_sheet.items():
         flags_path = sheet_dir / f"{name}{AI_SUFFIX}.csv"
@@ -74,7 +76,8 @@ def load_ai_pass(sheet_dir: Path, rows_by_sheet: dict[str, list]) -> dict[str, d
             if f:
                 verdict = (f.get("ai_verdict") or "").strip().lower()
                 flag = (f.get("flag") or "").strip().lower() or "none"
-                offer(row["_gid"], verdict, flag, (f.get("reason") or "").strip(), name)
+                offer(row["_gid"], verdict, flag, (f.get("reason") or "").strip(), name,
+                      (f.get("note") or "").strip())
             elif "(ai)" in (row.get("judge") or "").lower() and (row.get("judgment") or "").strip():
                 verdict = row["judgment"].strip().lower()
                 flag = {"wrong": "major", "partial": "minor"}.get(verdict, "none")
@@ -338,6 +341,11 @@ class State:
                         "note": (entry.get("note") or "").strip(),
                         "at": entry.get("at") or time.strftime("%Y-%m-%dT%H:%M:%S"),
                     }
+                    # How the verdict was made ("own", "agree_ai", "near") and the AI
+                    # verdict on screen at that moment, if one was shown.
+                    for key in ("via", "ai_verdict"):
+                        if entry.get(key):
+                            judgments[gid][key] = str(entry[key])[:40]
                 touched |= self.sheets_of.get(gid, set())
             write_atomic(self.store(judge), json.dumps(judgments, indent=1))
             self.export(judge, judgments, touched)

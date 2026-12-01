@@ -83,6 +83,7 @@ def answer_question(
     use_checks: bool = True,
     supported: Callable[[str, str, list[SearchResult]], bool] | None = None,
     overruled: Mapping[str, str] | None = None,
+    prompt_style: str = "default",
 ) -> AnswerResult:
     """``retrieve=None`` is the baseline that answers with no sources.
 
@@ -111,7 +112,7 @@ def answer_question(
     if retrieve is None:
         prompt = NO_SOURCES_PROMPT.format(question=question)
     elif sources:
-        prompt = build_prompt(question, sources, refusal)
+        prompt = build_prompt(question, sources, refusal, prompt_style)
     else:
         return result("refused", refusal, None, [])
 

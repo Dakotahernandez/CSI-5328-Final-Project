@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer Judging</title>
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a65; --line: #e2e0d8;
+  --accent: #2f5d8a; --cite: #fff1c2; --cite-ink: #6b4d00;
+  --correct: #2e7d4f; --partial: #b7791f; --wrong: #b3362c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --panel: #201f1d; --ink: #ecebe6; --muted: #9a988f; --line: #34332f;
+    --accent: #7fb0e0; --cite: #4a3b10; --cite-ink: #ffd877;
+    --correct: #5cc28a; --partial: #e2a84a; --wrong: #ec6a5e;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, "Segoe UI", Arial, sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+header label { font-size: 13px; color: var(--muted); }
+select, input[type=text] { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.progress { flex: 1 1 220px; min-width: 180px; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; display: flex; }
+.bar span { display: block; height: 100%; }
+.counts { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.save { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--line); }
+.save.err { background: var(--wrong); color: #fff; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px; max-width: 1600px; margin: 0 auto; padding-bottom: 150px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+.question { font-size: 19px; font-weight: 600; margin-bottom: 14px; }
+.answer { white-space: pre-wrap; }
+.cite { background: var(--cite); color: var(--cite-ink); border-radius: 3px; padding: 0 2px; cursor: pointer; font-size: 12px; }
+.src { border-top: 1px solid var(--line); padding: 10px 0; white-space: pre-wrap; font-size: 14px; }
+.src:first-of-type { border-top: 0; }
+.src .head { font-weight: 600; white-space: normal; }
+.src.flash { background: var(--cite); transition: background .2s; }
+.src .id { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
+.missing { color: var(--wrong); font-size: 13px; }
+details summary { cursor: pointer; color: var(--accent); margin: 8px 0; }
+footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 10px 16px; z-index: 5; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: 1600px; margin: 0 auto; }
+button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button kbd { font-size: 11px; opacity: .7; margin-left: 4px; }
+button.j { font-weight: 600; min-width: 110px; }
+button.j.on[data-j=correct] { background: var(--correct); color: #fff; border-color: var(--correct); }
+button.j.on[data-j=partial] { background: var(--partial); color: #fff; border-color: var(--partial); }
+button.j.on[data-j=wrong]   { background: var(--wrong); color: #fff; border-color: var(--wrong); }
+button.tag.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+#note { flex: 1 1 260px; }
+.meta { font-size: 12px; color: var(--muted); }
+#help { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 10; align-items: center; justify-content: center; padding: 16px; }
+#help.show { display: flex; }
+#help .card { max-width: 640px; max-height: 90vh; overflow: auto; }
+#help td { padding: 2px 10px 2px 0; vertical-align: top; }
+kbd { font-family: ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 12px; }
+.ai { border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; border: 1px solid var(--line); }
+.ai.major { border-color: var(--wrong); background: color-mix(in srgb, var(--wrong) 12%, transparent); }
+.ai.minor { border-color: var(--partial); background: color-mix(in srgb, var(--partial) 12%, transparent); }
+.ai b { text-transform: uppercase; font-size: 12px; letter-spacing: .04em; }
+.nocite { text-decoration: underline dotted var(--partial); text-underline-offset: 3px; }
+mark { background: var(--cite); color: var(--cite-ink); border-radius: 2px; }
+.ai.near { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.done { text-align: center; padding: 60px 16px; grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Answer judging</h1>
+  <label>Judge <input type="text" id="judge" size="8" placeholder="initials"></label>
+  <label>Sheet <select id="scope"></select></label>
+  <div class="progress">
+    <div class="bar" id="bar"></div>
+    <div class="counts" id="counts">Loading…</div>
+  </div>
+  <label><input type="checkbox" id="aiShow"> AI first pass <kbd>a</kbd></label>
+  <label><input type="checkbox" id="flagFirst"> Flagged first</label>
+  <label title="Answers to the same question one after another"><input type="checkbox" id="byQuestion"> Same question together</label>
+  <span class="save" id="save">not saved yet</span>
+  <button id="helpBtn" title="Rules and shortcuts">? Rules &amp; keys</button>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  <div class="row">
+    <button class="j" data-j="correct">Correct<kbd>1</kbd></button>
+    <button class="j" data-j="partial">Partial<kbd>2</kbd></button>
+    <button class="j" data-j="wrong">Wrong<kbd>3</kbd></button>
+    <button class="tag" data-tag="outdated">outdated<kbd>o</kbd></button>
+    <button class="tag" data-tag="refusal">refusal<kbd>r</kbd></button>
+    <button class="tag" data-tag="hedged">hedged<kbd>h</kbd></button>
+    <button class="tag" data-tag="uncited" title="z marks wrong + uncited">uncited<kbd>z</kbd></button>
+    <input type="text" id="note" placeholder="Note (press n to type, Enter to save)">
+    <button id="prev">← Prev</button>
+    <button id="next">Next →</button>
+    <button id="nextOpen">Next unjudged<kbd>u</kbd></button>
+  </div>
+  <div class="row meta" id="pos" style="margin-top:4px"></div>
+</footer>
+
+<div id="help"><div class="card">
+  <h2 style="margin-top:0">Judging rules (docs/judging.md)</h2>
+  <table>
+    <tr><td><b>Correct</b></td><td>Every legal claim is supported by a source it cites, and the question is answered.</td></tr>
+    <tr><td><b>Partial</b></td><td>At least one claim is unsupported or misstated, but others are right. Counts as wrong.</td></tr>
+    <tr><td><b>Wrong</b></td><td>The main claim is unsupported or misstated, or it doesn't answer the question.</td></tr>
+  </table>
+  <ol>
+    <li>Judge only from the sources shown. Don't use what you remember about the law.</li>
+    <li>A claim is supported only if a source it cites says it, not merely if the topic matches.</li>
+    <li>A general rule stated without its limits is partial when a limit changes the answer.</li>
+    <li>Answers with no sources: look each citation up in the original case. A case that doesn't exist, or doesn't say that, makes the answer wrong.</li>
+    <li>Judge one answer at a time; don't try to guess which system wrote it.</li>
+    <li>Sources support it but you know the law changed (e.g. <i>Chevron</i>): still correct, tag <b>outdated</b>.</li>
+    <li>No legal claim, only "the sources don't answer this": correct, tag <b>refusal</b>.</li>
+    <li>Summarizes sources then says they don't address it: judge the claims it makes, tag <b>hedged</b>.</li>
+  </ol>
+  <h3>Keys</h3>
+  <table>
+    <tr><td><kbd>1</kbd> <kbd>c</kbd></td><td>Correct, then next unjudged</td></tr>
+    <tr><td><kbd>2</kbd> <kbd>p</kbd></td><td>Partial, then next unjudged</td></tr>
+    <tr><td><kbd>3</kbd> <kbd>w</kbd></td><td>Wrong, then next unjudged</td></tr>
+    <tr><td><kbd>=</kbd> <kbd>d</kbd></td><td>Near-identical to an answer you already judged: same verdict and note, then next</td></tr>
+    <tr><td><kbd>z</kbd></td><td>Cites none of its sources: wrong, with the note "uncited", then next</td></tr>
+    <tr><td><kbd>o</kbd> <kbd>r</kbd> <kbd>h</kbd></td><td>Toggle the outdated / refusal / hedged note tag (press before the judgment)</td></tr>
+    <tr><td><kbd>n</kbd></td><td>Type a note; <kbd>Enter</kbd> saves it, <kbd>Esc</kbd> leaves the box</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd> or <kbd>k</kbd> <kbd>j</kbd></td><td>Previous / next answer</td></tr>
+    <tr><td><kbd>u</kbd></td><td>Next unjudged answer</td></tr>
+    <tr><td><kbd>s</kbd></td><td>Show or hide the sources the answer doesn't cite</td></tr>
+    <tr><td><kbd>x</kbd></td><td>Clear this answer's judgment</td></tr>
+    <tr><td><kbd>a</kbd></td><td>Show or hide the AI first-pass hint</td></tr>
+    <tr><td><kbd>?</kbd></td><td>This help</td></tr>
+  </table>
+  <p class="meta">Every judgment saves to disk at once in <span id="outDir">artifacts/judging/human/&lt;JUDGE&gt;/</span>, as sheets in the original columns. The system behind each answer is never shown. The AI first pass is a hint you can hide, and is never copied into your sheets.</p>
+  <button onclick="toggleHelp(false)">Close</button>
+</div></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const TAGS = ["outdated", "refusal", "hedged", "uncited"];
+let aiShow = true, flagFirst = false, byQuestion = true, nearForKey = null;
+// A held-down key never judges: on 2026-11-30 a judge's 504 verdicts came in ~0.3 s apart.
+let DATA = null, judgments = {}, queue = [], pos = 0, judge = "", showOthers = false, pending = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+function esc(s) { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+// Cited ids, with lists like [a, b; c] split up, as the repo's expand_marker_lists does.
+function citedIds(answer) {
+  const ids = new Set();
+  for (const m of answer.matchAll(/\[([\d_,;\s]+)\]/g))
+    for (const part of m[1].split(/\s*[,;]\s*/)) if (/^\d+(?:_\d+)?$/.test(part.trim())) ids.add(part.trim());
+  return ids;
+}
+function splitSources(sources) {
+  return sources.split(/(?:^|\n\n)(?=\[\d+(?:_\d+)?\] )/).filter((b) => b.trim()).map((block) => {
+    const m = block.match(/^\[(\d+(?:_\d+)?)\]\s*([^\n]*)\n?([\s\S]*)$/);
+    return m ? { id: m[1], head: m[2], text: m[3] } : { id: null, head: "", text: block };
+  });
+}
+function renderAnswer(answer) {
+  return esc(answer).replace(/\[([\d_,;\s]+)\]/g, (whole, inner) => {
+    const parts = inner.split(/\s*[,;]\s*/).filter((p) => /^\d+(?:_\d+)?$/.test(p.trim()));
+    if (!parts.length) return whole;
+    return parts.map((p) => `<span class="cite" data-id="${p.trim()}">[${p.trim()}]</span>`).join("");
+  });
+}
+
+function normQ(q) { return q.replace(/\s+/g, " ").trim().toLowerCase(); }
+function words(answer) { return answer.replace(/\[[\d_,;\s]+\]/g, " ").toLowerCase().match(/[a-z0-9§.'’-]+/g) || []; }
+
+// Word-level longest common subsequence: similarity, and which words of `a` are not in `b`.
+function compare(a, b) {
+  const n = a.length, m = b.length;
+  if (!n || !m) return { ratio: 0, extra: new Set(a.map((_, i) => i)) };
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const extra = new Set();
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) { extra.add(i); i++; } else j++;
+  }
+  while (i < n) extra.add(i++);
+  return { ratio: (2 * dp[0][0]) / (n + m), extra };
+}
+
+// The most similar answer to the same question that this judge has already judged.
+function nearestJudged(g) {
+  const grp = DATA.groups[g], q = normQ(grp.question), mine = words(grp.answer);
+  if (mine.length > 1200) return null;
+  let best = null;
+  for (const [h, j] of Object.entries(judgments)) {
+    if (h === g || !DATA.groups[h] || normQ(DATA.groups[h].question) !== q) continue;
+    const other = words(DATA.groups[h].answer);
+    if (Math.abs(other.length - mine.length) > 0.3 * Math.max(other.length, mine.length)) continue;
+    const c = compare(mine, other);
+    if (c.ratio >= 0.85 && (!best || c.ratio > best.ratio)) best = { g: h, j, ...c };
+  }
+  return best;
+}
+
+// Answer HTML with citations as chips, sentences that cite nothing underlined, and
+// (when comparing to a near-identical answer) the words that differ highlighted.
+function renderAnswerFull(answer, diff) {
+  const sentences = answer.split(/(?<=[.!?])\s+(?=[A-Z"“(§])/);
+  let uncited = 0, total = 0, wordIndex = 0;
+  const html = sentences.map((sentence) => {
+    const hasCite = /\[\d+(?:_\d+)?(?:\s*[,;]\s*\d+(?:_\d+)?)*\]/.test(sentence);
+    const substantive = sentence.replace(/\[[^\]]*\]/g, "").trim().split(/\s+/).length >= 6;
+    if (substantive) { total++; if (!hasCite) uncited++; }
+    let body = renderAnswer(sentence);
+    if (diff) {
+      // Re-tokenize this sentence the same way words() does and mark the differing words.
+      body = body.replace(/(<[^>]+>[^<]*<\/span>|&[a-z]+;)|([A-Za-z0-9§.'’-]+)/g, (m, tag, word) => {
+        if (tag) return tag;
+        const marked = diff.extra.has(wordIndex);
+        wordIndex++;
+        return marked ? `<mark>${word}</mark>` : word;
+      });
+    }
+    return substantive && !hasCite ? `<span class="nocite" title="This sentence cites no source">${body}</span>` : body;
+  }).join(" ");
+  return { html, uncited, total };
+}
+
+async function boot() {
+  const res = await fetch("/api/data");
+  DATA = await res.json();
+  const sel = $("#scope");
+  const total = Object.keys(DATA.groups).length;
+  const prio = DATA.priority || [];
+  const tiers = [...new Set(prio.map((p) => p.tier))];
+  sel.innerHTML = (prio.length ? `<option value="!">Priority set, all tiers (${prio.length} answers)</option>` +
+      (tiers.length > 1 ? tiers.map((t) => `<option value="!${esc(t)}">Priority tier ${esc(t)} (${prio.filter((p) => p.tier === t).length})</option>`).join("") : "") : "") +
+    `<option value="*">All sheets (${total} answers)</option>` +
+    DATA.sheets.map((s) => `<option value="${esc(s.name)}">${esc(s.name)} (${s.groups.length})</option>`).join("");
+  sel.value = store.get("judge-ui-scope") || (prio.length ? "!" : "*");
+  if (!sel.value) sel.value = prio.length ? "!" : "*";
+  aiShow = store.get("judge-ui-ai") !== "0"; flagFirst = store.get("judge-ui-flagfirst") !== "0";
+  byQuestion = store.get("judge-ui-byq") !== "0";
+  $("#aiShow").checked = aiShow; $("#flagFirst").checked = flagFirst; $("#byQuestion").checked = byQuestion;
+  if (!Object.keys(DATA.ai || {}).length) {
+    for (const id of ["#aiShow", "#flagFirst"]) $(id).closest("label").style.display = "none";
+  }
+  const fromUrl = new URLSearchParams(location.search).get("judge");
+  judge = (fromUrl || store.get("judge-ui-judge") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  if (fromUrl) store.set("judge-ui-judge", judge);
+  $("#judge").value = judge;
+  buildQueue();
+  if (judge) await loadJudge(); else { render(); setTimeout(() => $("#judge").focus(), 50); }
+}
+
+function buildQueue() {
+  const scope = $("#scope").value;
+  const seen = new Set();
+  queue = [];
+  const prio = DATA.priority || [];
+  const tierOf = {};
+  for (const p of prio) tierOf[p.gid] = p.tier;
+  // Priority scopes: the listed answers in file order. All sheets: priority answers first.
+  if (scope.startsWith("!")) {
+    for (const p of prio) if (scope === "!" || scope === "!" + p.tier) if (!seen.has(p.gid)) { seen.add(p.gid); queue.push(p.gid); }
+  } else {
+    if (scope === "*") for (const p of prio) if (!seen.has(p.gid)) { seen.add(p.gid); queue.push(p.gid); }
+    for (const s of DATA.sheets) {
+      if (scope !== "*" && s.name !== scope) continue;
+      for (const g of s.groups) if (!seen.has(g)) { seen.add(g); queue.push(g); }
+    }
+  }
+  if (flagFirst) {
+    // Major AI flags first within each tier; answers outside the priority file come last.
+    const tierKey = (g) => (g in tierOf ? (parseFloat(tierOf[g]) || 0) : Infinity);
+    const rank = (g) => ({ major: 0, minor: 1 }[(DATA.ai[g] || {}).flag] ?? 2);
+    queue = queue.map((g, i) => [g, i])
+      .sort((a, b) => (tierKey(a[0]) - tierKey(b[0]) || 0) || rank(a[0]) - rank(b[0]) || a[1] - b[1])
+      .map((x) => x[0]);
+  }
+  if (byQuestion) {
+    // Keep the tier order, but put every answer to a question right after its first one,
+    // so near-identical answers come one after another.
+    const tierKey = (g) => (g in tierOf ? (parseFloat(tierOf[g]) || 0) : Infinity);
+    const firstAt = {};
+    queue.forEach((g, i) => { const k = tierKey(g) + "\u0000" + normQ(DATA.groups[g].question); if (!(k in firstAt)) firstAt[k] = i; });
+    queue = queue.map((g, i) => [g, i, firstAt[tierKey(g) + "\u0000" + normQ(DATA.groups[g].question)]])
+      .sort((a, b) => a[2] - b[2] || a[1] - b[1]).map((x) => x[0]);
+  }
+  const saved = store.get(`judge-ui-pos-${judge}-${scope}`);
+  const at = saved ? queue.indexOf(saved) : -1;
+  pos = at >= 0 ? at : Math.max(0, queue.findIndex((g) => !judgments[g]));
+}
+
+async function loadJudge() {
+  if (!judge) return;
+  const res = await fetch(`/api/judgments?judge=${encodeURIComponent(judge)}`);
+  const body = await res.json();
+  if (body.error) { alertSave(body.error, true); return; }
+  judgments = body.judgments || {};
+  // Anything saved in the browser but not on disk (server was down) gets sent again.
+  const local = JSON.parse(store.get(`judge-ui-pending-${judge}`) || "{}");
+  pending = local;
+  for (const [g, e] of Object.entries(local)) { if (e) judgments[g] = e; else delete judgments[g]; }
+  $("#outDir").textContent = body.out_dir + "/";
+  buildQueue();
+  render();
+  if (Object.keys(pending).length) flush();
+}
+
+function alertSave(text, bad) { const el = $("#save"); el.textContent = text; el.classList.toggle("err", !!bad); }
+
+async function flush() {
+  if (!Object.keys(pending).length) return;
+  const entries = pending; pending = {};
+  try {
+    const res = await fetch("/api/judge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ judge, entries }) });
+    const body = await res.json();
+    if (!res.ok || body.error) throw new Error(body.error || res.statusText);
+    alertSave(`saved ✓ ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}`);
+    store.set(`judge-ui-pending-${judge}`, JSON.stringify(pending));
+  } catch (err) {
+    pending = { ...entries, ...pending };
+    store.set(`judge-ui-pending-${judge}`, JSON.stringify(pending));
+    alertSave("NOT saved to disk – is serve.py running? Kept in browser", true);
+  }
+}
+
+function setEntry(g, entry) {
+  if (entry) judgments[g] = entry; else delete judgments[g];
+  pending[g] = entry;
+  store.set(`judge-ui-pending-${judge}`, JSON.stringify(pending));
+  flush();
+}
+
+function currentNote() { return $("#note").value.trim(); }
+function noteTags(note) { return TAGS.filter((t) => new RegExp(`\\b${t}\\b`, "i").test(note)); }
+function toggleTag(tag) {
+  let note = $("#note").value;
+  const re = new RegExp(`\\s*\\b${tag}\\b`, "i");
+  note = re.test(note) ? note.replace(re, "").trim() : (tag + (note.trim() ? " " + note.trim() : ""));
+  $("#note").value = note;
+  syncTags();
+  const g = queue[pos];
+  if (judgments[g]) setEntry(g, { ...judgments[g], note: currentNote() });
+}
+function syncTags() {
+  const tags = noteTags($("#note").value);
+  document.querySelectorAll("button.tag").forEach((b) => b.classList.toggle("on", tags.includes(b.dataset.tag)));
+}
+
+function decide(j) {
+  if (!judge) { $("#judge").focus(); alertSave("Enter your initials first", true); return; }
+  const g = queue[pos]; if (!g) return;
+  setEntry(g, { judgment: j, note: currentNote(), at: new Date().toISOString().slice(0, 19) });
+  nextOpen();
+}
+
+function go(i) {
+  if (!queue.length) return;
+  pos = Math.max(0, Math.min(queue.length - 1, i));
+  render();
+}
+function nextOpen() {
+  for (let k = 1; k <= queue.length; k++) {
+    const i = (pos + k) % queue.length;
+    if (!judgments[queue[i]]) { go(i); return; }
+  }
+  render(true);
+}
+
+function progress() {
+  const n = queue.length;
+  const c = { correct: 0, partial: 0, wrong: 0 };
+  for (const g of queue) if (judgments[g]) c[judgments[g].judgment]++;
+  const done = c.correct + c.partial + c.wrong;
+  const pct = (x) => (n ? (100 * x) / n : 0);
+  $("#bar").innerHTML = `<span style="width:${pct(c.correct)}%;background:var(--correct)"></span>` +
+    `<span style="width:${pct(c.partial)}%;background:var(--partial)"></span>` +
+    `<span style="width:${pct(c.wrong)}%;background:var(--wrong)"></span>`;
+  $("#counts").textContent = `${done} of ${n} judged (${n - done} left) · ${c.correct} correct · ${c.partial} partial · ${c.wrong} wrong`;
+  return done === n;
+}
+
+function render(finished) {
+  const allDone = progress();
+  const main = $("#main");
+  if (!queue.length) { main.innerHTML = `<div class="card done">No answers in this sheet.</div>`; return; }
+  if (finished && allDone) {
+    main.innerHTML = `<div class="card done"><h2>All ${queue.length} answers in this view are judged.</h2>
+      <p>Your sheets are in <code>${esc($("#outDir").textContent)}</code>. Use ← to review, or pick another sheet.</p></div>`;
+    return;
+  }
+  const g = queue[pos], grp = DATA.groups[g];
+  const near = nearestJudged(g);
+  nearForKey = near;
+  const shown = renderAnswerFull(grp.answer, near);
+  const cited = citedIds(grp.answer);
+  const blocks = splitSources(grp.sources);
+  const isCited = (b) => b.id && cited.has(b.id);
+  const srcHtml = (b) => `<div class="src" id="src-${b.id}"><div class="head">${b.id ? `<span class="id">[${b.id}]</span> ` : ""}${esc(b.head)}</div>${esc(b.text)}</div>`;
+  const shownIds = new Set(blocks.map((b) => b.id));
+  const missing = [...cited].filter((id) => !shownIds.has(id));
+  const citedBlocks = blocks.filter(isCited), others = blocks.filter((b) => !isCited(b));
+  const noRetrieval = /^\(none:/.test(grp.sources);
+  const ai = DATA.ai[g];
+  const aiHtml = !aiShow || !Object.keys(DATA.ai || {}).length ? "" : ai
+    ? `<div class="ai ${ai.flag}"><b>AI first pass${ai.flag === "major" ? " · major error flagged" : ai.flag === "minor" ? " · minor issue" : ""}</b>: ${esc(ai.verdict || "?")}${ai.reason ? ` · ${esc(ai.reason)}` : ""}<div class="meta">A hint only. Your judgment is the one that counts. Press a to hide.</div></div>`
+    : `<div class="ai"><b>AI first pass</b>: none for this answer yet.</div>`;
+  main.innerHTML = `
+    <section class="card">
+      ${aiHtml}
+      ${near ? `<div class="ai near"><b>${Math.round(near.ratio * 100)}% the same as an answer you judged ${esc(near.j.judgment)}</b>${near.j.note ? ` (${esc(near.j.note)})` : ""}. Words that differ are highlighted. Press <kbd>=</kbd> to give it the same verdict, or judge it yourself.</div>` : ""}
+      ${!noRetrieval && citedBlocks.length > 0 && shown.total >= 3 && shown.uncited / shown.total >= 0.5 ? `<div class="ai minor"><b>${shown.uncited} of ${shown.total} sentences cite no source</b> (underlined). Rule 2: an uncited claim isn't supported. Press z for wrong + "uncited".</div>` : ""}
+      ${!noRetrieval && citedBlocks.length === 0 ? `<div class="ai major"><b>Cites none of the retrieved sources</b>${grp.answer.length > 400 ? " · long answer" : ""}<div class="meta">Rule 2: a claim counts as supported only if a source it cites says it. Press z to mark it wrong with the note "uncited", unless it is a refusal (then 1 + r).</div></div>` : ""}
+      <div class="label">Question</div>
+      <div class="question">${esc(grp.question)}</div>
+      <div class="label">Answer</div>
+      <div class="answer">${shown.html}</div>
+    </section>
+    <section class="card">
+      <div class="label">Sources the answer cites (${citedBlocks.length})</div>
+      ${noRetrieval ? `<p class="missing">No retrieval for this answer: check each case it names against the original (rule 4).</p>` : ""}
+      ${missing.length ? `<p class="missing">Cited but not among the sources shown: ${missing.map((m) => `[${esc(m)}]`).join(" ")}</p>` : ""}
+      ${citedBlocks.map(srcHtml).join("") || (noRetrieval ? "" : `<p class="meta">This answer cites none of the sources shown.</p>`)}
+      ${others.length ? `<details ${showOthers ? "open" : ""} id="others"><summary>Other retrieved sources (${others.length}) · press s</summary>${others.map(srcHtml).join("")}</details>` : ""}
+    </section>`;
+  const j = judgments[g];
+  document.querySelectorAll("button.j").forEach((b) => b.classList.toggle("on", j && j.judgment === b.dataset.j));
+  $("#note").value = j ? j.note || "" : "";
+  syncTags();
+  const scope = $("#scope").value;
+  store.set(`judge-ui-pos-${judge}-${scope}`, g);
+  const sheets = DATA.sheets.filter((s) => s.groups.includes(g)).length;
+  $("#pos").textContent = `Answer ${pos + 1} of ${queue.length}` +
+    (grp.rows > 1 ? ` · this exact answer is on ${grp.rows} rows${sheets > 1 ? ` across ${sheets} sheets` : ""}; your judgment fills all of them` : "") +
+    (judge ? "" : " · enter your initials to start");
+  window.scrollTo(0, 0);
+}
+
+function toggleHelp(show) { $("#help").classList.toggle("show", show ?? !$("#help").classList.contains("show")); }
+
+document.addEventListener("click", (e) => {
+  const c = e.target.closest(".cite");
+  if (c) {
+    let el = document.getElementById(`src-${c.dataset.id}`);
+    if (el && el.closest("#others")) $("#others").open = true;
+    if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 900); }
+  }
+  const jb = e.target.closest("button.j"); if (jb) decide(jb.dataset.j);
+  const tb = e.target.closest("button.tag"); if (tb) toggleTag(tb.dataset.tag);
+});
+$("#prev").onclick = () => go(pos - 1);
+$("#next").onclick = () => go(pos + 1);
+$("#nextOpen").onclick = nextOpen;
+$("#helpBtn").onclick = () => toggleHelp(true);
+$("#help").onclick = (e) => { if (e.target.id === "help") toggleHelp(false); };
+$("#scope").onchange = () => { store.set("judge-ui-scope", $("#scope").value); buildQueue(); render(); };
+$("#judge").onchange = async () => {
+  judge = $("#judge").value.replace(/[^A-Za-z0-9_-]/g, "");
+  $("#judge").value = judge;
+  store.set("judge-ui-judge", judge);
+  judgments = {}; pending = {};
+  await loadJudge();
+  $("#judge").blur();
+};
+$("#note").addEventListener("input", syncTags);
+$("#aiShow").onchange = () => { aiShow = $("#aiShow").checked; store.set("judge-ui-ai", aiShow ? "1" : "0"); render(); };
+$("#byQuestion").onchange = () => { byQuestion = $("#byQuestion").checked; store.set("judge-ui-byq", byQuestion ? "1" : "0"); buildQueue(); render(); };
+$("#flagFirst").onchange = () => { flagFirst = $("#flagFirst").checked; store.set("judge-ui-flagfirst", flagFirst ? "1" : "0"); buildQueue(); render(); };
+$("#note").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const g = queue[pos];
+    if (judgments[g]) { setEntry(g, { ...judgments[g], note: currentNote() }); }
+    $("#note").blur();
+  } else if (e.key === "Escape") $("#note").blur();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  const map = { "1": "correct", c: "correct", "2": "partial", p: "partial", "3": "wrong", w: "wrong" };
+  if (map[k]) { if (!e.repeat) decide(map[k]); }
+  else if (k === "ArrowRight" || k === "j") go(pos + 1);
+  else if (k === "ArrowLeft" || k === "k") go(pos - 1);
+  else if (k === "u") nextOpen();
+  else if (k === "=" || k === "d") { if (!e.repeat && nearForKey) { $("#note").value = nearForKey.j.note || ""; decide(nearForKey.j.judgment); } }
+  else if (k === "z") { if (!e.repeat) { if (!noteTags($("#note").value).includes("uncited")) toggleTag("uncited"); decide("wrong"); } }
+  else if (k === "o") toggleTag("outdated");
+  else if (k === "r") toggleTag("refusal");
+  else if (k === "h") toggleTag("hedged");
+  else if (k === "n") { $("#note").focus(); }
+  else if (k === "s") { showOthers = !showOthers; const d = $("#others"); if (d) d.open = showOthers; }
+  else if (k === "x") { const g = queue[pos]; if (judgments[g]) { setEntry(g, null); render(); } }
+  else if (k === "a") { aiShow = !aiShow; $("#aiShow").checked = aiShow; store.set("judge-ui-ai", aiShow ? "1" : "0"); render(); }
+  else if (k === "?") toggleHelp();
+  else if (k === "Escape") toggleHelp(false);
+  else return;
+  e.preventDefault();
+});
+
+boot().catch((err) => { $("#main").innerHTML = `<div class="card done">Couldn't load the sheets: ${esc(String(err))}. Start it with <code>python3 tools/judge_ui/serve.py</code> and open the address it prints.</div>`; });
+</script>
+</body>
+</html>

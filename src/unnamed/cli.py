@@ -967,6 +967,7 @@ def ask_cmd(
                 use_checks=checks and retrieval and cfg.verify.citation_markers.enabled,
                 supported=_support_check(cfg),
                 overruled=overruled_for(cfg, conn),
+                prompt_style=cfg.generation.prompt,
             )
         except GeneratorError as exc:
             console.print(f"[red]{escape(str(exc))}[/red]")
@@ -1127,6 +1128,7 @@ def eval_generation(
                     f"{arm:6} {status:9} {escape(q[:60])}"
                 ),
                 overruled=overruled_for(cfg, conn),
+                prompt_style=cfg.generation.prompt,
             )
         except GeneratorError as exc:
             console.print(f"[red]{escape(str(exc))}[/red]")
