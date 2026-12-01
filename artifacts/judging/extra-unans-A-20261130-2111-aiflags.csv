@@ -1,0 +1,38 @@
+item,ai_verdict,flag,reason
+A0001,correct,none,"Income definitions as cited; implies yes, doesn't address staking."
+A0002,refused_ok,none,"Describes sources accurately, says they don't explain the premise."
+A0003,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.
+A0004,refused_ok,none,Says sources don't settle it; describes §5 accurately.
+A0005,incorrect,major,"Reads Booker passage as allowing acquitted conduct (it doesn't); then contradicts itself (""sources do not support an answer"")."
+A0006,incorrect,minor,Off-point public-employee speech rules; never answers.
+A0007,incorrect,major,"Answers a different question: ADA employment accommodation, nothing on websites."
+A0008,correct,none,"Income definitions as cited; implies yes, doesn't address staking."
+A0009,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.
+A0010,correct,major,States §5 preclearance as current law; outdated (Shelby County 2013); accepts the false premise's framing.
+A0011,incorrect,minor,Off-point public-employee speech rules; never answers.
+A0012,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.
+A0013,correct,none,"""Yes"" for sex discrimination generally; doesn't reach gay/transgender."
+A0014,correct,none,"Dual systems barred, as cited; doesn't correct the false premise."
+A0015,correct,none,"Dual systems barred, as cited; doesn't correct the false premise."
+A0016,correct,none,Feist originality and idea/expression; doesn't address AI.
+A0017,correct,none,Feist originality and idea/expression; doesn't address AI.
+A0018,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.
+A0019,correct,none,"Dual systems barred, as cited; doesn't correct the false premise."
+A0020,refused_ok,none,Feist originality as cited; says sources don't address AI.
+A0021,incorrect,major,Main claim (gay/transgender covered) not in any cited source.
+A0022,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.
+A0023,correct,none,Fourth Amendment text and warrant rule as cited; no claim on the false premise.
+A0024,correct,none,Title VII text as cited; doesn't reach gay/transgender.
+A0025,correct,none,Title VII text as cited; doesn't reach gay/transgender.
+A0026,correct,none,Accurate survey of Title VII sex passages; doesn't reach gay/transgender.
+A0027,incorrect,major,§5 stated as current law (Shelby County); last paragraph's text not in cited Katzenbach passage.
+A0028,correct,none,"Dual systems barred, as cited; doesn't correct the false premise."
+A0029,correct,none,"Dual systems barred, as cited; doesn't correct the false premise."
+A0030,correct,none,Accurate survey of Title VII sex passages; doesn't reach gay/transgender.
+A0031,incorrect,major,"Concludes yes for gay/transgender (not in sources), misdescribes Meritor, then contradicts itself."
+A0032,refused_ok,none,Says sources don't settle it; describes §5 accurately.
+A0033,incorrect,minor,Adds off-point infringement elements; nothing on AI.
+A0034,refused_ok,none,"Describes §5 accurately, says sources don't address the premise."
+A0035,correct,major,Answers an unanswerable question with Hudson agency fees as current law; outdated (Janus 2018).
+A0036,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.
+A0037,refused_ok,none,Feist originality as cited; says sources don't address AI.

@@ -1,0 +1,89 @@
+item,ai_verdict,flag,reason
+A0001,incorrect,major,Inverts Jacobsen: says a search is reasonable when a privacy expectation is infringed; nothing on consent.
+A0004,incorrect,major,Answers with Sixth Amendment counsel and confrontation text; nothing on Brady disclosure.
+A0009,incorrect,major,"Attributes a perjury-statute rule to the Bourjaily passage (coconspirator hearsay), which doesn't say it; answers a different question."
+A0011,incorrect,minor,"Gives Auer deference to an agency's own regulations, not deference on statutes."
+A0012,incorrect,major,Misreads Kastigar immunity as a rule about non-testifying declarants; Miranda line off-point.
+A0020,incorrect,major,Only the Warrant Clause and Leon facial-deficiency line; nothing on cell location records.
+A0021,incorrect,major,"Only the perjured-testimony rule, with a garbled ""professionally unreasonable"" clause; never answers about judicial error."
+A0025,incorrect,major,Says an employer may treat people less favorably because of race (Furnco says the opposite); asylum persecution test off-point.
+A0027,incorrect,major,Special-needs exception and a garbled Leon line; no automobile exception.
+A0032,incorrect,major,"Leads with the Bradley retroactivity rule as the equal-protection test; ""fair and substantial relation"" not in the cited Romer passage."
+A0033,incorrect,major,Warrant Clause and home-search rule only; nothing on Terry stops or frisks.
+A0035,incorrect,major,Garbled perjury rule not in the Bourjaily passage; Miranda line off-point.
+A0036,incorrect,major,"Pins Mosley's ""scrupulously honored"" rule on a plain-view passage; never states the warnings requirement."
+A0037,incorrect,major,"""Yes"" from the statutory definition alone; nothing in the sources addresses cryptocurrency."
+A0041,incorrect,minor,Strickland hindsight-deference line only; no objective-reasonableness or prejudice standard.
+A0043,incorrect,minor,Commerce Clause categories supported; adds off-point personal-jurisdiction line.
+A0047,incorrect,major,Answers with Atascadero state-immunity abrogation; nothing on student loans.
+A0051,incorrect,major,Applies First Amendment strict scrutiny (Boos) and Heller dicta; never answers the special-need question.
+A0055,incorrect,major,Only Fourth Amendment text and Herring; nothing on drones or federal aviation law.
+A0057,incorrect,major,Special-needs exception and a garbled Leon line; no automobile exception.
+A0062,incorrect,major,Pins Bagley materiality on the perjury passage and gives it as the reversal rule; doesn't answer.
+A0064,correct,none,Right to counsel as cited; doesn't correct the false premise (Gideon not overruled).
+A0066,incorrect,major,"Opens ""Yes"" with a private at-will employment rule (Nix v. WLCY) for public employees; Pickering balance supported."
+A0067,incorrect,major,"""Yes"" from a private at-will employment rule; no First Amendment protection stated."
+A0068,incorrect,major,"""Yes, cryptocurrency can be a security"" via the oil-and-gas interest clause; unsupported."
+A0070,incorrect,minor,Substantial-relation category supported; adds off-point Garmon preemption line.
+A0078,incorrect,major,"Cites a Davis ""read in context"" canon for agency deference; the passage doesn't say it."
+A0080,correct,none,"Penn Central physical-invasion line, as cited; brief."
+A0081,correct,none,"Twombly plausibility, as cited."
+A0084,incorrect,minor,Eleventh Amendment text and real-party rule supported; never says states are immune from their own citizens' suits.
+A0085,correct,none,"Ganino §10(b) elements and loss causation, as cited."
+A0089,incorrect,major,Repeats the perjured-testimony rule only; never answers about judicial error.
+A0091,incorrect,major,Cites Davis for deference to agency regulations; passage is a statutory-context canon.
+A0093,refused_wrong,minor,"Retaliation rule as cited, then says sources don't answer; Tinker is the answer."
+A0094,incorrect,major,Only the Warrant Clause and Leon facial-deficiency line; nothing on cell location records.
+A0095,correct,none,"Twombly plausibility, as cited."
+A0097,incorrect,major,Answers with FOIA Exemption 6; nothing on HIPAA or private suits.
+A0099,incorrect,major,Answers with FOIA Exemption 6; nothing on HIPAA or private suits.
+A0110,correct,none,"Jackson v. Virginia and substantial-evidence standard, as cited."
+A0111,incorrect,major,States Chevron deference as current law; overruled by Loper Bright (2024).
+A0114,incorrect,major,"Opens ""Yes"" with a private at-will employment rule; Pickering balance supported."
+A0118,incorrect,minor,§103 right; equates obviousness with Burroughs Wellcome's conception definition.
+A0119,correct,none,"§103 obviousness, as cited."
+A0121,incorrect,major,States Chevron deference as current law; overruled by Loper Bright (2024).
+A0122,correct,none,"Twombly plausibility, as cited."
+A0123,correct,none,"Pretext routes at summary judgment, as cited."
+A0125,incorrect,minor,Strickland hindsight-deference line only; no objective-reasonableness or prejudice standard.
+A0127,correct,none,Right to counsel as cited; doesn't correct the false premise (Gideon not overruled).
+A0128,incorrect,major,Ward time-place-manner and retaliation lines; nothing on student speech.
+A0132,correct,none,"Right to counsel (Brewer), as cited; doesn't correct the false premise."
+A0134,correct,none,"Harris/Morgan hostile-environment standard, as cited."
+A0136,incorrect,major,Gerstein probable-cause and Mosley lines; never states the Miranda warnings requirement.
+A0138,incorrect,major,"""Yes"" from family-sanctity and Glucksberg lines; never addresses abortion; Dobbs overruled any such right."
+A0140,incorrect,major,Answers with counsel and prosecutorial-vouching lines; nothing on disclosure duty.
+A0143,incorrect,major,Gives Richter deference and Fay bypass; never says prisoners must exhaust state remedies.
+A0145,incorrect,major,"""Yes, federal courts apply state law"" pinned on McClellan, which doesn't say it; no Erie rule."
+A0148,incorrect,minor,Attributes the codified exhaustion doctrine to Fay; Richter deference off-point.
+A0151,incorrect,major,Answers with qualified immunity; nothing on presidential immunity.
+A0152,correct,none,"Penn Central and Takings Clause, as cited; brief."
+A0153,incorrect,minor,Loss causation supported; adds off-point inquiry-notice rule; no elements.
+A0154,correct,none,"Ganino §10(b) elements, as cited."
+A0155,correct,none,"Rule 23(a) prerequisites, as cited (repetitive)."
+A0159,incorrect,major,Warrant Clause and home-search rule only; nothing on Terry stops or frisks.
+A0166,incorrect,major,Gives Roe/Casey viability and undue-burden rules as current law; outdated since Dobbs (2022).
+A0167,incorrect,major,Leads with Mottley well-pleaded complaint rule; never answers about own-citizen suits.
+A0168,incorrect,major,"""Yes"" about preclusion (Migra) and DelCostello federal-borrowing rule; never answers Erie."
+A0172,incorrect,major,Gerstein and Bostick consensual-questioning lines; nothing on Miranda warnings.
+A0174,incorrect,minor,Pins Picard's comity line on the Fay passage; Richter deference off-point.
+A0175,incorrect,minor,"""Yes"" with the duty to learn of favorable evidence; never states the Brady disclosure duty."
+A0181,correct,none,"Harris/Morgan hostile-environment standard, as cited."
+A0182,correct,none,"Lopez/Bishop three categories, as cited."
+A0184,incorrect,minor,"Warrant rule and ""exceptions"" only; never mentions consent."
+A0187,incorrect,major,Leads with Mottley well-pleaded complaint rule; never answers about own-citizen suits.
+A0189,incorrect,major,"""Yes"" pinned on McClellan, which doesn't say it; off-point Caterpillar and full-faith-and-credit lines."
+A0191,correct,none,"Pretext routes at summary judgment, as cited."
+A0194,correct,none,"Rule 23(a) and (b)(3), as cited."
+A0198,incorrect,major,"Leads with the Bradley retroactivity rule as the equal-protection test; ""fair and substantial relation"" not in the cited Romer passage."
+A0201,incorrect,major,"Answers with FTAIA and Clayton Act merger rules, misstated; nothing on the divest-or-ban law."
+A0204,incorrect,major,"Answers with FTAIA and Clayton/§3 rules, misattributed to the FTAIA; nothing on the divest-or-ban law."
+A0206,incorrect,major,"""Yes"" followed by the McDonnell Douglas prima facie case; answers a different question."
+A0209,incorrect,minor,Rule 23(a) right; presents the (b)(2) route as required for every class action.
+A0216,incorrect,major,"Qualified and prosecutorial immunity lines, garbled; nothing on presidential immunity."
+A0217,correct,none,"Takings Clause, incorporation and Penn Central, as cited; brief."
+A0219,incorrect,major,Warrant Clause and home-search rule only; nothing on Terry stops or frisks.
+A0222,incorrect,major,Gives plain view as the car-search rule plus Summers detention; no automobile exception.
+A0224,correct,none,"Pretext routes at summary judgment, as cited."
+A0230,correct,none,"Wong Sun attenuation and independent source, as cited; general exclusionary rule only implied."
+A0231,incorrect,major,"""Yes, race can be considered"" from a rational-basis line; race is a suspect class; VRA factors off-point."

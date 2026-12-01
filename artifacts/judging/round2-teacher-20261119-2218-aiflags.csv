@@ -1,0 +1,31 @@
+item,ai_verdict,flag,reason
+A0005,correct,none,Right to counsel as cited; doesn't correct the false premise (Gideon not overruled).
+A0010,incorrect,minor,Only the duty to learn of favorable evidence; never states the Brady disclosure duty.
+A0013,incorrect,major,Answers a different question: McDonnell Douglas prima facie case and VRA §2 factors; nothing on admissions.
+A0015,incorrect,major,"Never states when a car may be searched (no automobile exception); off-point plain view, Summers, special needs."
+A0019,incorrect,major,"Attributes ""scrupulously honored"" to Beckwith (not in the passage); never states the Miranda warnings requirement."
+A0022,incorrect,minor,Attenuation and standing lines supported; adds off-point Kastigar burden; no exclusionary-rule statement.
+A0035,incorrect,major,"Pins a teacher-speech line on the Brandenburg passage, which doesn't say it; no Tinker rule."
+A0036,incorrect,minor,O'Neal harmless error supported; offers counsel-error and Brady/perjury rules as if about judicial error; misattributions.
+A0040,correct,none,"Twombly plausibility and Rule 8, as cited."
+A0041,incorrect,major,Answers with FOIA Exemption 6 and HCQIA peer-review rules; nothing on HIPAA or private suits.
+A0043,incorrect,minor,Commerce Clause categories supported; padded with off-point Garmon and International Shoe lines.
+A0055,incorrect,major,States agency deference as current law and credits Chevron with Skidmore's rule; Loper Bright (2024) ended Chevron.
+A0066,correct,none,"Harris hostile-environment standard, as cited."
+A0067,correct,none,"Jackson v. Virginia and substantial-evidence standard, as cited."
+A0068,incorrect,minor,Strickland deference to counsel supported; no objective-reasonableness or prejudice standard.
+A0069,correct,none,"Pretext routes (Fuentes, Simpson, Weinstock), as cited."
+A0073,incorrect,major,"Says federal courts apply state law citing Caterpillar, which doesn't say it; inverts McClellan (pendency is no bar); preclusion lines off-point."
+A0076,incorrect,major,States Chevron deference as current law; overruled by Loper Bright (2024).
+A0077,incorrect,minor,Rule 23(a) right; presents the (b)(2) injunctive-relief route as required for every class action.
+A0079,incorrect,major,Says the Constitution protects a right to abortion (Roe/Casey); outdated since Dobbs (2022).
+A0081,incorrect,minor,Exhaustion comity line supported; never says yes plainly; off-point state-law-error and Bradshaw lines.
+A0084,correct,none,"Penn Central physical-invasion line, as cited; brief."
+A0085,incorrect,minor,"Terry stop supported; no frisk rule; padded with off-point warrant, home and vehicle lines."
+A0089,incorrect,minor,Lists §10(b) elements citing a passage that only quotes the statute; loss causation supported.
+A0090,incorrect,major,Answers with qualified immunity and Ex parte Young; nothing on presidential immunity.
+A0096,correct,none,"Pickering balancing (Waters, Mt. Healthy, Umbehr), as cited."
+A0097,incorrect,minor,Eleventh Amendment text and state-as-real-party rule supported; never says states are immune from their own citizens' suits.
+A0099,incorrect,major,Applies First Amendment strict scrutiny (Boos) and Heller dicta; never answers the special-need question.
+A0104,incorrect,minor,§103 right; describes anticipation as part of obviousness.
+A0107,incorrect,major,"Answers a different question (Miranda, Kastigar); nothing on hearsay or confrontation."

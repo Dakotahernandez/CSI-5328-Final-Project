@@ -1,0 +1,150 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:   6%|▋         | 134/2076 [00:00<00:01, 1314.15it/s]Loading weights:  13%|█▎        | 266/2076 [00:00<00:01, 1142.88it/s]Loading weights:  18%|█▊        | 382/2076 [00:00<00:01, 1093.12it/s]Loading weights:  24%|██▍       | 499/2076 [00:00<00:01, 1095.95it/s]Loading weights:  29%|██▉       | 609/2076 [00:00<00:01, 1070.84it/s]Loading weights:  35%|███▍      | 717/2076 [00:00<00:01, 1018.50it/s]Loading weights:  39%|███▉      | 820/2076 [00:02<00:08, 145.85it/s] Loading weights:  43%|████▎     | 891/2076 [00:02<00:07, 168.27it/s]Loading weights:  46%|████▌     | 950/2076 [00:03<00:06, 186.70it/s]Loading weights:  48%|████▊     | 1001/2076 [00:03<00:05, 197.19it/s]Loading weights:  50%|█████     | 1044/2076 [00:03<00:04, 211.43it/s]Loading weights:  52%|█████▏    | 1083/2076 [00:03<00:04, 210.49it/s]Loading weights:  54%|█████▍    | 1119/2076 [00:03<00:04, 231.01it/s]Loading weights:  56%|█████▌    | 1153/2076 [00:03<00:03, 246.70it/s]Loading weights:  57%|█████▋    | 1187/2076 [00:04<00:03, 240.08it/s]Loading weights:  59%|█████▊    | 1219/2076 [00:04<00:03, 255.37it/s]Loading weights:  60%|██████    | 1250/2076 [00:04<00:03, 256.76it/s]Loading weights:  62%|██████▏   | 1280/2076 [00:04<00:03, 252.21it/s]Loading weights:  63%|██████▎   | 1315/2076 [00:04<00:02, 273.98it/s]Loading weights:  65%|██████▍   | 1345/2076 [00:04<00:02, 278.02it/s]Loading weights:  66%|██████▌   | 1375/2076 [00:04<00:02, 276.62it/s]Loading weights:  68%|██████▊   | 1405/2076 [00:04<00:02, 275.43it/s]Loading weights:  75%|███████▍  | 1555/2076 [00:04<00:00, 607.89it/s]Loading weights:  87%|████████▋ | 1804/2076 [00:05<00:00, 1132.82it/s]Loading weights:  98%|█████████▊| 2040/2076 [00:05<00:00, 1481.78it/s]Loading weights: 100%|██████████| 2076/2076 [00:05<00:00, 403.40it/s] 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4432.00it/s]
+full   answered  How long do I have to file a job discrimination charge with 
+full   answered  Can a defendant move a lawsuit from state court to federal c
+full   answered  What does a criminal indictment have to include to be valid?
+full   answered  When does a federal law override a state law that conflicts 
+full   answered  How do courts decide what counts as cruel and unusual punish
+full   answered  Can an Indian tribe regulate what non-Indians do on land the
+full   answered  How does a court decide whether copying a copyrighted work i
+full   answered  Does a prisoner have a due process right to a hearing before
+full   answered  What counts as a disability for Social Security disability b
+full   refused   Is the death penalty always unconstitutional?
+full   answered  Can a federal court stop a lawsuit that is going on in state
+full   answered  Can a federal court block a state criminal prosecution again
+full   answered  When can a federal court overturn a state court's decision i
+full   answered  What counts as extortion under federal law?
+full   answered  Can the government refuse a FOIA request to protect someone'
+full   answered  Can a state law that burdens interstate commerce still be up
+full   answered  Can strong evidence of innocence let a prisoner raise claims
+full   answered  When can the government restrict a fundamental right?
+full   answered  Who counts as a prevailing party entitled to attorney's fees
+full   answered  What level of education must public schools give children wi
+full   refused   Can a workplace harassment claim include incidents from befo
+full   answered  What does federal law forbid debt collectors from doing?
+full   answered  What kinds of inventions can be patented?
+full   answered  What counts as a violent felony under the Armed Career Crimi
+full   answered  When does a police roadblock or chase count as a seizure?
+full   answered  Can I sue a foreign country in a U.S. court?
+full   answered  Can a state impose its own safety requirements on a medical 
+full   refused   Does the Federal Arbitration Act cover employment contracts?
+full   answered  Does the duty to bargain in good faith force a company to ag
+full   answered  When is a law too vague to be enforced?
+full   answered  Who qualifies as a refugee to get asylum in the United State
+full   refused   Can a prison force an inmate to take antipsychotic drugs?
+full   answered  Does a case become moot if the defendant stops what it was d
+full   blocked   Do new rules of criminal procedure apply to convictions that
+full   answered  What does the government have to prove for mail fraud?
+full   answered  When does conduct count as speech protected by the First Ame
+full   answered  What makes an investment a security under federal securities
+full   answered  When does poor medical care in prison violate the Constituti
+full   answered  When can a court refuse to let a party amend its complaint?
+full   answered  What does it take to prove illegal monopolization under the 
+full   answered  Do the protections in the Bill of Rights apply to state gove
+full   answered  Can I sue my public defender under section 1983?
+full   refused   Can back pay in a discrimination case be reduced by money I 
+full   answered  Can a government official immediately appeal a denial of qua
+full   answered  Can a federal highway be built through a public park?
+full   answered  How much power does Congress have over who can immigrate to 
+full   answered  Can a conviction be thrown out because the police conduct wa
+full   answered  Does it violate due process if the police fail to preserve e
+full   answered  Can criminal fines be wiped out in bankruptcy?
+full   answered  What must a federal judge consider when choosing a sentence?
+{
+  "full": {
+    "questions": 50,
+    "status": {
+      "answered": 44,
+      "refused": 5,
+      "blocked": 1
+    },
+    "answered_when_answerable": 0.88,
+    "declined_when_unanswerable": null,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": 0.0
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T202724Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 263/2076 [00:00<00:00, 2628.51it/s]Loading weights:  25%|██▌       | 526/2076 [00:00<00:00, 2239.62it/s]Loading weights:  36%|███▋      | 754/2076 [00:00<00:01, 1042.69it/s]Loading weights:  44%|████▎     | 906/2076 [00:02<00:03, 296.55it/s] Loading weights:  48%|████▊     | 1002/2076 [00:02<00:03, 293.34it/s]Loading weights:  52%|█████▏    | 1074/2076 [00:02<00:03, 284.12it/s]Loading weights:  54%|█████▍    | 1130/2076 [00:02<00:03, 292.84it/s]Loading weights:  57%|█████▋    | 1179/2076 [00:02<00:03, 294.72it/s]Loading weights:  59%|█████▉    | 1222/2076 [00:03<00:03, 278.40it/s]Loading weights:  61%|██████    | 1259/2076 [00:03<00:02, 277.42it/s]Loading weights:  62%|██████▏   | 1293/2076 [00:03<00:02, 275.05it/s]Loading weights:  64%|██████▍   | 1325/2076 [00:03<00:02, 277.21it/s]Loading weights:  65%|██████▌   | 1356/2076 [00:03<00:02, 279.31it/s]Loading weights:  67%|██████▋   | 1390/2076 [00:03<00:02, 286.71it/s]Loading weights:  68%|██████▊   | 1421/2076 [00:03<00:02, 290.15it/s]Loading weights:  80%|███████▉  | 1651/2076 [00:03<00:00, 792.15it/s]Loading weights:  91%|█████████ | 1885/2076 [00:04<00:00, 1199.43it/s]Loading weights: 100%|██████████| 2076/2076 [00:04<00:00, 499.63it/s] 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10156.89it/s]
+full   answered  How long do I have to file a job discrimination charge with 
+full   answered  Can a defendant move a lawsuit from state court to federal c
+full   answered  What does a criminal indictment have to include to be valid?
+full   blocked   When does a federal law override a state law that conflicts 
+full   answered  How do courts decide what counts as cruel and unusual punish
+full   answered  Can an Indian tribe regulate what non-Indians do on land the
+full   answered  How does a court decide whether copying a copyrighted work i
+full   refused   Does a prisoner have a due process right to a hearing before
+full   answered  What counts as a disability for Social Security disability b
+full   refused   Is the death penalty always unconstitutional?
+full   answered  Can a federal court stop a lawsuit that is going on in state
+full   answered  Can a federal court block a state criminal prosecution again
+full   answered  When can a federal court overturn a state court's decision i
+full   answered  What counts as extortion under federal law?
+full   answered  Can the government refuse a FOIA request to protect someone'
+full   answered  Can a state law that burdens interstate commerce still be up
+full   answered  Can strong evidence of innocence let a prisoner raise claims
+full   refused   When can the government restrict a fundamental right?
+full   answered  Who counts as a prevailing party entitled to attorney's fees
+full   answered  What level of education must public schools give children wi
+full   refused   Can a workplace harassment claim include incidents from befo
+full   answered  What does federal law forbid debt collectors from doing?
+full   answered  What kinds of inventions can be patented?
+full   answered  What counts as a violent felony under the Armed Career Crimi
+full   answered  When does a police roadblock or chase count as a seizure?
+full   answered  Can I sue a foreign country in a U.S. court?
+full   answered  Can a state impose its own safety requirements on a medical 
+full   refused   Does the Federal Arbitration Act cover employment contracts?
+full   answered  Does the duty to bargain in good faith force a company to ag
+full   answered  When is a law too vague to be enforced?
+full   answered  Who qualifies as a refugee to get asylum in the United State
+full   refused   Can a prison force an inmate to take antipsychotic drugs?
+full   answered  Does a case become moot if the defendant stops what it was d
+full   blocked   Do new rules of criminal procedure apply to convictions that
+full   answered  What does the government have to prove for mail fraud?
+full   answered  When does conduct count as speech protected by the First Ame
+full   answered  What makes an investment a security under federal securities
+full   answered  When does poor medical care in prison violate the Constituti
+full   answered  When can a court refuse to let a party amend its complaint?
+full   answered  What does it take to prove illegal monopolization under the 
+full   answered  Do the protections in the Bill of Rights apply to state gove
+full   refused   Can I sue my public defender under section 1983?
+full   refused   Can back pay in a discrimination case be reduced by money I 
+full   answered  Can a government official immediately appeal a denial of qua
+full   answered  Can a federal highway be built through a public park?
+full   answered  How much power does Congress have over who can immigrate to 
+full   answered  Can a conviction be thrown out because the police conduct wa
+full   answered  Does it violate due process if the police fail to preserve e
+full   answered  Can criminal fines be wiped out in bankruptcy?
+full   answered  What must a federal judge consider when choosing a sentence?
+{
+  "full": {
+    "questions": 50,
+    "status": {
+      "answered": 40,
+      "blocked": 2,
+      "refused": 8
+    },
+    "answered_when_answerable": 0.8,
+    "declined_when_unanswerable": null,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": 0.0
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T203808Z_eval-generation.json
+Sheet runs: artifacts/runs/20261130T202724Z_eval-generation.json
+artifacts/runs/20261130T203808Z_eval-generation.json
+84 answers to judge in artifacts/judging/extra-C-20261130-2038.csv. See 
+docs/judging.md.
+Don't open artifacts/judging/extra-C-20261130-2038.key.json until judging is 
+done.
+EXTRA C DONE

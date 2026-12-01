@@ -19,8 +19,11 @@ from pydantic import BaseModel
 from unnamed.rag.results import SearchResult
 
 # "unsupported" comes from the trained support check (verify/support_model.py), which
-# runs after these rule-based checks when it is turned on.
-ProblemKind = Literal["no_citation", "marker", "reporter", "case_name", "quote", "unsupported"]
+# runs after these rule-based checks when it is turned on. "overruled" comes from
+# verify/overruled.py, when the database has a table of overruled decisions.
+ProblemKind = Literal[
+    "no_citation", "marker", "reporter", "case_name", "quote", "unsupported", "overruled"
+]
 
 # Not checked, and so able to pass when invented: "Id." (it points at the previous
 # citation), and a case named by one party alone ("Under Roe, ..."), which can't be told

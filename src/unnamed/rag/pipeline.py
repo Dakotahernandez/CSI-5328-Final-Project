@@ -8,7 +8,7 @@ allowed to block anything.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Literal
 
 from pydantic import BaseModel, computed_field
@@ -17,6 +17,7 @@ from unnamed.rag.generate import Generator
 from unnamed.rag.prompts import NO_SOURCES_PROMPT, build_prompt
 from unnamed.rag.results import SearchResult
 from unnamed.verify.checks import CheckProblem, check_answer
+from unnamed.verify.overruled import overruled_problems
 
 Status = Literal["answered", "refused", "blocked"]
 
@@ -81,12 +82,17 @@ def answer_question(
     marker_pattern: str,
     use_checks: bool = True,
     supported: Callable[[str, str, list[SearchResult]], bool] | None = None,
+    overruled: Mapping[str, str] | None = None,
 ) -> AnswerResult:
     """``retrieve=None`` is the baseline that answers with no sources.
 
     ``supported`` is the trained support check, if one is set up: given the question,
     the answer and its sources, it says whether the answer may be shown. It only runs
     on an answer that passed the rule-based checks.
+
+    ``overruled`` maps an overruled case's id to the reason to show (see
+    verify/overruled.py). Citing a passage from one of those cases blocks the answer.
+    Empty or None, as for a database without the table, turns the check off.
     """
 
     def result(status: Status, answer: str | None, raw: str | None, sources, report=None):
@@ -113,6 +119,9 @@ def answer_question(
     if retrieve is not None and _is_refusal(raw, refusal, marker_pattern):
         return result("refused", refusal, raw, sources)
     report = check_answer(raw, sources, marker_pattern)
+    # Recorded in every arm, like the other problems, so it can be counted; it blocks
+    # only where the checks are on.
+    report.problems += overruled_problems(raw, sources, marker_pattern, overruled or {})
     if use_checks and not report.passed:
         return result("blocked", None, raw, sources, report)
     if use_checks and supported is not None and not supported(question, raw, sources):

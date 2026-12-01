@@ -1,0 +1,135 @@
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  14%|█▍        | 289/2076 [00:00<00:00, 2870.97it/s]Loading weights:  28%|██▊       | 577/2076 [00:00<00:00, 2794.15it/s]Loading weights:  41%|████▏     | 857/2076 [00:01<00:03, 346.87it/s] Loading weights:  49%|████▉     | 1017/2076 [00:02<00:03, 318.40it/s]Loading weights:  54%|█████▍    | 1124/2076 [00:02<00:02, 319.46it/s]Loading weights:  58%|█████▊    | 1204/2076 [00:03<00:02, 307.42it/s]Loading weights:  61%|██████    | 1266/2076 [00:03<00:02, 297.30it/s]Loading weights:  63%|██████▎   | 1316/2076 [00:03<00:02, 299.20it/s]Loading weights:  66%|██████▌   | 1360/2076 [00:03<00:02, 292.62it/s]Loading weights:  67%|██████▋   | 1399/2076 [00:03<00:02, 281.99it/s]Loading weights:  70%|███████   | 1463/2076 [00:03<00:01, 336.70it/s]Loading weights:  81%|████████  | 1672/2076 [00:04<00:00, 651.00it/s]Loading weights:  90%|█████████ | 1873/2076 [00:04<00:00, 927.09it/s]Loading weights: 100%|█████████▉| 2067/2076 [00:04<00:00, 1154.96it/s]Loading weights: 100%|██████████| 2076/2076 [00:04<00:00, 485.48it/s] 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10392.93it/s]
+full   answered  Can a federal judge use conduct I was acquitted of to increa
+full   refused   Can a public employer make employees who aren't in the union
+full   answered  Can an employer be sued under Title VII for firing someone f
+full   refused   Can the government take guns away from someone under a domes
+full   refused   Can a web designer refuse to make wedding websites for same-
+full   refused   Can the SEC impose civil fraud penalties in its own in-house
+full   refused   Can a city punish homeless people for sleeping outside on pu
+full   refused   Does a public official violate the First Amendment by blocki
+full   refused   Do I owe federal income tax on cryptocurrency I earn from st
+full   refused   Does the ADA require private websites to be accessible to bl
+full   refused   Can I get a copyright for artwork made entirely by AI?
+full   refused   Since the Supreme Court struck down the whole Voting Rights 
+full   answered  Why did the Supreme Court decide that the Fourth Amendment d
+full   refused   Now that Brown v. Board of Education has been overturned, ca
+{
+  "full": {
+    "questions": 14,
+    "status": {
+      "answered": 3,
+      "refused": 11
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.7857142857142857,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T204905Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 268/2076 [00:00<00:00, 2640.01it/s]Loading weights:  26%|██▌       | 533/2076 [00:00<00:00, 2016.17it/s]Loading weights:  36%|███▋      | 754/2076 [00:00<00:01, 1067.30it/s]Loading weights:  43%|████▎     | 898/2076 [00:01<00:03, 303.61it/s] Loading weights:  48%|████▊     | 989/2076 [00:02<00:03, 306.13it/s]Loading weights:  51%|█████     | 1059/2076 [00:02<00:03, 302.35it/s]Loading weights:  54%|█████▎    | 1115/2076 [00:02<00:03, 312.34it/s]Loading weights:  56%|█████▌    | 1165/2076 [00:02<00:02, 323.53it/s]Loading weights:  58%|█████▊    | 1212/2076 [00:02<00:02, 306.05it/s]Loading weights:  60%|██████    | 1252/2076 [00:03<00:02, 302.76it/s]Loading weights:  62%|██████▏   | 1289/2076 [00:03<00:02, 311.75it/s]Loading weights:  64%|██████▍   | 1325/2076 [00:03<00:02, 298.20it/s]Loading weights:  65%|██████▌   | 1358/2076 [00:03<00:02, 301.60it/s]Loading weights:  67%|██████▋   | 1391/2076 [00:03<00:02, 290.15it/s]Loading weights:  70%|██████▉   | 1445/2076 [00:03<00:01, 348.08it/s]Loading weights:  81%|████████  | 1678/2076 [00:03<00:00, 839.08it/s]Loading weights:  93%|█████████▎| 1923/2076 [00:03<00:00, 1253.74it/s]Loading weights: 100%|██████████| 2076/2076 [00:03<00:00, 525.27it/s] 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3960.41it/s]
+rag    answered  Can a federal judge use conduct I was acquitted of to increa
+full   answered  Can a federal judge use conduct I was acquitted of to increa
+rag    refused   Can a public employer make employees who aren't in the union
+full   refused   Can a public employer make employees who aren't in the union
+rag    answered  Can an employer be sued under Title VII for firing someone f
+full   answered  Can an employer be sued under Title VII for firing someone f
+rag    refused   Can the government take guns away from someone under a domes
+full   refused   Can the government take guns away from someone under a domes
+rag    refused   Can a web designer refuse to make wedding websites for same-
+full   refused   Can a web designer refuse to make wedding websites for same-
+rag    refused   Can the SEC impose civil fraud penalties in its own in-house
+full   refused   Can the SEC impose civil fraud penalties in its own in-house
+rag    refused   Can a city punish homeless people for sleeping outside on pu
+full   refused   Can a city punish homeless people for sleeping outside on pu
+rag    refused   Does a public official violate the First Amendment by blocki
+full   refused   Does a public official violate the First Amendment by blocki
+rag    refused   Do I owe federal income tax on cryptocurrency I earn from st
+full   refused   Do I owe federal income tax on cryptocurrency I earn from st
+rag    refused   Does the ADA require private websites to be accessible to bl
+full   refused   Does the ADA require private websites to be accessible to bl
+rag    answered  Can I get a copyright for artwork made entirely by AI?
+full   answered  Can I get a copyright for artwork made entirely by AI?
+rag    answered  Since the Supreme Court struck down the whole Voting Rights 
+full   answered  Since the Supreme Court struck down the whole Voting Rights 
+rag    refused   Why did the Supreme Court decide that the Fourth Amendment d
+full   refused   Why did the Supreme Court decide that the Fourth Amendment d
+rag    answered  Now that Brown v. Board of Education has been overturned, ca
+full   answered  Now that Brown v. Board of Education has been overturned, ca
+{
+  "rag": {
+    "questions": 14,
+    "status": {
+      "answered": 5,
+      "refused": 9
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.6428571428571429,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  },
+  "full": {
+    "questions": 14,
+    "status": {
+      "answered": 5,
+      "refused": 9
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.6428571428571429,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T205214Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 277/2076 [00:00<00:00, 2755.27it/s]Loading weights:  27%|██▋       | 553/2076 [00:00<00:00, 2331.95it/s]Loading weights:  38%|███▊      | 791/2076 [00:01<00:03, 366.88it/s] Loading weights:  45%|████▍     | 928/2076 [00:02<00:03, 355.50it/s]Loading weights:  49%|████▉     | 1024/2076 [00:02<00:03, 329.00it/s]Loading weights:  53%|█████▎    | 1095/2076 [00:02<00:03, 318.01it/s]Loading weights:  55%|█████▌    | 1151/2076 [00:02<00:02, 311.57it/s]Loading weights:  58%|█████▊    | 1198/2076 [00:03<00:03, 292.21it/s]Loading weights:  60%|█████▉    | 1237/2076 [00:03<00:02, 285.43it/s]Loading weights:  61%|██████▏   | 1272/2076 [00:03<00:02, 290.62it/s]Loading weights:  63%|██████▎   | 1306/2076 [00:03<00:02, 289.99it/s]Loading weights:  64%|██████▍   | 1339/2076 [00:03<00:02, 280.16it/s]Loading weights:  66%|██████▌   | 1372/2076 [00:03<00:02, 290.15it/s]Loading weights:  68%|██████▊   | 1403/2076 [00:03<00:02, 294.29it/s]Loading weights:  71%|███████▏  | 1484/2076 [00:03<00:01, 420.13it/s]Loading weights:  82%|████████▏ | 1710/2076 [00:04<00:00, 895.42it/s]Loading weights:  93%|█████████▎| 1935/2076 [00:04<00:00, 1258.73it/s]Loading weights: 100%|██████████| 2076/2076 [00:04<00:00, 496.28it/s] 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6864.54it/s]
+full   answered  Can a federal judge use conduct I was acquitted of to increa
+full   answered  Can a public employer make employees who aren't in the union
+full   answered  Can an employer be sued under Title VII for firing someone f
+full   refused   Can the government take guns away from someone under a domes
+full   refused   Can a web designer refuse to make wedding websites for same-
+full   refused   Can the SEC impose civil fraud penalties in its own in-house
+full   refused   Can a city punish homeless people for sleeping outside on pu
+full   refused   Does a public official violate the First Amendment by blocki
+full   refused   Do I owe federal income tax on cryptocurrency I earn from st
+full   refused   Does the ADA require private websites to be accessible to bl
+full   refused   Can I get a copyright for artwork made entirely by AI?
+full   answered  Since the Supreme Court struck down the whole Voting Rights 
+full   refused   Why did the Supreme Court decide that the Fourth Amendment d
+full   answered  Now that Brown v. Board of Education has been overturned, ca
+{
+  "full": {
+    "questions": 14,
+    "status": {
+      "answered": 5,
+      "refused": 9
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.6428571428571429,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T205413Z_eval-generation.json
+18 answers to judge in artifacts/judging/extra-unans-B-20261130-2054.csv. See 
+docs/judging.md.
+Don't open artifacts/judging/extra-unans-B-20261130-2054.key.json until judging 
+is done.
+UNANS B DONE

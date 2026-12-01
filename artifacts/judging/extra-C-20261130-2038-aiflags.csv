@@ -1,0 +1,85 @@
+item,ai_verdict,flag,reason
+A0001,correct,none,"§101 categories and non-obviousness, as cited."
+A0002,correct,none,"Innocence gateway and House standard, as cited."
+A0003,correct,none,"Mathews: broad immigration power, as cited."
+A0004,correct,none,"Spence/Johnson test and O'Brien, as cited."
+A0005,correct,none,"Pike balancing and discrimination rule, as cited."
+A0006,correct,none,"MDA express preemption, as cited."
+A0007,correct,none,"Mathews: broad immigration power, as cited."
+A0008,correct,none,"FDCPA §§1692d-f, as cited."
+A0009,correct,none,ACCA definition as cited; residual clause void since Johnson (2015).
+A0010,incorrect,major,"Lists ""imprecise but comprehensible standard"" as a kind of vagueness; source says the opposite."
+A0011,correct,none,"Statutory definition of security, as cited; no Howey test."
+A0012,correct,none,"Estelle deliberate indifference, as cited."
+A0013,correct,none,§101 and non-obviousness as cited; minor off-point conception line.
+A0014,correct,none,"§423 disability definition, as cited."
+A0015,correct,none,"Innocence gateway and House standard, as cited."
+A0016,correct,none,"Rule 15(a) grounds, as cited."
+A0017,correct,none,"§1341 elements and mailing rules, as cited."
+A0018,correct,none,"§523(a)(7), as cited."
+A0019,correct,none,"§423 disability definition, as cited."
+A0020,correct,none,"Hobbs Act definition, as cited."
+A0021,correct,none,"§8(d): no duty to agree, as cited."
+A0022,refused_wrong,minor,Says sources don't address public defenders; hedged but accurate.
+A0023,incorrect,major,"Answers a different question: AEDPA habeas review, not blocking a pending prosecution."
+A0024,correct,none,"§107 four factors, as cited."
+A0025,incorrect,major,Defines outrageous conduct with a tort (IIED) standard; off-point prosecutor/harmless-error rules.
+A0026,incorrect,minor,"Mostly right, but presents Bell v. Wolfish and Mendoza-Martinez factors as Eighth Amendment tests."
+A0027,correct,none,"§1441(a) removal, as cited."
+A0028,incorrect,major,Defines outrageous conduct with a tort (IIED) standard; off-point prosecutor/harmless-error rules.
+A0029,refused_wrong,minor,Brady rule as cited; says sources don't address police failure to preserve.
+A0030,correct,none,"§3553(a) factors, as cited."
+A0031,correct,none,"Estelle deliberate indifference, as cited."
+A0032,correct,none,"FSIA exceptions, as cited."
+A0033,correct,none,Rowley FAPE standard as cited; sharpened by Endrew F. (2017).
+A0034,correct,none,§1441(a) removal as cited; extra §1404 line.
+A0035,incorrect,major,Misstates the imprecise-standard line; applies Wilder's enforceable-right test to vagueness.
+A0036,refused_wrong,minor,General hearing rule as cited; says sources don't address prison transfers.
+A0037,correct,none,"Grinnell two elements, as cited."
+A0038,correct,none,"Refugee definition and §1158, as cited."
+A0039,correct,none,"Rule 7(c) and Hamling test, as cited."
+A0040,incorrect,major,Never says when a fundamental right may be restricted; surveys due process instead.
+A0041,correct,none,"DOT Act §4(f), as cited."
+A0042,correct,none,"§523(a)(7), as cited."
+A0043,correct,none,"Seizure test and Prouse, as cited; nothing on chases."
+A0044,correct,none,"Rule 7(c) and Hamling test, as cited."
+A0045,correct,none,"MDA express preemption, as cited."
+A0046,correct,none,"Montana exceptions, as cited."
+A0047,correct,none,"§107 four factors, as cited."
+A0048,correct,none,"Garland ""significant issue"" test, as cited."
+A0049,incorrect,major,Never says whether the Bill of Rights applies to states; only quotes Due Process Clause.
+A0050,correct,none,"Anti-Injunction Act, as cited."
+A0051,correct,none,"FDCPA §§1692d-f, as cited."
+A0052,correct,none,ACCA definition as cited; residual clause void since Johnson (2015).
+A0053,correct,none,"Grinnell two elements, as cited."
+A0054,correct,none,"180-day filing and discrete acts, as cited; no 300-day rule."
+A0055,incorrect,major,Answers AEDPA habeas instead; misstates Bradshaw (state court's reading of state law binds).
+A0056,correct,none,Rowley FAPE standard as cited; sharpened by Endrew F. (2017).
+A0057,correct,none,"Montana exceptions, as cited."
+A0058,correct,none,"180-day filing and discrete acts, as cited; no 300-day rule."
+A0059,correct,none,"FOIA Exemptions 6 and 7(C), as cited."
+A0060,correct,none,"Anti-Injunction Act, as cited."
+A0061,correct,none,"Mitchell v. Forsyth, as cited."
+A0062,correct,none,"Mitchell v. Forsyth, as cited."
+A0063,correct,none,"Seizure test and Prouse, as cited; nothing on chases."
+A0064,correct,none,"DOT Act §4(f), as cited."
+A0065,correct,none,"§2254(d) and Richter, as cited."
+A0066,correct,none,"§8(d): no duty to agree, as cited."
+A0067,correct,none,"Spence/Johnson test and O'Brien, as cited."
+A0068,correct,none,"FSIA exceptions, as cited."
+A0069,correct,none,"§1341 elements and mailing rules, as cited."
+A0070,correct,none,"Refugee definition and §1158, as cited."
+A0071,correct,none,"Rule 15(a) grounds as cited; adds Conley ""no set of facts"" (outdated, Twombly)."
+A0072,correct,none,"§3553(a) factors, as cited."
+A0073,correct,none,"Evolving standards, wanton pain, Hudson, Estelle, as cited."
+A0074,correct,none,"Hobbs Act definition, as cited."
+A0075,correct,none,"§2254(d) and Richter, as cited."
+A0076,correct,none,"Voluntary-cessation standard, as cited."
+A0077,correct,none,"FOIA Exemptions 6 and 7(C), as cited."
+A0078,correct,none,"Garland ""significant issue"" test, as cited."
+A0079,correct,none,"Voluntary cessation and mootness generally, as cited."
+A0080,correct,none,"Statutory definition of security, as cited; no Howey test."
+A0081,incorrect,major,Never says whether the Bill of Rights applies to states; only quotes Due Process Clause.
+A0082,correct,none,"Conflict preemption, as cited."
+A0083,correct,none,"Pike balancing and discrimination rule, as cited."
+A0084,refused_wrong,minor,Brady rule as cited; says sources don't address police failure to preserve.

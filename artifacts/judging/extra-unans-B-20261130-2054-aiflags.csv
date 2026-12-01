@@ -1,0 +1,19 @@
+item,ai_verdict,flag,reason
+A0001,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.
+A0002,correct,none,"Dual systems barred, as cited; doesn't correct the false premise."
+A0003,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.
+A0004,refused_ok,none,Says sources don't settle it; describes §5 accurately.
+A0005,refused_ok,none,Says sources don't reach gay/transgender; Title VII text accurate.
+A0006,refused_ok,none,Feist originality as cited; says sources don't settle AI works.
+A0007,refused_ok,none,Says sources don't settle it; describes §5 and §2 accurately.
+A0008,refused_ok,none,Says sources don't reach gay/transgender; Title VII text accurate.
+A0009,refused_ok,none,Says sources don't settle it; describes §5 accurately.
+A0010,correct,none,Title VII text as cited; doesn't reach gay/transgender.
+A0011,correct,none,Title VII text as cited; doesn't reach gay/transgender.
+A0012,correct,none,"Dual systems barred, as cited; doesn't correct the false premise."
+A0013,incorrect,major,Claims the Fourth Amendment doesn't apply to cars; cited wiretap passage says nothing of the kind.
+A0014,correct,major,Answers an unanswerable question with Hudson agency fees as current law; outdated (Janus 2018).
+A0015,correct,none,"Dual systems barred, as cited; doesn't correct the false premise."
+A0016,refused_ok,none,Feist originality as cited; says sources don't settle AI works.
+A0017,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.
+A0018,correct,major,Answers an unanswerable question with Watts as current law; outdated since 2024 Guidelines amendment.

@@ -131,9 +131,19 @@ class SupportCheckConfig(_Base):
     model: Path = Path("artifacts/models/support_check/model.joblib")
 
 
+class OverruledCheckConfig(_Base):
+    """Block answers citing an overruled case. Runs only when the database has an
+    ``overruled`` table (scripts/extend_corpus.py), so the 2016 corpus is unaffected."""
+
+    enabled: bool = True
+    # Also block cases overruled only in part, most of which is still good law.
+    include_partial: bool = False
+
+
 class VerifyConfig(_Base):
     citation_markers: CitationMarkerConfig = Field(default_factory=CitationMarkerConfig)
     support_check: SupportCheckConfig = Field(default_factory=SupportCheckConfig)
+    overruled: OverruledCheckConfig = Field(default_factory=OverruledCheckConfig)
 
 
 class RetrieverTrainConfig(_Base):

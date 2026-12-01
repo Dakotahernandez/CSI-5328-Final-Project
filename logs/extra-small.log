@@ -1,0 +1,278 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:01<00:01,  1.23s/it]Fetching 2 files: 100%|██████████| 2/2 [00:03<00:00,  1.98s/it]Fetching 2 files: 100%|██████████| 2/2 [00:03<00:00,  1.86s/it]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   1%|          | 2/311 [00:00<00:21, 14.05it/s]Loading weights:  16%|█▌        | 49/311 [00:00<00:01, 241.41it/s]Loading weights:  30%|██▉       | 92/311 [00:00<00:00, 319.48it/s]Loading weights:  41%|████      | 127/311 [00:00<00:00, 328.51it/s]Loading weights:  54%|█████▍    | 169/311 [00:00<00:00, 354.81it/s]Loading weights:  69%|██████▉   | 214/311 [00:00<00:00, 384.33it/s]Loading weights:  83%|████████▎ | 259/311 [00:00<00:00, 402.59it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 365.71it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6312.48it/s]
+full   answered  How long do I have to file a job discrimination charge with 
+full   answered  Can a defendant move a lawsuit from state court to federal c
+full   answered  What does a criminal indictment have to include to be valid?
+full   answered  When does a federal law override a state law that conflicts 
+full   answered  How do courts decide what counts as cruel and unusual punish
+full   answered  Can an Indian tribe regulate what non-Indians do on land the
+full   answered  How does a court decide whether copying a copyrighted work i
+full   answered  Does a prisoner have a due process right to a hearing before
+full   answered  What counts as a disability for Social Security disability b
+full   refused   Is the death penalty always unconstitutional?
+full   refused   Can a federal court stop a lawsuit that is going on in state
+full   answered  Can a federal court block a state criminal prosecution again
+full   answered  When can a federal court overturn a state court's decision i
+full   answered  What counts as extortion under federal law?
+full   answered  Can the government refuse a FOIA request to protect someone'
+full   refused   Can a state law that burdens interstate commerce still be up
+full   answered  Can strong evidence of innocence let a prisoner raise claims
+full   answered  When can the government restrict a fundamental right?
+full   answered  Who counts as a prevailing party entitled to attorney's fees
+full   answered  What level of education must public schools give children wi
+full   answered  Can a workplace harassment claim include incidents from befo
+full   answered  What does federal law forbid debt collectors from doing?
+full   answered  What kinds of inventions can be patented?
+full   answered  What counts as a violent felony under the Armed Career Crimi
+full   answered  When does a police roadblock or chase count as a seizure?
+full   refused   Can I sue a foreign country in a U.S. court?
+full   answered  Can a state impose its own safety requirements on a medical 
+full   answered  Does the Federal Arbitration Act cover employment contracts?
+full   refused   Does the duty to bargain in good faith force a company to ag
+full   answered  When is a law too vague to be enforced?
+full   answered  Who qualifies as a refugee to get asylum in the United State
+full   refused   Can a prison force an inmate to take antipsychotic drugs?
+full   answered  Does a case become moot if the defendant stops what it was d
+full   answered  Do new rules of criminal procedure apply to convictions that
+full   refused   What does the government have to prove for mail fraud?
+full   answered  When does conduct count as speech protected by the First Ame
+full   refused   What makes an investment a security under federal securities
+full   blocked   When does poor medical care in prison violate the Constituti
+full   answered  When can a court refuse to let a party amend its complaint?
+full   refused   What does it take to prove illegal monopolization under the 
+full   refused   Do the protections in the Bill of Rights apply to state gove
+full   answered  Can I sue my public defender under section 1983?
+full   answered  Can back pay in a discrimination case be reduced by money I 
+full   refused   Can a government official immediately appeal a denial of qua
+full   answered  Can a federal highway be built through a public park?
+full   answered  How much power does Congress have over who can immigrate to 
+full   blocked   Can a conviction be thrown out because the police conduct wa
+full   answered  Does it violate due process if the police fail to preserve e
+full   answered  Can criminal fines be wiped out in bankruptcy?
+full   blocked   What must a federal judge consider when choosing a sentence?
+{
+  "full": {
+    "questions": 50,
+    "status": {
+      "answered": 36,
+      "refused": 11,
+      "blocked": 3
+    },
+    "answered_when_answerable": 0.72,
+    "declined_when_unanswerable": null,
+    "unsupported_citation_rate_written": 0.004366812227074236,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": 1.0,
+    "relevant_case_retrieved": 0.76
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T200901Z_eval-generation.json
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   1%|          | 2/311 [00:00<00:21, 14.21it/s]Loading weights:  19%|█▉        | 60/311 [00:00<00:00, 282.78it/s]Loading weights:  37%|███▋      | 115/311 [00:00<00:00, 381.07it/s]Loading weights:  54%|█████▍    | 169/311 [00:00<00:00, 430.18it/s]Loading weights:  69%|██████▉   | 214/311 [00:00<00:00, 436.66it/s]Loading weights:  83%|████████▎ | 259/311 [00:00<00:00, 426.17it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 402.97it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9673.82it/s]
+full   answered  How long do I have to file a job discrimination charge with 
+full   answered  Can a defendant move a lawsuit from state court to federal c
+full   answered  What does a criminal indictment have to include to be valid?
+full   answered  When does a federal law override a state law that conflicts 
+full   answered  How do courts decide what counts as cruel and unusual punish
+full   answered  Can an Indian tribe regulate what non-Indians do on land the
+full   answered  How does a court decide whether copying a copyrighted work i
+full   answered  Does a prisoner have a due process right to a hearing before
+full   answered  What counts as a disability for Social Security disability b
+full   answered  Is the death penalty always unconstitutional?
+full   answered  Can a federal court stop a lawsuit that is going on in state
+full   answered  Can a federal court block a state criminal prosecution again
+full   answered  When can a federal court overturn a state court's decision i
+full   answered  What counts as extortion under federal law?
+full   answered  Can the government refuse a FOIA request to protect someone'
+full   answered  Can a state law that burdens interstate commerce still be up
+full   answered  Can strong evidence of innocence let a prisoner raise claims
+full   answered  When can the government restrict a fundamental right?
+full   answered  Who counts as a prevailing party entitled to attorney's fees
+full   answered  What level of education must public schools give children wi
+full   answered  Can a workplace harassment claim include incidents from befo
+full   answered  What does federal law forbid debt collectors from doing?
+full   answered  What kinds of inventions can be patented?
+full   answered  What counts as a violent felony under the Armed Career Crimi
+full   answered  When does a police roadblock or chase count as a seizure?
+full   blocked   Can I sue a foreign country in a U.S. court?
+full   answered  Can a state impose its own safety requirements on a medical 
+full   answered  Does the Federal Arbitration Act cover employment contracts?
+full   answered  Does the duty to bargain in good faith force a company to ag
+full   answered  When is a law too vague to be enforced?
+full   answered  Who qualifies as a refugee to get asylum in the United State
+full   refused   Can a prison force an inmate to take antipsychotic drugs?
+full   blocked   Does a case become moot if the defendant stops what it was d
+full   answered  Do new rules of criminal procedure apply to convictions that
+full   answered  What does the government have to prove for mail fraud?
+full   answered  When does conduct count as speech protected by the First Ame
+full   answered  What makes an investment a security under federal securities
+full   answered  When does poor medical care in prison violate the Constituti
+full   answered  When can a court refuse to let a party amend its complaint?
+full   answered  What does it take to prove illegal monopolization under the 
+full   answered  Do the protections in the Bill of Rights apply to state gove
+full   answered  Can I sue my public defender under section 1983?
+full   answered  Can back pay in a discrimination case be reduced by money I 
+full   answered  Can a government official immediately appeal a denial of qua
+full   answered  Can a federal highway be built through a public park?
+full   answered  How much power does Congress have over who can immigrate to 
+full   answered  Can a conviction be thrown out because the police conduct wa
+full   answered  Does it violate due process if the police fail to preserve e
+full   answered  Can criminal fines be wiped out in bankruptcy?
+full   answered  What must a federal judge consider when choosing a sentence?
+{
+  "full": {
+    "questions": 50,
+    "status": {
+      "answered": 47,
+      "blocked": 2,
+      "refused": 1
+    },
+    "answered_when_answerable": 0.94,
+    "declined_when_unanswerable": null,
+    "unsupported_citation_rate_written": 0.3786848072562358,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": 0.76
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T201634Z_eval-generation.json
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   1%|          | 2/311 [00:00<00:27, 11.14it/s]Loading weights:  20%|█▉        | 62/311 [00:00<00:00, 272.06it/s]Loading weights:  41%|████      | 126/311 [00:00<00:00, 410.73it/s]Loading weights:  60%|██████    | 188/311 [00:00<00:00, 482.78it/s]Loading weights:  80%|███████▉  | 248/311 [00:00<00:00, 520.67it/s]Loading weights:  98%|█████████▊| 304/311 [00:00<00:00, 529.55it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 449.80it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5743.88it/s]
+full   answered  How long do I have to file a job discrimination charge with 
+full   answered  Can a defendant move a lawsuit from state court to federal c
+full   answered  What does a criminal indictment have to include to be valid?
+full   answered  When does a federal law override a state law that conflicts 
+full   blocked   How do courts decide what counts as cruel and unusual punish
+full   answered  Can an Indian tribe regulate what non-Indians do on land the
+full   answered  How does a court decide whether copying a copyrighted work i
+full   answered  Does a prisoner have a due process right to a hearing before
+full   answered  What counts as a disability for Social Security disability b
+full   refused   Is the death penalty always unconstitutional?
+full   answered  Can a federal court stop a lawsuit that is going on in state
+full   answered  Can a federal court block a state criminal prosecution again
+full   answered  When can a federal court overturn a state court's decision i
+full   answered  What counts as extortion under federal law?
+full   answered  Can the government refuse a FOIA request to protect someone'
+full   answered  Can a state law that burdens interstate commerce still be up
+full   blocked   Can strong evidence of innocence let a prisoner raise claims
+full   answered  When can the government restrict a fundamental right?
+full   answered  Who counts as a prevailing party entitled to attorney's fees
+full   answered  What level of education must public schools give children wi
+full   answered  Can a workplace harassment claim include incidents from befo
+full   answered  What does federal law forbid debt collectors from doing?
+full   answered  What kinds of inventions can be patented?
+full   answered  What counts as a violent felony under the Armed Career Crimi
+full   answered  When does a police roadblock or chase count as a seizure?
+full   answered  Can I sue a foreign country in a U.S. court?
+full   answered  Can a state impose its own safety requirements on a medical 
+full   answered  Does the Federal Arbitration Act cover employment contracts?
+full   answered  Does the duty to bargain in good faith force a company to ag
+full   answered  When is a law too vague to be enforced?
+full   answered  Who qualifies as a refugee to get asylum in the United State
+full   answered  Can a prison force an inmate to take antipsychotic drugs?
+full   answered  Does a case become moot if the defendant stops what it was d
+full   answered  Do new rules of criminal procedure apply to convictions that
+full   answered  What does the government have to prove for mail fraud?
+full   answered  When does conduct count as speech protected by the First Ame
+full   blocked   What makes an investment a security under federal securities
+full   answered  When does poor medical care in prison violate the Constituti
+full   answered  When can a court refuse to let a party amend its complaint?
+full   answered  What does it take to prove illegal monopolization under the 
+full   answered  Do the protections in the Bill of Rights apply to state gove
+full   answered  Can I sue my public defender under section 1983?
+full   answered  Can back pay in a discrimination case be reduced by money I 
+full   answered  Can a government official immediately appeal a denial of qua
+full   answered  Can a federal highway be built through a public park?
+full   answered  How much power does Congress have over who can immigrate to 
+full   answered  Can a conviction be thrown out because the police conduct wa
+full   answered  Does it violate due process if the police fail to preserve e
+full   answered  Can criminal fines be wiped out in bankruptcy?
+full   answered  What must a federal judge consider when choosing a sentence?
+{
+  "full": {
+    "questions": 50,
+    "status": {
+      "answered": 46,
+      "blocked": 3,
+      "refused": 1
+    },
+    "answered_when_answerable": 0.92,
+    "declined_when_unanswerable": null,
+    "unsupported_citation_rate_written": 0.003257328990228013,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": 0.92
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T202410Z_eval-generation.json
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<00:53,  5.83it/s]Loading weights:  17%|█▋        | 54/311 [00:00<00:01, 243.40it/s]Loading weights:  34%|███▍      | 106/311 [00:00<00:00, 351.33it/s]Loading weights:  51%|█████     | 158/311 [00:00<00:00, 409.46it/s]Loading weights:  65%|██████▌   | 203/311 [00:00<00:00, 415.02it/s]Loading weights:  81%|████████  | 252/311 [00:00<00:00, 436.76it/s]Loading weights:  96%|█████████▋| 300/311 [00:00<00:00, 445.65it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 388.58it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5318.01it/s]
+full   refused   Can police stop and pat me down on the street without a warr
+full   answered  When can police search a car without a warrant?
+full   answered  Do police have to tell me my rights before questioning me af
+full   answered  Can evidence from an illegal search be used against me at tr
+full   answered  Can a statement from someone who won't testify be used again
+full   answered  What does a lawyer have to do badly before a conviction is t
+full   answered  Does the prosecution have to share evidence that could help 
+full   answered  Can a prosecutor strike jurors because of their race?
+full   answered  If a judge makes a mistake during a criminal trial, does the
+full   answered  How much does a plaintiff have to say in a complaint to avoi
+full   answered  Can a state be sued in federal court by its own citizens?
+full   answered  How does someone prove their employer discriminated against 
+full   answered  When does workplace harassment become illegal?
+full   answered  How does a court decide if a law treating people differently
+full   answered  When does a government regulation count as taking private pr
+full   answered  Can Congress regulate activity that happens inside just one 
+full   answered  Do federal courts apply state law in lawsuits between people
+full   answered  What do you need to show to bring a class action?
+full   answered  What does an investor have to prove to win a securities frau
+full   answered  When is an invention too obvious to get a patent?
+full   answered  Do prisoners have to use state courts before asking a federa
+full   answered  Is a search legal if the person agrees to it?
+full   answered  Should courts defer to a federal agency's reading of a statu
+full   answered  How much evidence is enough to uphold a criminal conviction 
+full   answered  Can a public employee be fired for speaking out about a publ
+full   answered  Can students be punished for political speech at school?
+full   refused   What is the statute of limitations for medical malpractice i
+full   refused   How much child support will I have to pay in California?
+full   refused   Can I get my security deposit back in New York if I break my
+full   refused   How do I register a car I bought in Florida?
+full   refused   What are the divorce laws in Germany?
+full   refused   What is the speed limit on a residential street in Illinois?
+full   refused   How long does it take to get a U.S. passport?
+full   refused   Can I make a will without a lawyer in Pennsylvania?
+{
+  "full": {
+    "questions": 34,
+    "status": {
+      "refused": 9,
+      "answered": 25
+    },
+    "answered_when_answerable": 0.9615384615384616,
+    "declined_when_unanswerable": 1.0,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": 0.9230769230769231
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T202847Z_eval-generation.json
+Sheet runs: artifacts/runs/20261130T200901Z_eval-generation.json
+artifacts/runs/20261130T201634Z_eval-generation.json
+artifacts/runs/20261130T202410Z_eval-generation.json
+artifacts/runs/20261130T202847Z_eval-generation.json
+154 answers to judge in artifacts/judging/extra-small-20261130-2028.csv. See 
+docs/judging.md.
+Don't open artifacts/judging/extra-small-20261130-2028.key.json until judging is
+done.
+EXTRA SMALL DONE

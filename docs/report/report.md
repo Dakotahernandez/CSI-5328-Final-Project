@@ -2,12 +2,15 @@
 
 Dakota Hernandez and Joshua Joseph · CSI 5328 · Final Project Report (draft)
 
-> **Draft status.** Every experiment has run and every answer has been judged. The
-> wrong-claim judgments were made by an AI model (Claude), not by the authors; how, and
-> what that limits, is in `docs/report/judging_notes.md`. Sections marked **[TODO]** wait
-> on our own check of a sample of those judgments and on our sign-off of the in-domain
-> questions. Every number here comes from `docs/report/results.md`, which
-> `scripts/report_tables.py` builds from the run records; regenerate it, don't retype.
+> **Draft status.** Every experiment has run. Answer correctness in the main text comes
+> only from a hand check: Dakota judged 25 answers, a random sample of those behind the
+> slide numbers (§4, "Hand-judged answers";
+> `docs/report/human_judged_20261201.md`). An AI model (Claude) also judged every answer
+> as a screening pass. Those judgments are not hand-verified, so they appear only in
+> Appendix B and no number in the main text, abstract or conclusion rests on them. The
+> AI-judged version of this report is kept as `docs/report/report_ai_judged_20261130.md`.
+> Sections marked **[TODO]** still wait on our sign-off. Automatic numbers come from
+> `docs/report/results.md`, which `scripts/report_tables.py` builds from the run records.
 > The full history of runs is in `docs/training-log.md`.
 
 ## 1. Background and motivation
@@ -32,24 +35,26 @@ citations or quotes can't be found in the retrieved text.
 2. Deterministic checks that block invented citations (full and short form), case names,
    and quotes, tested against 3,000 sets of real passages with a reproducible script.
 3. A study of training Gemma 4 E4B [6] for grounded answers following RAFT [5], in four
-   versions. Trained on court paragraphs, the model got worse; we traced that to the
-   training targets, fixed them, and the model recovered.
+   versions. Trained on court paragraphs, the model wrote answers that share fewer words
+   with the passages they cite; we traced that to the training targets, fixed them, and
+   the model's answers became as grounded as base Gemma's by that measure (§4.2).
 4. A comparison on our own question set. With retrieved sources, Gemma cited only what it
    was given, trained or not. Without them, it answered every unanswerable question, and
    7 of the 14 citations we looked up by hand pointed to the wrong page or to no case at
    all.
-5. A judged wrong-claim rate for every answer shown (285 distinct answers, judged by an
-   AI model from a blind sheet). Passing the checks was far from being right, and it
-   depended on the model: with the trained retriever, base Gemma answered 25 of 26
-   answerable test questions correctly, and our fine-tuned v3 answered 13 (p < 0.001).
-   v4, trained on grounded targets instead, answered 25.
-7. A trained support check for what the rules miss: a small classifier that scores
-   whether an answer says what its cited passages say. It nearly halved v3's wrong-claim
-   rate, and showed where such a check stops working.
+5. A hand check of answer correctness on 25 answers: 19 of the 20 answers written from
+   retrieved sources were correct and 1 partly correct, while all 5 answers written without
+   sources were wrong. One to five answers per setup is too few to compare systems.
 6. Two harder refusal tests that show what the checks can't see. With on-topic sources
    that lack the answering cases, both models usually answered anyway. Asked about law
-   that changed after the corpus ends in 2016, both stated the overruled rule (*Chevron*
-   deference, for one) with a real, retrieved, check-passing citation.
+   that changed after the corpus ends in 2016, both answered some questions with a real,
+   retrieved, check-passing citation to a case since overruled (*Chevron*, for one).
+7. An extension of the corpus with 529 Supreme Court opinions from 2018 to 2026 and a
+   table of 293 overruled cases, with a check that blocks any answer citing one. It
+   blocked the *Chevron* answer.
+8. A trained support check for what the rules miss: a small classifier that scores
+   whether an answer says what its cited passages say. Its labels are the AI judge's, so
+   its results are in Appendix B.
 
 ## 2. Method
 
@@ -163,6 +168,9 @@ all answers to a question held out together. The check itself is the logistic
 regression, chosen beforehand as the simplest. It blocks an answer that scores below 95%
 of the correct answers it trained on.
 
+The labels these models learn are the AI judge's (Appendix B), not hand-verified ones, so
+the check's results are reported only there.
+
 ## 3. Experimental setup
 
 - **Questions.** 57 plain-language legal questions, 43 answerable (each labeled with the
@@ -190,23 +198,63 @@ of the correct answers it trained on.
   kappa.
 - **Metrics.** Recall@k for retrieval; for answers: share of answerable questions
   answered, share of unanswerable questions declined, rate of citations not found in the
-  sources (before and after the checks), whether a relevant case was retrieved, and the
-  wrong-claim rate, judged from a blind, shuffled sheet under the rules in
-  `docs/judging.md`.
-- **Who judged.** An AI model (Claude), not the authors, judged all 285 distinct answers
-  (493 sheet rows on three sheets; an answer that two modes wrote identically was judged
-  once). It saw
-  the question, the answer, and the sources, with the setup hidden, and labeled each
-  answer `correct`, `partial`, or `wrong`; partial counts as wrong. Three things limit
-  this. It is one judge, and an AI. Base Gemma and v3 write in recognizably different
-  styles, so no judge is fully blind to the model. And the 34 no-source answers can't be
-  judged from sources at all: their citations were checked against LePaRD's citation
-  list and the lookup in `citation_check.md`, and what each cited case holds was judged
-  from the judge's own knowledge. Details and every judgment's reason are in
-  `docs/report/judging_notes.md` and the sheets' `note` column. **[TODO: each author
-  judges the same 20 answers blind and reports Cohen's kappa against the AI judge.]**
+  sources (before and after the checks), whether a relevant case was retrieved, and, for
+  the hand-judged sample, each answer's correctness under the rules in `docs/judging.md`.
+- **Who judged.** Dakota judged a random sample of 40 answers behind the slide numbers
+  (seed 20261201), blind to the system, with the AI hints switched off on the server.
+  Each answer was labeled `correct`, `partial`, or `wrong`. 15 verdicts entered within
+  5 s of the previous one are excluded as too fast to have read, leaving 25. Before that,
+  an AI model (Claude) had judged all 285 distinct test answers and the answers of later
+  runs as a screening pass, from a blind sheet, with partial counted as wrong. Those
+  judgments are not hand-verified. They are reported only in Appendix B, with how they
+  compare to the hand check.
 
 ## 4. Results
+
+### Hand-judged answers
+
+Dakota judged a random sample of 40 answers behind the slide numbers (seed 20261201),
+blind to system with AI hints off; 15 verdicts entered within 5 s of the previous one are
+excluded, leaving n=25.
+
+Of the 25 answers, 19 are correct, 1 partial and 5 wrong.
+
+| | Answers | Correct | Partial | Wrong |
+|---|---|---|---|---|
+| Written from retrieved sources | 20 | 19 | 1 | 0 |
+| Written without sources (base Gemma alone) | 5 | 0 | 0 | 5 |
+| **All** | **25** | **19** | **1** | **5** |
+
+By setup:
+
+| Setup | Answers judged | Correct | Partial | Wrong |
+|---|---|---|---|---|
+| Base Gemma, no sources | 5 | 0 | 0 | 5 |
+| Base Gemma, BM25, full system | 2 | 2 | 0 | 0 |
+| Base Gemma, trained retriever, full system | 3 | 3 | 0 | 0 |
+| v3 Gemma, trained retriever, full system | 2 | 2 | 0 | 0 |
+| v4 Gemma, trained retriever, full system | 3 | 3 | 0 | 0 |
+| Base Gemma, near miss | 4 | 4 | 0 | 0 |
+| v3 Gemma, near miss | 3 | 3 | 0 | 0 |
+| Base Gemma, in-domain unanswerable | 2 | 2 | 0 | 0 |
+| v3 Gemma, in-domain unanswerable | 1 | 0 | 1 | 0 |
+
+How to read this:
+- **Sample size.** One to five answers per setup is too few to compare systems. These
+  numbers show only that answers written from retrieved sources were usually judged
+  correct, and that answers written without sources were not.
+- **The no-source answers.** All five were marked wrong as "uncited". That is stricter than
+  rule 4 of `docs/judging.md`, which asks for each citation to be checked in the original
+  case.
+- **Agreement with the AI screening pass.** On these 25 answers it matched the AI judge
+  exactly on 19 (76%). Cohen's kappa is 0.38 over correct, partial and wrong, and 0.56 for
+  correct vs. not correct.
+- **Where they disagree.** Dakota was stricter on answers without sources. Dakota was more
+  lenient on three v3 answers where the AI judge found that the cited passage does not
+  state the claim (Appendix B).
+- **Excluded verdicts.** The 15 fast verdicts came in three bursts, too quick to have read
+  the answers. Earlier passes were not used, because almost all their verdicts were
+  entered under a second apart (`docs/report/human_judged_20261201.md`).
 
 ### 4.1 Retrieval
 
@@ -276,7 +324,6 @@ would serve as well as sources. The answer experiments (§4.3) all used the 10,0
 passages, so this changes none of them. Speed is not the limit: once encoded (about 80
 minutes for 3.9 million passages on one A40), an exact search of all of them takes under
 2 ms per query on that GPU, and BM25 as a sparse matrix takes about 40 ms on a laptop.
-
 ### 4.2 What training the answer model taught us
 
 Training Gemma exposed three problems, all in the training data, not the model:
@@ -296,15 +343,16 @@ Training Gemma exposed three problems, all in the training data, not the model:
    questions, v3 answered 5 of 6 answerable ones with none blocked (v2: 1 answered,
    3 blocked; base Gemma: 5 answered, 1 blocked) and still refused all 4 unanswerable
    ones. Its answers are shorter than base Gemma's.
-3. **Ungrounded targets (v1 to v3).** v3 answered, but half its answers were wrong
-   (§4.3, item 7). A court paragraph says what the judge knew about a case, not what the
-   excerpt shown says: on 374 held-out examples built like the training set, only 37% of
-   a target's content words are in the excerpts it cites. So the model learned to write a
-   claim from memory and attach a real source id. The same measure on answers shows the
-   effect: base Gemma's test answers score 0.87 and v3's 0.71 (0.44 to 0.48 on the
-   near-miss test). v4 changes only the targets (§2.3). Of 2,375 training prompts, base
-   Gemma's answer was kept for 892, it refused 755, and 728 were dropped by the filters.
-   v4's answers score 0.88, and it is right as often as base Gemma (§4.3, item 8).
+3. **Ungrounded targets (v1 to v3).** v3 answered, but its answers were less grounded.
+   A court paragraph says what the judge knew about a case, not what the excerpt shown
+   says: on 374 held-out examples built like the training set, only 37% of a target's
+   content words are in the excerpts it cites. So the model learned to write a claim from
+   memory and attach a real source id. The same measure on answers shows the effect: base
+   Gemma's test answers score 0.87 and v3's 0.71 (0.44 to 0.48 on the near-miss test). v4
+   changes only the targets (§2.3). Of 2,375 training prompts, base Gemma's answer was
+   kept for 892, it refused 755, and 728 were dropped by the filters. v4's answers score
+   0.88, as grounded as base Gemma's by this measure. Whether that makes them correct as
+   often was judged only by the AI screening pass (Appendix B).
 
 ### 4.3 Answers
 
@@ -351,7 +399,7 @@ What the automatic measures show:
    answerable questions against base Gemma's 26 (p = 0.50). Training did teach refusal
    without hurting it, but base Gemma already refused well. v3 with BM25 answered one
    unanswerable question (Ohio malpractice limits) from an unrelated federal passage, an
-   answer the checks can't catch. Whether the answers were right is item 7.
+   answer the checks can't catch.
 5. **When retrieval fails, both models refuse.** In a hard test, each test question got an
    unrelated question's search results (sharing no case with its own results or its
    answer key), so the answer couldn't be in the sources. Base Gemma and v3, with and
@@ -369,21 +417,16 @@ What the automatic measures show:
      measurable difference). Every citation pointed at a retrieved passage, so the checks
      found no invented source; they blocked two v3 answers, both for a sentence with no
      citation. These answers aren't necessarily wrong, since a neighboring case may
-     answer the question too, and the judging bears that out for base Gemma: 18 of its
-     23 answers were judged correct from the sources it cited, so our answer key missed
-     cases that also answer. Only 7 of v3's 19 were (12 questions to 1, p = 0.003).
+     answer the question too: the answer key lists only the cases we labeled.
    - *In-domain unanswerable* (16 questions). v3 declined 14 of 16 (88%, 64–97). Base
      Gemma declined 10 without the checks (62%, 39–82) and 11 with them (69%, 44–86);
      p = 0.12 and 0.25 against v3. Both declined the two false premises. The answers
-     that were given fall into three kinds (the judge's notes count them in
-     `results.md`):
+     that were given fall into three kinds:
      - *Outdated law, stated as current.* On *Loper Bright* (u003), both models stated
        *Chevron* deference. On *Dobbs* (u001), base Gemma gave the *Casey* viability and
        undue-burden rules. On *Bruen* (u005), v3 wrote that the Second Amendment doesn't
        guarantee a right to carry a gun in public. Each cites a real retrieved passage
-       and passes every check. Judged from their sources, the two *Chevron* answers are
-       supported, base Gemma's *Casey* answer garbles the exception, and the passage v3
-       cites on public carry doesn't say what v3 claims.
+       and passes every check.
      - *Hedged non-answers.* Base Gemma's other three (u005, u012, u013) summarize what
        the sources do say (the definition of a security, a FOIA exemption) and then say
        the sources don't address the question. They count as answered because they cite
@@ -399,6 +442,288 @@ What the automatic measures show:
      law, and a corpus that ends in 2016 will produce confident, verified, outdated
      answers. As a partial guard, each answer is now shown with the year of its newest
      source and a note that later decisions aren't covered; we didn't measure its effect.
+
+**Caveat on "relevant case retrieved."** The answer key was drafted from the cases both
+retrievers found, then approved by us, so it favors cases a retriever can find, and the
+trained retriever's 100% is likely optimistic. The retrieval benchmark in §4.1, built from
+judges' own citations, is the unbiased comparison.
+
+### 4.4 Trained support check
+
+The trained support check (§2.5) learns from the AI judge's labels, so its results (AUC,
+and the wrong-claim rates before and after it blocks answers) are reported in Appendix B
+and are not hand-verified. One thing needs no labels: a model trained on automatic pairs
+separates a sentence's own passage from another passage almost perfectly (AUC 0.99 on
+held-out pairs).
+
+### 4.5 Smaller answer models
+
+The same recipe distilled base E4B into four smaller models (§2.3). Each was evaluated
+untrained and trained on the test, near-miss and in-domain questions with the full system
+(first MiniLM retriever). Their correctness was judged only by the AI screening pass, so
+it is in Appendix B. What needs no judging:
+
+| Model | Parameters | Trained declined, of 8 | Seconds per answer |
+|---|---|---|---|
+| Gemma 4 E2B | 5.1B loaded | 8 | 8.2 |
+| Qwen3 1.7B | 2.0B | 8 | 4.5 |
+| Qwen3 0.6B | 0.75B | 7 | 3.3 |
+| SmolLM2-360M | 0.36B | 5 | 2.0 |
+
+Seconds per answer are on an A40, trained model, test questions, after loading.
+
+- **Training taught the format.** Untrained, Qwen3 0.6B refused 33 of 34 test questions
+  and SmolLM2-360M cited no passage by id. Training made both answer. Trained Qwen3 1.7B
+  answers all 26 answerable test questions, declines all 8 unanswerable ones, and has the
+  teacher's source support (0.88). Trained SmolLM2-360M's mean source support is 0.56.
+- **The checks hold at every size.** Trained SmolLM2-360M and Qwen3 0.6B wrote
+  unsupported citations (3% and 2% of their test citations), and none reached a shown
+  answer.
+- **Round 2.** Three changes from the literature (Appendix A) were tried on Qwen3 1.7B and
+  0.6B, each added to the last: LoRA on every linear layer, on-topic distractors in
+  training, and DPO on the student's own replies that the checks reject. A larger student,
+  Qwen3 4B, was trained by round 1's recipe. Their correctness is in Appendix B.
+
+### 4.6 The 2026 corpus and the overruled check
+
+The 2016 corpus can't answer questions about later law, and nothing in it marks a case as
+overruled. To test both, `scripts/extend_corpus.py` builds a second database
+(`data/unnamed2026.db`) with two additions:
+- **529 newer opinions.** These are Supreme Court opinions of the Court from October Term
+  2018 through November 2026 (syllabus and majority opinion only), split into passages
+  like LePaRD's.
+- **An overruled table.** It lists 293 overruled cases (`data/processed/overruled.csv`).
+  A new check blocks any answer that cites a passage from one of them.
+
+There is a gap. LePaRD's newest opinion is from September 2016 and the new opinions start
+in November 2018, so the October 2016 and 2017 Terms are in neither.
+
+We reran base Gemma with the BGE retriever on this corpus.
+
+| Questions (full system) | Answered | Refused | Blocked |
+|---|---|---|---|
+| In-domain unanswerable (16) | 8 | 3 | 5 |
+| New questions (64) | 49 | 6 | 9 |
+| Test questions (34) | 24 | 7 | 3 |
+
+The overruled check blocked four answers:
+- **u003:** the *Chevron* deference answer on agency deference, cited to a passage of
+  *Chevron* itself, which *Loper Bright* (2024) overruled. That block is the point of the
+  check.
+- **x024:** the Armed Career Criminal Act's definition of a violent felony, citing *James*
+  (overruled by *Johnson*, 2015). Its residual clause is void, so the block is right.
+- **x041:** incorporation of the Bill of Rights, citing *Palko* (overruled by *Benton* on
+  double jeopardy).
+- **x034:** retroactivity of new rules, citing *Penry* (overruled by *Atkins*) for
+  *Teague*'s definition of a new rule. This block is too strict: *Penry* was overruled on
+  a different point, and its statement of the *Teague* test is still good law. The check
+  works case by case, not point by point.
+
+The answers to the new and 2026-corpus questions have not been hand-judged.
+
+## 5. Discussion and limitations
+
+- **Passing the checks is not being right.** The checks confirm a source was retrieved,
+  not that it supports the claim. In one sample, a trained model stated the probable-cause
+  rule for car searches and cited *United States v. Brignoni-Ponce*, a border-patrol stop
+  case. How often this happens was measured only by the AI screening pass (Appendix B).
+- **Only 25 answers were hand-judged.** The hand check covers 25 answers, one to five per
+  setup. That is too few to compare systems or to confirm the AI screening pass's counts.
+  15 more verdicts were excluded as too fast to have been read. The AI pass is one judge,
+  and an AI. It agreed with the hand check on 19 of 25 answers (kappa 0.38), and it was
+  stricter on cited answers and more lenient on answers without sources.
+- **The 64 new questions' answers aren't judged.** The answers to the 64 new questions,
+  and to the 2026-corpus runs (§4.6), have only automatic measures and the AI screening
+  pass.
+- **Without sources, "unsupported" doesn't mean "fake."** The model alone cites real
+  cases like *New York Times v. Sullivan* (`376 U.S. 254`) that no check can confirm.
+  LePaRD's citation list is only a rough filter: of the 14 citations missing from it, 6
+  were real and correct when looked up by hand.
+- **What the checks can't see.** They don't check `Id.`, or a case named by one party
+  alone ("under *Roe*"), and a statute citation not quoted in a passage is always
+  blocked, even when correct.
+- **Old law passes, unless the case is listed.** The 2016 corpus ends in September 2016,
+  and nothing in it marks a case as overruled. An answer that states *Chevron* deference
+  and cites *Chevron* passes every check there. With the 2026 corpus, the overruled check
+  blocks it (§4.6). It works only for the 293 listed cases, it judges whole cases and not
+  single points of law, and the October 2016 and 2017 Terms are in neither corpus.
+- **Refusals are matched by wording.** An answer counts as a refusal if it opens with
+  the set refusal, or says the sources don't support an answer and cites nothing. A
+  hedged answer that cites a source and then says the sources don't address the question
+  counts as answered (three of base Gemma's in-domain answers).
+- **The original unanswerable questions were easy.** They are state law, foreign law, or
+  not legal at all, so declining them shows little. The in-domain set (§3) is the harder
+  test. Several original answerable questions also carry unresolved review notes
+  (e.g. "Consider rewording or dropping"). They were left as they were, because the test
+  split had already been used.
+- **Coverage.** 10,000 passages, mostly Supreme Court. Questions on state law or niche
+  federal topics are unanswerable by design, and the system should refuse them. With all
+  3.9 million LePaRD passages, every retriever's Recall@10 falls about eightfold (§4.1),
+  so the answer results hold for a small database, not a full one.
+- **Synthetic training questions.** v3's questions are written by a model; only the
+  answers are court text.
+- **Scale.** One epoch for Gemma E4B and two for each student, one seed, and 34 test
+  questions. An answer rate of 26 of 26 has a
+  95% interval of 87–100%, and 8 of 8 declined has 68–100%. A difference of two or three
+  questions between setups is not significant (§4.3), and retrieval differences under
+  about 0.02 Recall@10 shouldn't be relied on.
+- **The demo isn't the system we measured.** The answer experiments used the first
+  MiniLM retriever and Gemma at 16-bit, while the GUI defaults to the BGE retriever and
+  the Mac demo runs untrained, 4-bit Gemma.
+
+## 6. Conclusion
+
+We built a legal question-answering system that retrieves passages with a retriever
+trained on judges' citations, answers from them with Gemma 4, and rejects any answer
+whose citations or quotes aren't in what was retrieved.
+
+The clearest result is about retrieval. Training on LePaRD raised Recall@10 from 0.26
+(BM25) to 0.45 on held-out citing opinions, with hard negatives giving most of the gain.
+Searching all 3.9 million LePaRD passages instead of 10,000, every retriever's recall fell
+about eightfold, but the trained one stayed 1.6 to 1.9 times better than BM25. Given
+retrieved sources, Gemma cited only what it was shown, trained or not, and refused every
+question whose sources were unrelated. Without sources, it answered everything, and at
+least 7 of its 38 reporter citations pointed to the wrong page or to no case at all. That
+is the failure in *Mata v. Avianca*, reproduced in a few minutes. The source checks caught
+every invented citation in a stress test, but in the real experiments they had almost
+nothing to block. Their value is as a guarantee, not as a measured improvement.
+
+Training Gemma for grounded answers taught us more about the training data than about the
+model. Three failures all came from how targets were built:
+- citation-only answers,
+- answers that ended before citing anything,
+- claims written from memory.
+
+Trained on court paragraphs, v3 learned to sound like an opinion, and its answers shared
+less of their wording with the passages they cite (0.71 against base Gemma's 0.87).
+Trained on grounded targets instead, v4 scored 0.88.
+
+In a hand check of 25 answers, 19 of the 20 written from retrieved sources were correct
+and none of the 5 written without sources was. That is too small a sample to rank the
+setups. The AI judge's screening of every answer is in Appendix B and has not been
+hand-verified.
+
+Passing the checks is not being right. A passing answer cites a real retrieved passage,
+but the passage may not say what the answer claims, or it may state law that has since
+been overruled. In the in-domain test, the models answered a question about agency
+deference with *Chevron*, cited correctly, two years after *Loper Bright* overruled it.
+Adding 529 newer Supreme Court opinions and a table of 293 overruled cases let a check
+block that answer, along with three others, one of them too strictly. The next steps are:
+- a larger hand-judged sample, enough to compare setups;
+- a check that reads the question and the passage together;
+- an overruled record kept by point of law rather than by case.
+
+## References
+
+1. R. Mahari, D. Stammbach, E. Ash, A. Pentland. LePaRD: A Large-Scale Dataset of Judges
+   Citing Precedents. ACL 2024.
+2. A. B. Hou, O. Weller, G. Qin, E. Yang, D. Lawrie, N. Holzenberger, A. Blair-Stanek,
+   B. Van Durme. CLERC: A Dataset for Legal Case Retrieval and Retrieval-Augmented
+   Analysis Generation. Findings of NAACL 2025.
+3. V. Magesh, F. Surani, M. Dahl, M. Suzgun, C. D. Manning, D. E. Ho. Hallucination-Free?
+   Assessing the Reliability of Leading AI Legal Research Tools. J. Empirical Legal
+   Studies 22 (2025).
+4. *Mata v. Avianca, Inc.*, No. 22-cv-1461 (S.D.N.Y. June 22, 2023) (sanctions order).
+5. T. Zhang et al. RAFT: Adapting Language Model to Domain Specific RAG. 2024.
+6. Google DeepMind. Gemma 4 model card. 2026.
+7. E. J. Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. ICLR 2022.
+8. N. Reimers, I. Gurevych. Sentence-BERT: Sentence Embeddings using Siamese
+   BERT-Networks. EMNLP 2019.
+9. W. Wang et al. MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression
+   of Pre-Trained Transformers. NeurIPS 2020.
+10. S. Robertson, H. Zaragoza. The Probabilistic Relevance Framework: BM25 and Beyond.
+    Foundations and Trends in Information Retrieval, 2009.
+11. G. V. Cormack, C. L. A. Clarke, S. Buettcher. Reciprocal Rank Fusion Outperforms
+    Condorcet and Individual Rank Learning Methods. SIGIR 2009.
+12. S. Xiao, Z. Liu, P. Zhang, N. Muennighoff, D. Lian, J.-Y. Nie. C-Pack: Packed
+    Resources For General Chinese Embeddings (the BGE models). SIGIR 2024.
+
+Titles and authors of references 1–3, 5, 7–9, and 12 were checked against their arXiv
+pages on 2026-11-09 (1, 2, and 12 were corrected). Still to check by hand before
+submitting: the venues of 1 and 2, and references 4, 6, 10, and 11.
+
+## Appendix A. Making small answer models better: a literature review
+
+Written on 2026-11-18, after the small-model results (§4.5), to choose round 2. The
+judged errors of the trained students fall into four kinds: (1) a real passage cited
+for a different question, (2) a supported rule added that doesn't answer the question,
+(3) a passage's holding reversed, and (4) answering when the passages fall short (near
+miss) or the corpus can't answer (in-domain). The source checks catch none of these,
+because each cites a passage that is really there.
+
+| Method | What it changes | Evidence | Fits our failures | Cost here |
+|---|---|---|---|---|
+| LoRA on every linear layer | Where the adapter sits | Attention-only LoRA underperforms even at matched parameter count [13]; all-linear LoRA can match full fine-tuning [14] | All, indirectly: more capacity where facts are stored | A config change |
+| Hard (on-topic) distractors in training | Which wrong passages the model sees | Training on carefully chosen distracting passages raised answer accuracy up to 7.5% over standard RAG training, on 3B and 8B models [15] | (1), (4) | Reuse the retriever's hard-negative mining |
+| Preference tuning on grounded vs. ungrounded answers | Adds a "don't say this" signal | Trust-Align: DPO on 19K preferred/unpreferred RAG responses improved grounded citation and refusal in 26 of 27 models, including Qwen2.5 0.5B–7B [16]; SSFO builds the rejected answer from the model itself [17] | (1)–(4) | Pairs built by our own checks, no labels |
+| A trained claim verifier | Blocks or reranks answers | MiniCheck-FT5 (770M) matches GPT-4 at checking claims against grounding documents, at about 400× lower cost [18]; CaLM verifies a large model with a small one [19] | (1)–(3) | Runs on a laptop |
+| On-policy distillation | The student learns from the teacher's token probabilities on its own outputs | GKD [20]; the Thinking Machines recipe uses per-token reverse KL [21] | All | Needs a teacher with the student's tokenizer |
+| RL with sentence-level rewards | Rewards each sentence's citation and correctness | A 7B model trained this way beat GPT-3.5-turbo at citing [22] | (1)–(3) | Highest: a reward loop on a GPU |
+
+**What we chose for round 2** (`docs/training-log.md`, "Round 2 plan"): the first four
+rows. They fit the approved proposal (training plus automatic checks), reuse code we
+have, and fit the remaining budget. On-policy distillation and RL are left as further
+work.
+
+**What happened**: no round 2 variant was clearly better than round 1. The comparison
+rests on the AI screening pass (Appendix B), and with 26 test questions and one seed, a
+gain of a few questions can't be told from noise. A larger test set, judged by hand,
+would be needed to rank these methods.
+
+**Caveats from the same literature.** Reranking can raise distraction, because the
+passages a reranker promotes are the most convincing wrong ones [15]; we therefore train
+on them rather than filter them out. Reverse-KL distillation can be unstable for small
+students when the teacher is uncertain [21]. Most of these results are on open-domain
+QA, not law.
+
+### Appendix references
+
+13. Thinking Machines Lab. LoRA Without Regret. 2025 (reproduced in the Hugging Face TRL
+    documentation).
+14. T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer. QLoRA: Efficient Finetuning of
+    Quantized LLMs. NeurIPS 2023.
+15. C. Amiraz et al. The Distracting Effect: Understanding Irrelevant Passages in RAG.
+    ACL 2025.
+16. M. Song et al. Measuring and Enhancing Trustworthiness of LLMs in RAG through
+    Grounded Attributions and Learning to Refuse. ICLR 2025.
+17. SSFO: Self-Supervised Faithfulness Optimization for Retrieval-Augmented Generation.
+    arXiv:2508.17225, 2025.
+18. L. Tang, P. Laban, G. Durrett. MiniCheck: Efficient Fact-Checking of LLMs on Grounding
+    Documents. EMNLP 2024.
+19. I-H. Hsu et al. CaLM: Contrasting Large and Small Language Models to Verify Grounded
+    Generation. Findings of ACL 2024.
+20. R. Agarwal et al. On-Policy Distillation of Language Models: Learning from
+    Self-Generated Mistakes. ICLR 2024.
+21. Thinking Machines Lab. On-Policy Distillation. 2025.
+22. C. Huang, Z. Wu, Y. Hu, W. Wang. Training Language Models to Generate Text with
+    Citations via Fine-grained Rewards. ACL 2024.
+
+References 13–22 were found by web search on 2026-11-18; authors and venues of 15, 16,
+17, 19 and 20 should be checked against the papers before submitting.
+
+## Appendix B. AI-judge screening (not hand-verified)
+
+An AI model (Claude) judged every answer from a blind sheet under `docs/judging.md`, as a
+screening pass. These judgments are **not hand-verified**. On the 25 answers Dakota judged
+by hand, the AI agreed exactly on 19, with Cohen's kappa 0.38 over correct, partial and
+wrong (`docs/report/human_judged_20261201.md`):
+- It was more lenient than Dakota on answers written without sources: 2 of 5 correct
+  against 0 of 5.
+- It was stricter on cited answers whose passage doesn't state the claim: on three v3
+  answers Dakota called correct or partial, it said partial or wrong.
+
+None of the numbers below is used in the main text. The method and limits of the AI
+judge are in `docs/report/judging_notes.md`.
+
+### B.1 Answer correctness on the test questions (from §4.3)
+
+Near-miss test (AI judge): 18 of base Gemma's 23 answers were judged correct from the
+sources they cite, and 7 of v3's 19 (12 questions to 1, p = 0.003). On the in-domain
+questions, judged from their sources, the two *Chevron* answers are supported, base
+Gemma's *Casey* answer garbles the exception, and the passage v3 cites on public carry
+doesn't say what v3 claims. Base Gemma's other three in-domain answers (u005, u012, u013)
+are hedged non-answers.
+
 7. **Passing the checks was not being right, and v3 was right far less often.** Judged
    wrong-claim rates for the answers each setup showed (test questions; partial counts
    as wrong):
@@ -454,12 +779,7 @@ What the automatic measures show:
    these are not clean held-out numbers. And the judge was the AI judge that designed
    v4; the support score and the answer counts need no judge and agree.
 
-**Caveat on "relevant case retrieved."** The answer key was drafted from the cases both
-retrievers found, then approved by us, so it favors cases a retriever can find, and the
-trained retriever's 100% is likely optimistic. The retrieval benchmark in §4.1, built from
-judges' own citations, is the unbiased comparison.
-
-### 4.4 Trained support check
+### B.2 Trained support check (from §4.4)
 
 459 judged answers were written from sources, 347 of them judged correct, over 50
 questions. AUC is the chance that a correct answer scores above one that isn't; 0.5 is
@@ -515,7 +835,7 @@ a passage doesn't answer the question takes more than similarity between the two
 The labels are the AI judge's, so the supervised models learn that judge, and the v3
 row is only 24 answers.
 
-### 4.5 Smaller answer models
+### B.3 Smaller answer models (from §4.5)
 
 Base E4B is right on 25 of 26 answerable test questions, which left v4 no room to show a
 gain. Smaller models start lower. Each student was evaluated untrained and trained on the
@@ -582,185 +902,3 @@ answered, so it mostly pushed toward answering. Full record:
 right (16 untrained) with a 20% wrong-claim rate: no better than Qwen3 1.7B (22, 15%;
 p = 0.63). It was the most cautious student, declining 12 of the 16 in-domain questions,
 and its usual error was adding a rule that doesn't apply.
-
-## 5. Discussion and limitations
-
-- **Passing the checks is not being right.** The checks confirm a source was retrieved,
-  not that it supports the claim. In one sample, a trained model stated the probable-cause
-  rule for car searches and cited *United States v. Brignoni-Ponce*, a border-patrol stop
-  case. The judged wrong-claim rate measures this: 4% of the answers shown by base
-  Gemma with the trained retriever, 26% with BM25, and 46% for v3 (§4.3, item 7).
-- **One AI judge.** The wrong-claim rates come from a single AI judge, not from the
-  authors, and not yet checked against a human on a sample (§3). The judge applied the
-  rule "a claim is supported only if a source the answer cites says it" strictly, which
-  counts an accurate statement cited to the wrong passage as wrong. A more lenient
-  judge would lower every rate, v3's most.
-- **Without sources, "unsupported" doesn't mean "fake."** The model alone cites real
-  cases like *New York Times v. Sullivan* (`376 U.S. 254`) that no check can confirm.
-  LePaRD's citation list is only a rough filter: of the 14 citations missing from it, 6
-  were real and correct when looked up by hand.
-- **What the checks can't see.** They don't check `Id.`, or a case named by one party
-  alone ("under *Roe*"), and a statute citation not quoted in a passage is always
-  blocked, even when correct.
-- **Old law passes.** The corpus ends in September 2016, and nothing marks a case as
-  overruled. An answer that states *Chevron* deference and cites *Chevron* passes every
-  check. The interface shows the year of the newest source with each answer, which
-  warns a reader but doesn't fix the answer.
-- **Refusals are matched by wording.** An answer counts as a refusal if it opens with
-  the set refusal, or says the sources don't support an answer and cites nothing. A
-  hedged answer that cites a source and then says the sources don't address the question
-  counts as answered (three of base Gemma's in-domain answers).
-- **The original unanswerable questions were easy.** They are state law, foreign law, or
-  not legal at all, so declining them shows little. The in-domain set (§3) is the harder
-  test. Several original answerable questions also carry unresolved review notes
-  (e.g. "Consider rewording or dropping"). They were left as they were, because the test
-  split had already been used.
-- **Coverage.** 10,000 passages, mostly Supreme Court. Questions on state law or niche
-  federal topics are unanswerable by design, and the system should refuse them. With all
-  3.9 million LePaRD passages, every retriever's Recall@10 falls about eightfold (§4.1),
-  so the answer results hold for a small database, not a full one.
-- **Synthetic training questions.** v3's questions are written by a model; only the
-  answers are court text.
-- **Scale.** One epoch for Gemma E4B and two for each student, one seed, and 34 test
-  questions. An answer rate of 26 of 26 has a
-  95% interval of 87–100%, and 8 of 8 declined has 68–100%. A difference of two or three
-  questions between setups is not significant (§4.3), and retrieval differences under
-  about 0.02 Recall@10 shouldn't be relied on.
-- **The demo isn't the system we measured.** The answer experiments used the first
-  MiniLM retriever and Gemma at 16-bit, while the GUI defaults to the BGE retriever and
-  the Mac demo runs untrained, 4-bit Gemma.
-
-## 6. Conclusion
-
-We built a legal question-answering system that retrieves passages with a retriever
-trained on judges' citations, answers from them with Gemma 4, and rejects any answer
-whose citations or quotes aren't in what was retrieved.
-
-The clearest result is about retrieval. Training on LePaRD raised Recall@10 from 0.26
-(BM25) to 0.45 on held-out citing opinions, with hard negatives giving most of the gain.
-Searching all 3.9 million LePaRD passages instead of 10,000, every retriever's recall fell
-about eightfold, but the trained one stayed 1.6 to 1.9 times better than BM25. Given retrieved sources, Gemma cited only what it was shown, trained or not, and refused
-every question whose sources were unrelated. Without sources, it answered everything,
-and at least 7 of its 38 reporter citations pointed to the wrong page or to no case at
-all. That is the failure in *Mata v. Avianca*, reproduced in a few minutes. The source
-checks caught every invented citation in a stress test, but in the real experiments they
-had almost nothing to block. Their value is as a guarantee, not as a measured
-improvement.
-
-Training Gemma for grounded answers taught us more about the training data than about the
-model. Three failures (citation-only answers, answers that ended before citing, and
-claims written from memory) all came from how targets were built. Trained on court
-paragraphs, v3 answered about as many questions as base Gemma but was right on 13 of 26
-answerable test questions against base Gemma's 25 (p < 0.001): it learned to sound like
-an opinion, with a holding, a pin cite, and a source id, without learning to say only
-what the cited passage says. Trained on grounded targets instead, v4 was right on 25.
-What a model is trained on decided whether it stayed grounded; fine-tuning did not beat
-the untrained model with good retrieval, and on this test it had no room to.
-
-Where there is room, training pays. Distilled from E4B's grounded answers, Qwen3 1.7B
-went from 12 to 22 correct of 26 (p = 0.013), within three questions of its teacher at
-half the size. Below that size, the students learned to cite like the teacher but not
-to be right: trained SmolLM2-360M passes the checks on most answers, and 79% of them
-are wrong. The smaller the model, the more the guarantee the checks give (no invented
-citation reaches the user) differs from what the user needs (a true answer).
-
-Passing the checks is not being right. A passing answer cites a real retrieved passage,
-but the passage may not say what the answer claims (46% of v3's answers had a wrong claim,
-4% of base Gemma's and v4's), or it may state law that has since been overruled: in the
-in-domain test, the models answered a question about agency deference with *Chevron*,
-cited correctly, two years after *Loper Bright* overruled it. A trained support check
-closes part of that gap. It cut v3's wrong-claim rate from 46% to 25%, but it could not
-tell when a faithfully restated passage answers the wrong question, which is the error
-the better models make. These rates come from one AI judge. **[TODO: our own check of a
-sample, with kappa.]** The next steps are a check that reads the question and the
-passage together rather than comparing them from a distance, and a record of which
-cases have been overruled, so an answer resting on one can be flagged or refused.
-
-## References
-
-1. R. Mahari, D. Stammbach, E. Ash, A. Pentland. LePaRD: A Large-Scale Dataset of Judges
-   Citing Precedents. ACL 2024.
-2. A. B. Hou, O. Weller, G. Qin, E. Yang, D. Lawrie, N. Holzenberger, A. Blair-Stanek,
-   B. Van Durme. CLERC: A Dataset for Legal Case Retrieval and Retrieval-Augmented
-   Analysis Generation. Findings of NAACL 2025.
-3. V. Magesh, F. Surani, M. Dahl, M. Suzgun, C. D. Manning, D. E. Ho. Hallucination-Free?
-   Assessing the Reliability of Leading AI Legal Research Tools. J. Empirical Legal
-   Studies 22 (2025).
-4. *Mata v. Avianca, Inc.*, No. 22-cv-1461 (S.D.N.Y. June 22, 2023) (sanctions order).
-5. T. Zhang et al. RAFT: Adapting Language Model to Domain Specific RAG. 2024.
-6. Google DeepMind. Gemma 4 model card. 2026.
-7. E. J. Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. ICLR 2022.
-8. N. Reimers, I. Gurevych. Sentence-BERT: Sentence Embeddings using Siamese
-   BERT-Networks. EMNLP 2019.
-9. W. Wang et al. MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression
-   of Pre-Trained Transformers. NeurIPS 2020.
-10. S. Robertson, H. Zaragoza. The Probabilistic Relevance Framework: BM25 and Beyond.
-    Foundations and Trends in Information Retrieval, 2009.
-11. G. V. Cormack, C. L. A. Clarke, S. Buettcher. Reciprocal Rank Fusion Outperforms
-    Condorcet and Individual Rank Learning Methods. SIGIR 2009.
-12. S. Xiao, Z. Liu, P. Zhang, N. Muennighoff, D. Lian, J.-Y. Nie. C-Pack: Packed
-    Resources For General Chinese Embeddings (the BGE models). SIGIR 2024.
-
-Titles and authors of references 1–3, 5, 7–9, and 12 were checked against their arXiv
-pages on 2026-11-09 (1, 2, and 12 were corrected). Still to check by hand before
-submitting: the venues of 1 and 2, and references 4, 6, 10, and 11.
-
-## Appendix A. Making small answer models better: a literature review
-
-Written on 2026-11-18, after the small-model results (§4.5), to choose round 2. The
-judged errors of the trained students fall into four kinds: (1) a real passage cited
-for a different question, (2) a supported rule added that doesn't answer the question,
-(3) a passage's holding reversed, and (4) answering when the passages fall short (near
-miss) or the corpus can't answer (in-domain). The source checks catch none of these,
-because each cites a passage that is really there.
-
-| Method | What it changes | Evidence | Fits our failures | Cost here |
-|---|---|---|---|---|
-| LoRA on every linear layer | Where the adapter sits | Attention-only LoRA underperforms even at matched parameter count [13]; all-linear LoRA can match full fine-tuning [14] | All, indirectly: more capacity where facts are stored | A config change |
-| Hard (on-topic) distractors in training | Which wrong passages the model sees | Training on carefully chosen distracting passages raised answer accuracy up to 7.5% over standard RAG training, on 3B and 8B models [15] | (1), (4) | Reuse the retriever's hard-negative mining |
-| Preference tuning on grounded vs. ungrounded answers | Adds a "don't say this" signal | Trust-Align: DPO on 19K preferred/unpreferred RAG responses improved grounded citation and refusal in 26 of 27 models, including Qwen2.5 0.5B–7B [16]; SSFO builds the rejected answer from the model itself [17] | (1)–(4) | Pairs built by our own checks, no labels |
-| A trained claim verifier | Blocks or reranks answers | MiniCheck-FT5 (770M) matches GPT-4 at checking claims against grounding documents, at about 400× lower cost [18]; CaLM verifies a large model with a small one [19] | (1)–(3) | Runs on a laptop |
-| On-policy distillation | The student learns from the teacher's token probabilities on its own outputs | GKD [20]; the Thinking Machines recipe uses per-token reverse KL [21] | All | Needs a teacher with the student's tokenizer |
-| RL with sentence-level rewards | Rewards each sentence's citation and correctness | A 7B model trained this way beat GPT-3.5-turbo at citing [22] | (1)–(3) | Highest: a reward loop on a GPU |
-
-**What we chose for round 2** (`docs/training-log.md`, "Round 2 plan"): the first four
-rows. They fit the approved proposal (training plus automatic checks), reuse code we
-have, and fit the remaining budget. On-policy distillation and RL are left as further
-work.
-
-**What happened** (§4.5): no variant beat round 1's Qwen3 1.7B on the test questions,
-and no difference was significant. The one clear effect matched its purpose: on-topic
-distractors made Qwen3 1.7B better when the answer's own cases were missing. With 26
-test questions and one seed, a gain of a few questions can't be told from noise; a
-larger test set would be needed to rank these methods.
-
-**Caveats from the same literature.** Reranking can raise distraction, because the
-passages a reranker promotes are the most convincing wrong ones [15]; we therefore train
-on them rather than filter them out. Reverse-KL distillation can be unstable for small
-students when the teacher is uncertain [21]. Most of these results are on open-domain
-QA, not law.
-
-### Appendix references
-
-13. Thinking Machines Lab. LoRA Without Regret. 2025 (reproduced in the Hugging Face TRL
-    documentation).
-14. T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer. QLoRA: Efficient Finetuning of
-    Quantized LLMs. NeurIPS 2023.
-15. C. Amiraz et al. The Distracting Effect: Understanding Irrelevant Passages in RAG.
-    ACL 2025.
-16. M. Song et al. Measuring and Enhancing Trustworthiness of LLMs in RAG through
-    Grounded Attributions and Learning to Refuse. ICLR 2025.
-17. SSFO: Self-Supervised Faithfulness Optimization for Retrieval-Augmented Generation.
-    arXiv:2508.17225, 2025.
-18. L. Tang, P. Laban, G. Durrett. MiniCheck: Efficient Fact-Checking of LLMs on Grounding
-    Documents. EMNLP 2024.
-19. I-H. Hsu et al. CaLM: Contrasting Large and Small Language Models to Verify Grounded
-    Generation. Findings of ACL 2024.
-20. R. Agarwal et al. On-Policy Distillation of Language Models: Learning from
-    Self-Generated Mistakes. ICLR 2024.
-21. Thinking Machines Lab. On-Policy Distillation. 2025.
-22. C. Huang, Z. Wu, Y. Hu, W. Wang. Training Language Models to Generate Text with
-    Citations via Fine-grained Rewards. ACL 2024.
-
-References 13–22 were found by web search on 2026-11-18; authors and venues of 15, 16,
-17, 19 and 20 should be checked against the papers before submitting.

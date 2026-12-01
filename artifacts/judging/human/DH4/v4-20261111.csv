@@ -1,0 +1,684 @@
+item,question,answer,sources,judgment,judge,note
+A0021,Is cryptocurrency a security under federal securities law?,"The sources define a ""security"" under Section 2 (1) of the Securities Act of 1933 as including items such as ""note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, preorganization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a ‘security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing"" [541758_3]. This definition also encompasses securities of a more variable character, such as an ""investment contract"" [377246_39]. The concept of security is described as embodying a flexible principle adaptable to various schemes involving the use of money on the promise of profits [11339040_14].
+
+The sources do not mention cryptocurrency.","[541758_3] United Housing Foundation, Inc. v. Forman, 421 U.S. 837
+II
+Section 2 (1) of the Securities Act of 1933, 15 U. S. C. § 77b (1), defines a “security” as
+“any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, preorganization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a ‘security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing.
+
+[377246_39] Securities & Exchange Commission v. W. J. Howey Co., 328 U.S. 293
+This definition also includes “securities” of a more variable character, designated by such descriptive terms as “certificate of interest or participation in any profit-sharing agreement,” “investment contract” and “in general, any interest or instrument commonly known as a ‘security.
+
+[11339040_14] Tcherepnin v. Knight, 389 U.S. 332
+As used in both the 1933 and 1934 Acts, security “embodies a flexible rather than a static principle, one that is capable of adaptation to meet the countless and variable schemes devised by those who seek the use of the money of others on the promise of profits.
+
+[6169542_12] Superintendent of Insurance of New York v. Bankers Life & Casualty Co., 404 U.S. 6
+“It shall be unlawful for any person... [t]o use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[6141654_23] Securities & Exchange Commission v. C. M. Joiner Leasing Corp., 320 U.S. 344
+“The term'security’ means any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, pre-organization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a'security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing.
+
+[6175010_47] Ernst & Ernst v. Hochfelder, 425 U.S. 185
+It connotes intentional or willful conduct designed to deceive or defraud investors by controlling or artificially affecting the price of securities.
+
+[6169542_25] Superintendent of Insurance of New York v. Bankers Life & Casualty Co., 404 U.S. 6
+Manhattan was the seller of Treasury bonds and, it seems to us, clearly protected by § 10 (b), 15 U. S. C. § 78j (b), of the Securities Exchange Act, which makes it unlawful to use “in connection with the purchase or sale” of any security “any manipulative or deceptive device or contrivance” in contravention of the rules and regulations of the Securities and Exchange Commission.
+
+[915949_56] United States v. O'Hagan, 521 U.S. 642
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the [Securities and Exchange] Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[2034838_23] A. T. Brod & Co. v. Perlow, 375 F.2d 393
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[2012290_14] Hooper v. Mountain States Securities Corp., 282 F.2d 195
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.",correct,DH4,
+A0035,When is an invention too obvious to get a patent?,"An invention may not be obtained if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains [6166987_62, 6176074_30, 11328313_3, 35698_30, 3556178_25].
+
+Patentability requires that the subject matter sought to be patented be ""non-obvious"" to a person having ordinary skill in the pertinent art, in addition to novelty and utility [6166987_59]. This test of obviousness asks whether the subject matter as a whole would have been obvious to a person having ordinary skill in the art to which the subject matter pertains [6166987_115].","[6166987_59] Graham v. John Deere Co., 383 U.S. 1
+Patentability is to depend, in addition to novelty and utility, upon the “non-obvious” nature of the “subject matter sought to be patented” to a person having ordinary skill in the pertinent art.
+
+[6166987_115] Graham v. John Deere Co., 383 U.S. 1
+This is the test of obviousness, i. e., whether “the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[6166987_62] Graham v. John Deere Co., 383 U.S. 1
+Conditions for patentability; non-obvious subject matter
+“A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[6176074_30] Sakraida v. Ag Pro, Inc., 425 U.S. 273
+“A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[11328313_3] Anderson’s-Black Rock, Inc. v. Pavement Salvage Co., 396 U.S. 57
+“A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[35698_30] Standard Oil Co. v. American Cyanamid Co., 774 F.2d 448
+A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[6166987_60] Graham v. John Deere Co., 383 U.S. 1
+Patentability shall not be negatived by the manner in which the invention was made.
+
+[6055750_68] DDR Holdings, LLC v. Hotels.Com, L.P., 773 F.3d 1245
+This second step is the search for an “inventive concept,” or some element or combination of elements sufficient to ensure that the claim in practice amounts to “significantly more” than a patent on an ineligible concept.
+
+[10531092_26] Burroughs Wellcome Co. v. Barr Laboratories, Inc., 40 F.3d 1223
+It is “the formation in the mind of the inventor, of a definite and permanent idea of the complete and operative invention, as it is hereafter to be applied in practice.
+
+[3556178_25] KSR International Co. v. Teleflex Inc., 550 U.S. 398
+Section 103(a) forbids issuance of a patent when “the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.",correct,DH4,
+A0038,What does an investor have to prove to win a securities fraud case?,"To state a claim under $\S 10(b)$ and the corresponding Rule 10b-5, a plaintiff must plead that the defendant, in connection with the purchase or sale of securities, made a materially false statement or omitted a material fact, with scienter, and that the plaintiffs reliance on the defendant’s action caused injury to the plaintiff [11227214_4].
+
+The basic elements of an action involving publicly traded securities and purchases or sales in public securities markets include:
+1. A material misrepresentation (or omission) [5891157_53].
+2. Scienter, which is a wrongful state of mind [5891157_53]. Scienter means intent to deceive, manipulate, or defraud, or at least knowing misconduct; mere negligence is not sufficient [7644216_59]. Intentional or willful conduct designed to deceive or defraud investors by controlling or artificially affecting the price of securities is what this connotes [6175010_47].
+3. A connection with the purchase or sale of a security [5891157_53].
+4. Reliance, which in fraud-on-the-market cases is often referred to as ""transaction causation"" [5891157_53].
+5. Economic loss [5891157_53].
+6. ""Loss causation,"" which is a causal connection between the material misrepresentation and the loss [5891157_53].
+
+Furthermore, if the circumstances suggest to an investor of ordinary intelligence the probability that they have been defrauded, a duty of inquiry arises, and knowledge will be imputed to the investor who fails to make such an inquiry [10525330_38].","[6175010_47] Ernst & Ernst v. Hochfelder, 425 U.S. 185
+It connotes intentional or willful conduct designed to deceive or defraud investors by controlling or artificially affecting the price of securities.
+
+[10525330_38] Dodds v. Cigna Securities, Inc., 12 F.3d 346
+Moreover, when the circumstances would suggest to an investor of ordinary intelligence the probability that she has been defrauded, a duty of inquiry arises, and knowledge will be imputed to the investor who does not make such an inquiry.
+
+[5891157_53] Dura Pharmaceuticals, Inc. v. Broudo, 544 U.S. 336
+In cases involving publicly traded securities and purchases or sales in public securities markets, the action’s basic elements include:
+(1) a material misrepresentation (or omission), see Basic Inc. v. Levinson, 485 U. S. 224, 231-232 (1988);
+(2) scienter, i. e., a wrongful state of mind, see Ernst & Ernst, supra, at 197, 199;
+(3) a connection with the purchase or sale of a security, see Blue Chip Stamps, supra, at 730-731;
+(4) reliance, often referred to in cases involving public securities markets (fraud-on-the-market cases) as “transaction causation,” see Basic, supra, at 248-249 (nonconclusively presuming that the price of a publicly traded share reflects a material misrepresentation and that plaintiffs have relied upon that misrepresentation as long as they would not have bought the share in its absence);
+(5) economic loss, 15 U. S. C. § 78u-4(b)(4); and
+(6) “loss causation,” i. e., a causal connection between the material misrepresentation and the loss, ibid.; cf. T. Hazen, Law of Securities Regulation §§ 12.11[1], [3] (5th ed. 2005).
+
+[1251869_33] Securities & Exchange Commission v. Glenn W. Turner Enterprises Inc., 474 F.2d 476
+Rather we adopt a more realistic test, whether the efforts made by those other than the investor are the undeniably significant ones, those essential managerial efforts which affect the failure or success of the enterprise.
+
+[14213_71] Basic Inc. v. Levinson, 485 U.S. 224
+Succinctly put:
+“The fraud on the market theory is based on the hypothesis that, in an open and developed securities market, the price of a company’s stock is determined by the available material information regarding the company and its business.
+
+[11090137_36] Ziemba v. Cascade International, Inc., 256 F.3d 1194
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the [SEC] may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[915949_56] United States v. O'Hagan, 521 U.S. 642
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the [Securities and Exchange] Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[11227214_46] Ganino v. Citizens Utilities Co., 228 F.3d 154
+To state a claim under § 10(b) and the corresponding Rule 10b-5, a plaintiff must plead that the defendant, in connection with the purchase or sale of securities, made a materially false statement or omitted a material fact, with scienter, and that the plaintiffs reliance on the defendant’s action caused injury to the plaintiff.
+
+[7644216_59] Securities & Exchange Commission v. First Jersey Securities, Inc., 101 F.3d 1450
+Scien-ter, as used in connection with the securities fraud statutes, means intent to deceive, manipulate, or defraud, see, e.g., Ernst & Ernst v. Hochfelder, 425 U.S. 185, 193 n. 12, 96 S.Ct. 1375, 1381 n. 12, 47 L.Ed.2d 668 (1976); or at least knowing misconduct, see, e.g., Herman & MacLean v. Huddleston, 459 U.S. 375, 382-83, 103 S.Ct. 683, 687-88, 74 L.Ed.2d 548 (1983) (mere negligence not sufficient); Wechsler v. Steinberg, 733 F.2d 1054, 1058 (2d Cir.1984).
+
+[11227214_4] Ganino v. Citizens Utilities Co., 228 F.3d 154
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange... any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the [Securities and Exchange] Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.",correct,DH4,
+A0039,Can a prosecutor strike jurors because of their race?,"The Equal Protection Clause prohibits a prosecutor from challenging potential jurors solely because of their race or based on the assumption that Black jurors, as a group, will be unable to impartially consider the State's case against a Black defendant [12787_45].","[12787_45] Batson v. Kentucky, 476 U.S. 79
+Although a prosecutor ordinarily is entitled to exercise permitted peremptory challenges “for any reason at all, as long as that reason is related to his view concerning the outcome” of the case to be tried, United States v. Robinson, 421 F. Supp. 467, 473 (Conn. 1976), mandamus granted sub nom. United States v. Newman, 549 F. 2d 240 (CA2 1977), the Equal Protection Clause forbids the prosecutor to challenge potential jurors solely on account of their race or on the assumption that black jurors as a group will be unable impartially to consider the State’s case against a black defendant.
+
+[8209132_11] Miller-El v. Dretke, 545 U.S. 231
+If a prosecutor’s proffered reason for striking a black panelist applies just as well to an otherwise-similar nonblack who is permitted to serve, that is evidence tending to prove purposeful discrimination to be considered at Batson’s third step.
+
+[6223686_27] Hernandez v. New York, 500 U.S. 352
+Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral.
+
+[1340390_1] Purkett v. Elem, 514 U.S. 765
+Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral.
+
+[12787_46] Batson v. Kentucky, 476 U.S. 79
+To establish such a case, the defendant first must show that he is a member of a cognizable racial group, Castaneda v. Partida, supra, at 494, and that the prosecutor has exercised peremptory challenges to remove from the venire members of the defendant’s race.
+
+[11959771_83] Wainwright v. Witt, 469 U.S. 412
+“This line of cases establishes the general proposition that a juror may not be challenged for cause based on his views about capital punishment unless those views would prevent or substantially impair the performance of his duties as a juror in accordance with his instructions and his oath.
+
+[6223686_7] Hernandez v. New York, 500 U.S. 352
+As with the state of mind of a juror, evaluation of the prosecutor’s state of mind based on demeanor and credibility lies “peculiarly within a trial judge’s province.
+
+[1787611_4] Adams v. Texas, 448 U.S. 38
+”
+And in Lockett v. Ohio, 438 U. S. 586, 595-596 (1978), we upheld against a Witherspoon challenge the exclusion of several jurors who were unable to respond affirmatively to the following question:
+“[D]o you feel that you could take an oath to well and truely [sic] try this case... and follow the law, or is your conviction so strong that you cannot take an oath, knowing that a possibility exists in regard to capital punishment?”
+This line of cases establishes the general proposition that a juror may not be challenged for cause based on his views about capital punishment unless those views would prevent or substantially impair the performance of his duties as a juror in accordance with his instructions and his oath.
+
+[11925396_26] Zafiro v. United States, 506 U.S. 534
+Moreover, even if there were some risk of prejudice, here it is of the type that can be cured with proper instructions, and “juries are presumed to follow their instructions.
+
+[11959771_91] Wainwright v. Witt, 469 U.S. 412
+That standard is whether the juror’s views would “prevent or substantially impair the performance of his duties as a juror in accordance with his instructions and his oath.",correct,DH4,
+A0042,Can a state be sued in federal court by its own citizens?,"An unconsenting State is immune from suits brought in federal courts by its own citizens, as well as by citizens of another State [6179827_59, 11334896_41]. States may not be sued in federal court unless they consent to it in unequivocal terms or unless Congress unequivocally expresses its intent to abrogate the immunity [6198363_31].","[6179827_59] Edelman v. Jordan, 415 U.S. 651
+While the Amendment by its terms does not bar suits against a State by its own citizens, this Court has con sistently held that an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another State.
+
+[11334896_41] Pennhurst State School & Hospital v. Halderman, 465 U.S. 89
+B
+This Court’s decisions thus establish that “an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another state.
+
+[3931324_0] Mitchell v. Maurer, 293 U.S. 237
+An appellate federal court must satisfy itself not only of its own jurisdiction, but also of that of the lower courts in a cause under review.
+
+[5699846_1] Hilton v. Guyot, 159 U.S. 113
+But it is ijhe recognition which one nation' allows within its territory tío the legislative, executive or judicial acts of another nation/having due regard both to international duty and convenience, and to the rights of its own citizens or of other persons who are under the protection of its laws.
+
+[1777845_34] United States v. Mitchell, 445 U.S. 535
+.., and the terms of its consent to be sued in any court define that court’s jurisdiction to entertain the suit.
+
+[6198363_31] Green v. Mansour, 474 U.S. 64
+Because of the Eleventh Amendment, States may not be sued in federal court unless they consent to it in unequivocal terms or unless Congress, pursuant to a valid exercise of power, unequivocally expresses its intent to abrogate the immunity.
+
+[407774_8] McClellan v. Carland, 217 U.S. 268
+The rule is well recognized that the pendency of an action in the state court is ho bar to proceedings concerning the same matter in the Federal court having jurisdiction, for both the state and Federal courts have certain concurrent jurisdiction over such controversies, and when they arise between citizens of different States the Federal jurisdiction may be invoked, and the cause carried to judgment, notwithstanding a state court may also have taken jurisdiction of the same case.
+
+[11722158_26] Lehman v. Nakshian, 453 U.S. 156
+Moreover, the Court has recognized the general principle that “the United States, as sovereign, 'is immune from suit save as it consents to be sued... and the terms of its consent to be sued in any court define that court’s jurisdiction to entertain the suit.
+
+[12026657_19] United States v. Testan, 424 U.S. 392
+It long has been established, of course, that the United States, as sovereign, “is immune from suit save as it consents to be sued... and the terms of its consent to be sued in any court define that court’s jurisdiction to entertain the suit.
+
+[11503308_43] Steel Co. v. Citizens for a Better Environment, 523 U.S. 83
+'[Ejvery federal appellate court has a special obligation to'satisfy itself not only of its own jurisdiction, but also that of the lower courts in a cause under review,’ even though the parties are prepared to concede it.",correct,DH4,
+A0046,Can police stop and pat me down on the street without a warrant?,"An officer may conduct a brief, investigatory stop if the officer has a reasonable, articulable suspicion that criminal activity is occurring [9476180_29]. Furthermore, the right to make an arrest or investigatory stop includes the right to use some degree of physical coercion or threat thereof to effect it [605535_65].","[1313927_22] Michigan v. Summers, 452 U.S. 692
+Thus, for Fourth Amendment purposes, we hold that a warrant to search for contraband founded on probable cause implicitly carries with it the limited authority to detain the occupants of the premises while a proper search is conducted.
+
+[6183922_60] Steagald v. United States, 451 U.S. 204
+Thus, for Fourth Amendment purposes, an arrest warrant founded on probable cause implicitly carries with it the limited authority to enter a dwelling in which the suspect lives when there is reason to believe the suspect is within.
+
+[11959006_26] United States v. Hensley, 469 U.S. 221
+When the Covington officers stopped Hensley, they were authorized to take such steps as were reasonably necessary to protect their personal safety and to maintain the status quo during the course of the stop.
+
+[11746960_44] Whren v. United States, 517 U.S. 806
+As a general matter, the decision to stop an automobile is reasonable where the police have probable cause to believe that a traffic violation has occurred.
+
+[8897610_70] Groh v. Ramirez, 540 U.S. 551
+The Fourth Amendment states unambiguously that “no Warrants shall issue, but upon probable cause, supported by Oath or affirmation, and particularly describing the place to be searched, and the persons or things to be seized” (Emphasis added.)
+
+[6137701_12] Carroll v. United States, 267 U.S. 132
+We have made a somewhat extended reference to these statutes to show that the guaranty of freedom from unreasonable searches and seizures by the Fourth Amend-ment has been construed, practically since the beginning of the Government, as recognizing a necessary difference between a search of a store, dwelling house or other structure in respect of which a proper official warrant' readily may be obtained, and a search of a ship, motor boat, wagon or automobile, for.contraband goods, where it is not practicable to secure a warrant because the yehicle can be quickly moved out of. the locality or jurisdiction in which the warrant must be sought.
+
+[9476180_29] Illinois v. Wardlow, 528 U.S. 119
+In Terry, we held that an officer may, consistent with the Fourth Amendment, conduct a brief, investigatory stop when the officer has a reasonable, articulable suspicion that criminal activity is afoot.
+
+[11731294_2] Stanford v. Texas, 379 U.S. 476
+The Fourth Amendment provides that “no Warrants shall issue, but upon probable cause, supported by Oath or affirmation, and particularly describing the place to be-searched, and the persons or things to be seized.
+
+[1777746_34] Payton v. New York, 445 U.S. 573
+It is a “basic principle of Fourth Amendment law” that searches and seizures inside a home without a warrant are presumptively unreasonable.
+
+[605535_65] Graham v. Connor, 490 U.S. 386
+Our Fourth Amendment jurisprudence has long recognized that the right to make an arrest or investigatory stop necessarily carries with it the right to use some degree of physical coercion or threat thereof to effect it.",correct,DH4,
+A0048,When is an invention too obvious to get a patent?,"An invention may not be obtained if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains [6166987_62, 6176074_30, 11328313_3, 35698_30, 3556178_25].
+
+Patentability requires that the subject matter sought to be patented be ""non-obvious"" to a person having ordinary skill in the pertinent art, in addition to novelty and utility [6166987_59]. This test of obviousness asks whether the subject matter as a whole would have been obvious to a person having ordinary skill in the art to which the subject matter pertains [6166987_115].","[6166987_59] Graham v. John Deere Co., 383 U.S. 1
+Patentability is to depend, in addition to novelty and utility, upon the “non-obvious” nature of the “subject matter sought to be patented” to a person having ordinary skill in the pertinent art.
+
+[6166987_115] Graham v. John Deere Co., 383 U.S. 1
+This is the test of obviousness, i. e., whether “the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[6166987_62] Graham v. John Deere Co., 383 U.S. 1
+Conditions for patentability; non-obvious subject matter
+“A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[6176074_30] Sakraida v. Ag Pro, Inc., 425 U.S. 273
+“A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[11328313_3] Anderson’s-Black Rock, Inc. v. Pavement Salvage Co., 396 U.S. 57
+“A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[35698_30] Standard Oil Co. v. American Cyanamid Co., 774 F.2d 448
+A patent may not be obtained though the invention is not identically disclosed or described as set forth in section 102 of this title, if the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.
+
+[6166987_60] Graham v. John Deere Co., 383 U.S. 1
+Patentability shall not be negatived by the manner in which the invention was made.
+
+[6055750_68] DDR Holdings, LLC v. Hotels.Com, L.P., 773 F.3d 1245
+This second step is the search for an “inventive concept,” or some element or combination of elements sufficient to ensure that the claim in practice amounts to “significantly more” than a patent on an ineligible concept.
+
+[10531092_26] Burroughs Wellcome Co. v. Barr Laboratories, Inc., 40 F.3d 1223
+It is “the formation in the mind of the inventor, of a definite and permanent idea of the complete and operative invention, as it is hereafter to be applied in practice.
+
+[3556178_25] KSR International Co. v. Teleflex Inc., 550 U.S. 398
+Section 103(a) forbids issuance of a patent when “the differences between the subject matter sought to be patented and the prior art are such that the subject matter as a whole would have been obvious at the time the invention was made to a person having ordinary skill in the art to which said subject matter pertains.",correct,DH4,
+A0050,Can students be punished for political speech at school?,"No official, high or petty, can prescribe what shall be orthodox in politics, nationalism, religion, or other matters of opinion or force citizens to confess by word or act their faith therein [366560_50]. Official reprisal for protected speech ""offends the Constitution [because] it threatens to inhibit exercise of the protected right"" [3275855_8].","[6160660_24] Roth v. United States, 354 U.S. 476
+The protection given speech and press was fashioned to assure unfettered interchange of ideas for the bringing about of political and social changes desired by the people.
+
+[1767540_51] United States v. O’Brien, 391 U.S. 367
+We cannot accept the view that an apparently limitless variety of conduct can be labeled “speech” whenever the person engaging in the conduct intends thereby to express an idea.
+
+[6214891_22] Texas v. Johnson, 491 U.S. 397
+While we have rejected “the view that an apparently limitless variety of conduct can be labeled ‘speech’ whenever the person engaging in the conduct intends thereby to express an idea,” United States v. O’Brien, supra, at 376, we have acknowledged that conduct may be “sufficiently imbued with elements of communication to fall within the scope of the First and Fourteenth Amendments,” Spence, supra, at 409.
+
+[6173167_5] Spence v. Washington, 418 U.S. 405
+It is therefore necessary to determine whether his activity was sufficiently imbued with elements of communication to fall within the scope of the First and Fourteenth Amendments, for as the Court noted in United States v. O’Brien, 391 U. S. 367, 376 (1968), “[w]e cannot accept the view that an apparently limitless variety of conduct can be labeled'speech’ whenever the person engaging in the conduct intends thereby to express an idea.
+
+[1771581_11] Brandenburg v. Ohio, 395 U.S. 444
+These later decisions have fashioned the principle that the constitutional guarantees of free speech and free press do not permit a State to forbid or proscribe advocacy of the use of force or of law violation except where such advocacy is directed to inciting or producing imminent lawless action and is likely to incite or produce such action.
+
+[1767525_17] Pickering v. Board of Education of Township High School District 205, 391 U.S. 563
+To the extent that the Illinois Supreme Court’s opinion may be read to suggest that teachers may constitutionally be compelled to relinquish the First Amendment rights they would otherwise enjoy as citizens to comment on matters of public interest in connection with the operation of the public schools in which they work, it proceeds on a premise that has been unequivocally rejected in numerous prior decisions of this Court.
+
+[366560_50] West Virginia State Board of Education v. Barnette, 319 U.S. 624
+If there is any fixed star in our constitutional constellation, it is that no official, high or petty, can prescribe what shall be orthodox in politics, nationalism, religion, or other matters of opinion or force citizens to confess by word or act their faith therein.
+
+[6219515_4] Ward v. Rock Against Racism, 491 U.S. 781
+Government may not regulate expression in such a manner that a substantial portion of the burden on speech does not serve to advance its goals.
+
+[3275855_8] Hartman v. Moore, 547 U.S. 250
+II
+Official reprisal for protected speech “offends the Constitution [because] it threatens to inhibit exercise of the protected right,” Crawford-El v. Britton, 523 U. S. 574, 588, n. 10 (1998), and the law is settled that as a general matter the First Amendment prohibits government officials from subjecting an individual to retaliatory actions, including criminal prosecutions, for speaking out, id., at 592; see also Perry v. Sindermann, 408 U. S. 593, 597 (1972) (noting that the government may not punish a person or deprive him of a benefit on the basis of his “constitutionally protected speech”).
+
+[11133593_93] Davis ex rel. LaShonda D. v. Monroe County Board of Education, 526 U.S. 629
+We thus conclude that funding recipients are properly held liable in damages only where they are deliberately indifferent to sexual harassment, of which they have actual knowledge, that is so severe, pervasive, and objectively offensive that it can be said to deprive the victims of access to the educational opportunities or benefits provided by the school.",correct,DH4,
+A0063,Do federal courts apply state law in lawsuits between people from different states?,"Except in matters governed by the Federal Constitution or by Acts of Congress, the law to be applied in any case is the law of the State [10687_13].","[6214062_42] Caterpillar Inc. v. Williams, 482 U.S. 386
+The rule makes the plaintiff the master of the claim; he or she may avoid federal jurisdiction by exclusive reliance on state law.
+
+[11299329_23] Marrese v. American Academy of Orthopaedic Surgeons, 470 U.S. 373
+The preclusive effect of a state court judgment in a subsequent federal lawsuit generally is determined by the full faith and credit statute, which provides that state judicial proceedings “shall have the same full faith and credit in every court within the United States... as they have by law or usage in the courts of such State... from which they are taken.
+
+[407774_8] McClellan v. Carland, 217 U.S. 268
+The rule is well recognized that the pendency of an action in the state court is ho bar to proceedings concerning the same matter in the Federal court having jurisdiction, for both the state and Federal courts have certain concurrent jurisdiction over such controversies, and when they arise between citizens of different States the Federal jurisdiction may be invoked, and the cause carried to judgment, notwithstanding a state court may also have taken jurisdiction of the same case.
+
+[6190266_16] Franchise Tax Board v. Construction Laborers Vacation Trust, 463 U.S. 1
+A
+Even though state law creates appellant’s causes of action, its case might still “arise under” the laws of the United States if a well-pleaded complaint established that its right to relief under state law requires resolution of a substantial question of federal law in dispute between the parties.
+
+[11334896_41] Pennhurst State School & Hospital v. Halderman, 465 U.S. 89
+B
+This Court’s decisions thus establish that “an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another state.
+
+[6214062_75] Caterpillar Inc. v. Williams, 482 U.S. 386
+Only state-court actions that originally could have been filed in federal court may be removed to federal court by the defendant.
+
+[6210401_19] Will v. Michigan Department of State Police, 491 U.S. 58
+As such, it is no different from a suit against the State itself.
+
+[10687_13] Erie Railroad v. Tompkins, 304 U.S. 64
+Except in matters governed by the Federal Constitution or by Acts of Congress, the law to be applied in any case is the law of the State.
+
+[6186614_91] DelCostello v. International Brotherhood of Teamsters, 462 U.S. 151
+Never theless, when a rule from elsewhere in federal law clearly provides a closer analogy than available state statutes, and when the federal policies at stake and the practicalities of litigation make that rule a significantly more appropriate vehicle for interstitial lawmaking, we have not hesitated to turn away from state law.
+
+[11334766_12] Migra v. Warren City School District Board of Education, 465 U.S. 75
+It is now settled that a federal court must give to a state-court judgment the same preclusive effect as would be given that judgment under the law of the State in which the judgment was rendered.",correct,DH4,
+A0067,What do you need to show to bring a class action?,"Even named plaintiffs who represent a class must allege and show that they personally have been injured, not that injury has been suffered by other, unidentified members of the class to which they belong and which they purport to represent [1729949_96, 6174426_13].","[915571_157] Amchem Products, Inc. v. Windsor, 521 U.S. 591
+“The policy at the very core of the class action mechanism is to overcome the problem that small recoveries do not provide the incentive for any individual to bring a solo action prosecuting his or her rights.
+
+[6210771_50] Bowen v. Yuckert, 482 U.S. 137
+“If you do not have any impairment or combination of impairments which significantly limits your physical or mental ability to do basic work activities, we will find that you do not have a severe impairment and are, therefore, not disabled.
+
+[1729949_96] Lewis v. Casey, 518 U.S. 343
+“That a suit may be a class action... adds nothing to the question of standing, for even named plaintiffs who represent a class'must allege and show that they personally have been injured, not that injury has been suffered by other, unidentified members of the class to which they belong and which they purport to represent.
+
+[6174426_13] Simon v. Eastern Kentucky Welfare Rights Organization, 426 U.S. 26
+That a suit may be a class action, however, adds nothing to the question of standing, for even named plaintiffs who represent a class “must allege and show that they personally have been injured, not that injury has been suffered by other, unidentified members of the class to which they belong and which they purport to represent.
+
+[636698_118] Board of Education of the Hendrick Hudson Central School District v. Rowley ex rel. Rowley, 458 U.S. 176
+Thereafter, “[a]ny party aggrieved by the findings and decision” of the state administrative hearing has “the right to bring a civil action with respect to the complaint.
+
+[1362649_29] United States ex rel. LaCorte v. SmithKline Beecham Clinical Laboratories, Inc., 149 F.3d 227
+Section 3730(b)(5) provides that “[w]hen a person brings an action under this subsection, no person other than the Government may intervene or bring a related action based on the facts underlying the pending action.
+
+[5722175_37] Gully v. First National Bank, 299 U.S. 109
+To bring a case within the statute, a right or immunity created by the Constitution or laws of the United States must be an element, and an essential one, of the plaintiffs cause of action.
+
+[6188175_21] Crown, Cork & Seal Co. v. Parker, 462 U.S. 345
+To protect the policies behind the class-action procedure, the Court held that “the commencement of a class action suspends the applicable statute of limitations as to all asserted members of the class who would have been parties had the suit been permitted to continue as a class action.
+
+[1787611_4] Adams v. Texas, 448 U.S. 38
+”
+And in Lockett v. Ohio, 438 U. S. 586, 595-596 (1978), we upheld against a Witherspoon challenge the exclusion of several jurors who were unable to respond affirmatively to the following question:
+“[D]o you feel that you could take an oath to well and truely [sic] try this case... and follow the law, or is your conviction so strong that you cannot take an oath, knowing that a possibility exists in regard to capital punishment?”
+This line of cases establishes the general proposition that a juror may not be challenged for cause based on his views about capital punishment unless those views would prevent or substantially impair the performance of his duties as a juror in accordance with his instructions and his oath.
+
+[11716351_55] American Pipe & Construction Co. v. Utah, 414 U.S. 538
+We are convinced that the rule most consistent with federal class action procedure must be that the commencement of a class action suspends the applicable statute of limitations as to all asserted members of the class who would have been parties had the suit been permitted to continue as a class action.",correct,DH4,
+A0070,Does the prosecution have to share evidence that could help the defendant?,"The prosecutor is not required to provide their entire file to defense counsel, but they must disclose evidence favorable to the accused that, if suppressed, would prevent the defendant from having a fair trial [6205331_18]. Furthermore, an individual prosecutor has a duty to learn of any favorable evidence known to others acting on the government's behalf in the case, including the police [1339057_98, 1248336_12].","[6205331_18] United States v. Bagley, 473 U.S. 667
+Thus, the prosecutor is not required to deliver his entire file to defense counsel, but only to disclose evidence favorable to the accused that, if suppressed, would deprive the defendant of a fair trial:
+
+[6212318_26] Wheat v. United States, 486 U.S. 153
+HH HH
+The Sixth Amendment to the Constitution guarantees that “[i]n all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence;”
+
+[11298734_50] United States v. Young, 470 U.S. 1
+The prosecutor’s vouching for the credibility of witnesses and expressing his personal opinion concerning the guilt of the accused pose two dangers: such comments can convey the impression that evidence not presented to the jury, but known to the prosecutor, supports the charges against the defendant and can thus jeopardize the defendant’s right to be tried solely on the basis of the evidence presented to the jury; and the prosecutor’s opinion carries with it the imprimatur of the Government and may induce the jury to trust the Government’s judgment rather than its own view of the evidence.
+
+[1339057_98] Kyles v. Whitley, 514 U.S. 419
+This in turn means that the individual prosecutor has a duty to learn of any favorable evidence known to the others acting on the government’s behalf in the case, including the police.
+
+[6166804_7] Massiah v. United States, 377 U.S. 201
+6
+“In all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence.
+
+[1248336_12] Strickler v. Greene, 527 U.S. 263
+In order to comply with Brady, therefore, “the individual prosecutor has a duty to learn of any favorable evidence known to the others acting on the government’s behalf in this case, including the police.
+
+[369864_27] Powell v. Alabama, 287 U.S. 45
+As early as 1798 it was provided by statute, in the very language of the Sixth Amendment to the Federal Constitution, that “ In all criminal prosecutions, the accused shall enjoy the right... to have the assistance of counsel for his defence;...”
+
+[10805_29] Johnson v. Zerbst, 304 U.S. 458
+It appears from the opinion of the District Judge denying habeas corpus. that he believed petitioner was deprived, 'in the trial court, of his constitutional right under the provision of the Sixth Amendment that “In all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence.
+
+[9431_3] Faretta v. California, 422 U.S. 806
+“In all criminal prosecutions, the accused shall enjoy the right... to be informed of the nature and cause of the accusation; to be confronted with the witnesses against him; to have compulsory process for obtaining witnesses in his favor, and to have the Assistance of Counsel for his defence.
+
+[1765333_13] Gideon v. Wainwright, 372 U.S. 335
+The Sixth Amendment provides, “In all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence.",correct,DH4,
+A0071,Do federal courts apply state law in lawsuits between people from different states?,"Except in matters governed by the Federal Constitution or by Acts of Congress, the law to be applied in any case is the law of the State [10687_13].","[6214062_42] Caterpillar Inc. v. Williams, 482 U.S. 386
+The rule makes the plaintiff the master of the claim; he or she may avoid federal jurisdiction by exclusive reliance on state law.
+
+[11299329_23] Marrese v. American Academy of Orthopaedic Surgeons, 470 U.S. 373
+The preclusive effect of a state court judgment in a subsequent federal lawsuit generally is determined by the full faith and credit statute, which provides that state judicial proceedings “shall have the same full faith and credit in every court within the United States... as they have by law or usage in the courts of such State... from which they are taken.
+
+[407774_8] McClellan v. Carland, 217 U.S. 268
+The rule is well recognized that the pendency of an action in the state court is ho bar to proceedings concerning the same matter in the Federal court having jurisdiction, for both the state and Federal courts have certain concurrent jurisdiction over such controversies, and when they arise between citizens of different States the Federal jurisdiction may be invoked, and the cause carried to judgment, notwithstanding a state court may also have taken jurisdiction of the same case.
+
+[6190266_16] Franchise Tax Board v. Construction Laborers Vacation Trust, 463 U.S. 1
+A
+Even though state law creates appellant’s causes of action, its case might still “arise under” the laws of the United States if a well-pleaded complaint established that its right to relief under state law requires resolution of a substantial question of federal law in dispute between the parties.
+
+[11334896_41] Pennhurst State School & Hospital v. Halderman, 465 U.S. 89
+B
+This Court’s decisions thus establish that “an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another state.
+
+[6214062_75] Caterpillar Inc. v. Williams, 482 U.S. 386
+Only state-court actions that originally could have been filed in federal court may be removed to federal court by the defendant.
+
+[6210401_19] Will v. Michigan Department of State Police, 491 U.S. 58
+As such, it is no different from a suit against the State itself.
+
+[10687_13] Erie Railroad v. Tompkins, 304 U.S. 64
+Except in matters governed by the Federal Constitution or by Acts of Congress, the law to be applied in any case is the law of the State.
+
+[6186614_91] DelCostello v. International Brotherhood of Teamsters, 462 U.S. 151
+Never theless, when a rule from elsewhere in federal law clearly provides a closer analogy than available state statutes, and when the federal policies at stake and the practicalities of litigation make that rule a significantly more appropriate vehicle for interstitial lawmaking, we have not hesitated to turn away from state law.
+
+[11334766_12] Migra v. Warren City School District Board of Education, 465 U.S. 75
+It is now settled that a federal court must give to a state-court judgment the same preclusive effect as would be given that judgment under the law of the State in which the judgment was rendered.",correct,DH4,
+A0075,Does the prosecution have to share evidence that could help the defendant?,"The prosecutor is not required to provide their entire file to defense counsel, but they must disclose evidence favorable to the accused that, if suppressed, would prevent the defendant from having a fair trial [6205331_18]. Furthermore, an individual prosecutor has a duty to learn of any favorable evidence known to others acting on the government's behalf in the case, including the police [1339057_98, 1248336_12].","[6205331_18] United States v. Bagley, 473 U.S. 667
+Thus, the prosecutor is not required to deliver his entire file to defense counsel, but only to disclose evidence favorable to the accused that, if suppressed, would deprive the defendant of a fair trial:
+
+[6212318_26] Wheat v. United States, 486 U.S. 153
+HH HH
+The Sixth Amendment to the Constitution guarantees that “[i]n all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence;”
+
+[11298734_50] United States v. Young, 470 U.S. 1
+The prosecutor’s vouching for the credibility of witnesses and expressing his personal opinion concerning the guilt of the accused pose two dangers: such comments can convey the impression that evidence not presented to the jury, but known to the prosecutor, supports the charges against the defendant and can thus jeopardize the defendant’s right to be tried solely on the basis of the evidence presented to the jury; and the prosecutor’s opinion carries with it the imprimatur of the Government and may induce the jury to trust the Government’s judgment rather than its own view of the evidence.
+
+[1339057_98] Kyles v. Whitley, 514 U.S. 419
+This in turn means that the individual prosecutor has a duty to learn of any favorable evidence known to the others acting on the government’s behalf in the case, including the police.
+
+[6166804_7] Massiah v. United States, 377 U.S. 201
+6
+“In all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence.
+
+[1248336_12] Strickler v. Greene, 527 U.S. 263
+In order to comply with Brady, therefore, “the individual prosecutor has a duty to learn of any favorable evidence known to the others acting on the government’s behalf in this case, including the police.
+
+[369864_27] Powell v. Alabama, 287 U.S. 45
+As early as 1798 it was provided by statute, in the very language of the Sixth Amendment to the Federal Constitution, that “ In all criminal prosecutions, the accused shall enjoy the right... to have the assistance of counsel for his defence;...”
+
+[10805_29] Johnson v. Zerbst, 304 U.S. 458
+It appears from the opinion of the District Judge denying habeas corpus. that he believed petitioner was deprived, 'in the trial court, of his constitutional right under the provision of the Sixth Amendment that “In all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence.
+
+[9431_3] Faretta v. California, 422 U.S. 806
+“In all criminal prosecutions, the accused shall enjoy the right... to be informed of the nature and cause of the accusation; to be confronted with the witnesses against him; to have compulsory process for obtaining witnesses in his favor, and to have the Assistance of Counsel for his defence.
+
+[1765333_13] Gideon v. Wainwright, 372 U.S. 335
+The Sixth Amendment provides, “In all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence.",correct,DH4,
+A0092,What does an investor have to prove to win a securities fraud case?,"To state a claim under $\S 10(b)$ and the corresponding Rule 10b-5, a plaintiff must plead that the defendant, in connection with the purchase or sale of securities, made a materially false statement or omitted a material fact, with scienter, and that the plaintiffs reliance on the defendant’s action caused injury to the plaintiff [11227214_4].
+
+The basic elements of an action involving publicly traded securities and purchases or sales in public securities markets include:
+1. A material misrepresentation (or omission) [5891157_53].
+2. Scienter, which is a wrongful state of mind [5891157_53]. Scienter means intent to deceive, manipulate, or defraud, or at least knowing misconduct; mere negligence is not sufficient [7644216_59]. Intentional or willful conduct designed to deceive or defraud investors by controlling or artificially affecting the price of securities is what this connotes [6175010_47].
+3. A connection with the purchase or sale of a security [5891157_53].
+4. Reliance, which in fraud-on-the-market cases is often referred to as ""transaction causation"" [5891157_53].
+5. Economic loss [5891157_53].
+6. ""Loss causation,"" which is a causal connection between the material misrepresentation and the loss [5891157_53].
+
+Furthermore, if the circumstances suggest to an investor of ordinary intelligence the probability that they have been defrauded, a duty of inquiry arises, and knowledge will be imputed to the investor who fails to make such an inquiry [10525330_38].","[6175010_47] Ernst & Ernst v. Hochfelder, 425 U.S. 185
+It connotes intentional or willful conduct designed to deceive or defraud investors by controlling or artificially affecting the price of securities.
+
+[10525330_38] Dodds v. Cigna Securities, Inc., 12 F.3d 346
+Moreover, when the circumstances would suggest to an investor of ordinary intelligence the probability that she has been defrauded, a duty of inquiry arises, and knowledge will be imputed to the investor who does not make such an inquiry.
+
+[5891157_53] Dura Pharmaceuticals, Inc. v. Broudo, 544 U.S. 336
+In cases involving publicly traded securities and purchases or sales in public securities markets, the action’s basic elements include:
+(1) a material misrepresentation (or omission), see Basic Inc. v. Levinson, 485 U. S. 224, 231-232 (1988);
+(2) scienter, i. e., a wrongful state of mind, see Ernst & Ernst, supra, at 197, 199;
+(3) a connection with the purchase or sale of a security, see Blue Chip Stamps, supra, at 730-731;
+(4) reliance, often referred to in cases involving public securities markets (fraud-on-the-market cases) as “transaction causation,” see Basic, supra, at 248-249 (nonconclusively presuming that the price of a publicly traded share reflects a material misrepresentation and that plaintiffs have relied upon that misrepresentation as long as they would not have bought the share in its absence);
+(5) economic loss, 15 U. S. C. § 78u-4(b)(4); and
+(6) “loss causation,” i. e., a causal connection between the material misrepresentation and the loss, ibid.; cf. T. Hazen, Law of Securities Regulation §§ 12.11[1], [3] (5th ed. 2005).
+
+[1251869_33] Securities & Exchange Commission v. Glenn W. Turner Enterprises Inc., 474 F.2d 476
+Rather we adopt a more realistic test, whether the efforts made by those other than the investor are the undeniably significant ones, those essential managerial efforts which affect the failure or success of the enterprise.
+
+[14213_71] Basic Inc. v. Levinson, 485 U.S. 224
+Succinctly put:
+“The fraud on the market theory is based on the hypothesis that, in an open and developed securities market, the price of a company’s stock is determined by the available material information regarding the company and its business.
+
+[11090137_36] Ziemba v. Cascade International, Inc., 256 F.3d 1194
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the [SEC] may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[915949_56] United States v. O'Hagan, 521 U.S. 642
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the [Securities and Exchange] Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[11227214_46] Ganino v. Citizens Utilities Co., 228 F.3d 154
+To state a claim under § 10(b) and the corresponding Rule 10b-5, a plaintiff must plead that the defendant, in connection with the purchase or sale of securities, made a materially false statement or omitted a material fact, with scienter, and that the plaintiffs reliance on the defendant’s action caused injury to the plaintiff.
+
+[7644216_59] Securities & Exchange Commission v. First Jersey Securities, Inc., 101 F.3d 1450
+Scien-ter, as used in connection with the securities fraud statutes, means intent to deceive, manipulate, or defraud, see, e.g., Ernst & Ernst v. Hochfelder, 425 U.S. 185, 193 n. 12, 96 S.Ct. 1375, 1381 n. 12, 47 L.Ed.2d 668 (1976); or at least knowing misconduct, see, e.g., Herman & MacLean v. Huddleston, 459 U.S. 375, 382-83, 103 S.Ct. 683, 687-88, 74 L.Ed.2d 548 (1983) (mere negligence not sufficient); Wechsler v. Steinberg, 733 F.2d 1054, 1058 (2d Cir.1984).
+
+[11227214_4] Ganino v. Citizens Utilities Co., 228 F.3d 154
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange... any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the [Securities and Exchange] Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.",correct,DH4,
+A0100,Is cryptocurrency a security under federal securities law?,"The sources define a ""security"" under Section 2 (1) of the Securities Act of 1933 as including items such as ""note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, preorganization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a ‘security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing"" [541758_3]. This definition also encompasses securities of a more variable character, such as an ""investment contract"" [377246_39]. The concept of security is described as embodying a flexible principle adaptable to various schemes involving the use of money on the promise of profits [11339040_14].
+
+The sources do not mention cryptocurrency.","[541758_3] United Housing Foundation, Inc. v. Forman, 421 U.S. 837
+II
+Section 2 (1) of the Securities Act of 1933, 15 U. S. C. § 77b (1), defines a “security” as
+“any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, preorganization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a ‘security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing.
+
+[377246_39] Securities & Exchange Commission v. W. J. Howey Co., 328 U.S. 293
+This definition also includes “securities” of a more variable character, designated by such descriptive terms as “certificate of interest or participation in any profit-sharing agreement,” “investment contract” and “in general, any interest or instrument commonly known as a ‘security.
+
+[11339040_14] Tcherepnin v. Knight, 389 U.S. 332
+As used in both the 1933 and 1934 Acts, security “embodies a flexible rather than a static principle, one that is capable of adaptation to meet the countless and variable schemes devised by those who seek the use of the money of others on the promise of profits.
+
+[6169542_12] Superintendent of Insurance of New York v. Bankers Life & Casualty Co., 404 U.S. 6
+“It shall be unlawful for any person... [t]o use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[6141654_23] Securities & Exchange Commission v. C. M. Joiner Leasing Corp., 320 U.S. 344
+“The term'security’ means any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, pre-organization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a'security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing.
+
+[6175010_47] Ernst & Ernst v. Hochfelder, 425 U.S. 185
+It connotes intentional or willful conduct designed to deceive or defraud investors by controlling or artificially affecting the price of securities.
+
+[6169542_25] Superintendent of Insurance of New York v. Bankers Life & Casualty Co., 404 U.S. 6
+Manhattan was the seller of Treasury bonds and, it seems to us, clearly protected by § 10 (b), 15 U. S. C. § 78j (b), of the Securities Exchange Act, which makes it unlawful to use “in connection with the purchase or sale” of any security “any manipulative or deceptive device or contrivance” in contravention of the rules and regulations of the Securities and Exchange Commission.
+
+[915949_56] United States v. O'Hagan, 521 U.S. 642
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the [Securities and Exchange] Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[2034838_23] A. T. Brod & Co. v. Perlow, 375 F.2d 393
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.
+
+[2012290_14] Hooper v. Mountain States Securities Corp., 282 F.2d 195
+To use or employ, in connection with the purchase or sale of any security registered on a national securities exchange or any security not so registered, any manipulative or deceptive device or contrivance in contravention of such rules and regulations as the Commission may prescribe as necessary or appropriate in the public interest or for the protection of investors.",correct,DH4,
+A0108,Can police stop and pat me down on the street without a warrant?,"An officer may conduct a brief, investigatory stop if the officer has a reasonable, articulable suspicion that criminal activity is occurring [9476180_29]. Furthermore, the right to make an arrest or investigatory stop includes the right to use some degree of physical coercion or threat thereof to effect it [605535_65].","[1313927_22] Michigan v. Summers, 452 U.S. 692
+Thus, for Fourth Amendment purposes, we hold that a warrant to search for contraband founded on probable cause implicitly carries with it the limited authority to detain the occupants of the premises while a proper search is conducted.
+
+[6183922_60] Steagald v. United States, 451 U.S. 204
+Thus, for Fourth Amendment purposes, an arrest warrant founded on probable cause implicitly carries with it the limited authority to enter a dwelling in which the suspect lives when there is reason to believe the suspect is within.
+
+[11959006_26] United States v. Hensley, 469 U.S. 221
+When the Covington officers stopped Hensley, they were authorized to take such steps as were reasonably necessary to protect their personal safety and to maintain the status quo during the course of the stop.
+
+[11746960_44] Whren v. United States, 517 U.S. 806
+As a general matter, the decision to stop an automobile is reasonable where the police have probable cause to believe that a traffic violation has occurred.
+
+[8897610_70] Groh v. Ramirez, 540 U.S. 551
+The Fourth Amendment states unambiguously that “no Warrants shall issue, but upon probable cause, supported by Oath or affirmation, and particularly describing the place to be searched, and the persons or things to be seized” (Emphasis added.)
+
+[6137701_12] Carroll v. United States, 267 U.S. 132
+We have made a somewhat extended reference to these statutes to show that the guaranty of freedom from unreasonable searches and seizures by the Fourth Amend-ment has been construed, practically since the beginning of the Government, as recognizing a necessary difference between a search of a store, dwelling house or other structure in respect of which a proper official warrant' readily may be obtained, and a search of a ship, motor boat, wagon or automobile, for.contraband goods, where it is not practicable to secure a warrant because the yehicle can be quickly moved out of. the locality or jurisdiction in which the warrant must be sought.
+
+[9476180_29] Illinois v. Wardlow, 528 U.S. 119
+In Terry, we held that an officer may, consistent with the Fourth Amendment, conduct a brief, investigatory stop when the officer has a reasonable, articulable suspicion that criminal activity is afoot.
+
+[11731294_2] Stanford v. Texas, 379 U.S. 476
+The Fourth Amendment provides that “no Warrants shall issue, but upon probable cause, supported by Oath or affirmation, and particularly describing the place to be-searched, and the persons or things to be seized.
+
+[1777746_34] Payton v. New York, 445 U.S. 573
+It is a “basic principle of Fourth Amendment law” that searches and seizures inside a home without a warrant are presumptively unreasonable.
+
+[605535_65] Graham v. Connor, 490 U.S. 386
+Our Fourth Amendment jurisprudence has long recognized that the right to make an arrest or investigatory stop necessarily carries with it the right to use some degree of physical coercion or threat thereof to effect it.",correct,DH4,
+A0112,Can a prosecutor strike jurors because of their race?,"The Equal Protection Clause prohibits a prosecutor from challenging potential jurors solely based on their race or on the assumption that Black jurors, as a group, will be unable to impartially consider the State's case against a Black defendant [12787_45].","[12787_45] Batson v. Kentucky, 476 U.S. 79
+Although a prosecutor ordinarily is entitled to exercise permitted peremptory challenges “for any reason at all, as long as that reason is related to his view concerning the outcome” of the case to be tried, United States v. Robinson, 421 F. Supp. 467, 473 (Conn. 1976), mandamus granted sub nom. United States v. Newman, 549 F. 2d 240 (CA2 1977), the Equal Protection Clause forbids the prosecutor to challenge potential jurors solely on account of their race or on the assumption that black jurors as a group will be unable impartially to consider the State’s case against a black defendant.
+
+[1340390_1] Purkett v. Elem, 514 U.S. 765
+Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral.
+
+[6223686_27] Hernandez v. New York, 500 U.S. 352
+Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral.
+
+[12787_46] Batson v. Kentucky, 476 U.S. 79
+To establish such a case, the defendant first must show that he is a member of a cognizable racial group, Castaneda v. Partida, supra, at 494, and that the prosecutor has exercised peremptory challenges to remove from the venire members of the defendant’s race.
+
+[6223686_47] Hernandez v. New York, 500 U.S. 352
+Once a prosecutor has offered a race-neutral explanation for the peremptory challenges and the trial court has ruled on the ultimate question of intentional discrimination, the preliminary issue of whether the defendant had made a prima facie showing becomes moot.
+
+[10524961_10] Parts & Electric Motors, Inc. v. Sterling Electric, Inc., 866 F.2d 228
+To be clearly erroneous, a decision must strike us as more than just maybe or probably wrong; it must, as one member of this court recently stated during oral argument, strike us as wrong with the force of a five-week-old, unrefrigerated dead fish.
+
+[1670_221] International Brotherhood of Teamsters v. United States, 431 U.S. 324
+The employer simply treats some people less favorably than others because of their race, color, religion, sex, or national origin.
+
+[1285471_8] Irvin v. Dowd, 366 U.S. 717
+In essence, the right to jury trial guarantees to the criminally accused a fair trial by a panel of impartial, “indifferent” jurors.
+
+[605428_85] Price Waterhouse v. Hopkins, 490 U.S. 228
+As for the legal relevance of sex stereotyping, we are beyond the day when an employer could evaluate employees by assuming or insisting that they matched the stereotype associated with their group, for “‘[i]n forbidding employers to discriminate against individuals because of their sex, Congress intended to strike at the entire spectrum of disparate treatment of men and women resulting from sex stereotypes.
+
+[11298734_92] United States v. Young, 470 U.S. 1
+Nevertheless, a criminal conviction is not to be lightly overturned on the basis of a prosecutor’s comments standing alone, for the statements or conduct must be viewed in context; only by so doing can it be determined whether the prosecutor’s conduct affected the fairness of the trial.",correct,DH4,
+A0126,Can a prosecutor strike jurors because of their race?,"The Equal Protection Clause prohibits a prosecutor from challenging potential jurors solely because of their race or based on the assumption that Black jurors, as a group, will be unable to impartially consider the State's case against a Black defendant [12787_45].","[12787_45] Batson v. Kentucky, 476 U.S. 79
+Although a prosecutor ordinarily is entitled to exercise permitted peremptory challenges “for any reason at all, as long as that reason is related to his view concerning the outcome” of the case to be tried, United States v. Robinson, 421 F. Supp. 467, 473 (Conn. 1976), mandamus granted sub nom. United States v. Newman, 549 F. 2d 240 (CA2 1977), the Equal Protection Clause forbids the prosecutor to challenge potential jurors solely on account of their race or on the assumption that black jurors as a group will be unable impartially to consider the State’s case against a black defendant.
+
+[8209132_11] Miller-El v. Dretke, 545 U.S. 231
+If a prosecutor’s proffered reason for striking a black panelist applies just as well to an otherwise-similar nonblack who is permitted to serve, that is evidence tending to prove purposeful discrimination to be considered at Batson’s third step.
+
+[6223686_27] Hernandez v. New York, 500 U.S. 352
+Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral.
+
+[1340390_1] Purkett v. Elem, 514 U.S. 765
+Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral.
+
+[12787_46] Batson v. Kentucky, 476 U.S. 79
+To establish such a case, the defendant first must show that he is a member of a cognizable racial group, Castaneda v. Partida, supra, at 494, and that the prosecutor has exercised peremptory challenges to remove from the venire members of the defendant’s race.
+
+[11959771_83] Wainwright v. Witt, 469 U.S. 412
+“This line of cases establishes the general proposition that a juror may not be challenged for cause based on his views about capital punishment unless those views would prevent or substantially impair the performance of his duties as a juror in accordance with his instructions and his oath.
+
+[6223686_7] Hernandez v. New York, 500 U.S. 352
+As with the state of mind of a juror, evaluation of the prosecutor’s state of mind based on demeanor and credibility lies “peculiarly within a trial judge’s province.
+
+[1787611_4] Adams v. Texas, 448 U.S. 38
+”
+And in Lockett v. Ohio, 438 U. S. 586, 595-596 (1978), we upheld against a Witherspoon challenge the exclusion of several jurors who were unable to respond affirmatively to the following question:
+“[D]o you feel that you could take an oath to well and truely [sic] try this case... and follow the law, or is your conviction so strong that you cannot take an oath, knowing that a possibility exists in regard to capital punishment?”
+This line of cases establishes the general proposition that a juror may not be challenged for cause based on his views about capital punishment unless those views would prevent or substantially impair the performance of his duties as a juror in accordance with his instructions and his oath.
+
+[11925396_26] Zafiro v. United States, 506 U.S. 534
+Moreover, even if there were some risk of prejudice, here it is of the type that can be cured with proper instructions, and “juries are presumed to follow their instructions.
+
+[11959771_91] Wainwright v. Witt, 469 U.S. 412
+That standard is whether the juror’s views would “prevent or substantially impair the performance of his duties as a juror in accordance with his instructions and his oath.",correct,DH4,
+A0152,Can students be punished for political speech at school?,"No official, high or petty, can prescribe what shall be orthodox in politics, nationalism, religion, or other matters of opinion or force citizens to confess by word or act their faith therein [366560_50]. Official reprisal for protected speech ""offends the Constitution [because] it threatens to inhibit exercise of the protected right"" [3275855_8].","[6160660_24] Roth v. United States, 354 U.S. 476
+The protection given speech and press was fashioned to assure unfettered interchange of ideas for the bringing about of political and social changes desired by the people.
+
+[1767540_51] United States v. O’Brien, 391 U.S. 367
+We cannot accept the view that an apparently limitless variety of conduct can be labeled “speech” whenever the person engaging in the conduct intends thereby to express an idea.
+
+[6214891_22] Texas v. Johnson, 491 U.S. 397
+While we have rejected “the view that an apparently limitless variety of conduct can be labeled ‘speech’ whenever the person engaging in the conduct intends thereby to express an idea,” United States v. O’Brien, supra, at 376, we have acknowledged that conduct may be “sufficiently imbued with elements of communication to fall within the scope of the First and Fourteenth Amendments,” Spence, supra, at 409.
+
+[6173167_5] Spence v. Washington, 418 U.S. 405
+It is therefore necessary to determine whether his activity was sufficiently imbued with elements of communication to fall within the scope of the First and Fourteenth Amendments, for as the Court noted in United States v. O’Brien, 391 U. S. 367, 376 (1968), “[w]e cannot accept the view that an apparently limitless variety of conduct can be labeled'speech’ whenever the person engaging in the conduct intends thereby to express an idea.
+
+[1771581_11] Brandenburg v. Ohio, 395 U.S. 444
+These later decisions have fashioned the principle that the constitutional guarantees of free speech and free press do not permit a State to forbid or proscribe advocacy of the use of force or of law violation except where such advocacy is directed to inciting or producing imminent lawless action and is likely to incite or produce such action.
+
+[1767525_17] Pickering v. Board of Education of Township High School District 205, 391 U.S. 563
+To the extent that the Illinois Supreme Court’s opinion may be read to suggest that teachers may constitutionally be compelled to relinquish the First Amendment rights they would otherwise enjoy as citizens to comment on matters of public interest in connection with the operation of the public schools in which they work, it proceeds on a premise that has been unequivocally rejected in numerous prior decisions of this Court.
+
+[366560_50] West Virginia State Board of Education v. Barnette, 319 U.S. 624
+If there is any fixed star in our constitutional constellation, it is that no official, high or petty, can prescribe what shall be orthodox in politics, nationalism, religion, or other matters of opinion or force citizens to confess by word or act their faith therein.
+
+[6219515_4] Ward v. Rock Against Racism, 491 U.S. 781
+Government may not regulate expression in such a manner that a substantial portion of the burden on speech does not serve to advance its goals.
+
+[3275855_8] Hartman v. Moore, 547 U.S. 250
+II
+Official reprisal for protected speech “offends the Constitution [because] it threatens to inhibit exercise of the protected right,” Crawford-El v. Britton, 523 U. S. 574, 588, n. 10 (1998), and the law is settled that as a general matter the First Amendment prohibits government officials from subjecting an individual to retaliatory actions, including criminal prosecutions, for speaking out, id., at 592; see also Perry v. Sindermann, 408 U. S. 593, 597 (1972) (noting that the government may not punish a person or deprive him of a benefit on the basis of his “constitutionally protected speech”).
+
+[11133593_93] Davis ex rel. LaShonda D. v. Monroe County Board of Education, 526 U.S. 629
+We thus conclude that funding recipients are properly held liable in damages only where they are deliberately indifferent to sexual harassment, of which they have actual knowledge, that is so severe, pervasive, and objectively offensive that it can be said to deprive the victims of access to the educational opportunities or benefits provided by the school.",correct,DH4,
+A0153,Can a state be sued in federal court by its own citizens?,"An unconsenting State is immune from suits brought in federal courts by its own citizens as well as by citizens of another State [6179827_59]. Furthermore, in the absence of consent, a suit where the State or one of its agencies or departments is named as the defendant is prohibited by the Eleventh Amendment [11334896_92].","[11334896_41] Pennhurst State School & Hospital v. Halderman, 465 U.S. 89
+B
+This Court’s decisions thus establish that “an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another state.
+
+[6179827_59] Edelman v. Jordan, 415 U.S. 651
+While the Amendment by its terms does not bar suits against a State by its own citizens, this Court has con sistently held that an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another State.
+
+[6210401_19] Will v. Michigan Department of State Police, 491 U.S. 58
+As such, it is no different from a suit against the State itself.
+
+[6179827_11] Edelman v. Jordan, 415 U.S. 651
+In Ford Motor Co. v. Department of Treasury, 323 U. S. 459 (1945), the Court said:
+“[W]hen the action is in essence one for the recovery of money from the state, the state is the real, substantial party in interest and is entitled to invoke its sovereign immunity from suit even though individual officials are nominal defendants.
+
+[6182475_58] Quern v. Jordan, 440 U.S. 332
+In Ford Motor Co. v. Department of Treasury, 323 U. S. 459 (1945), the Court stated:
+“[W]hen the action is in essence one for the recovery of money from the state, the state is the real, substantial party in interest and is entitled to invoke its sovereign immunity from suit even though individual officials are nominal defendants.
+
+[1230205_39] Ford Motor Co. v. Department of Treasury, 323 U.S. 459
+And when the action is in essence one for the recovery of money from the state, the state is the real, substantial party in interest and is entitled to invoke its sovereign immunity from suit even though individual officials are nominal defendants.
+
+[6214062_42] Caterpillar Inc. v. Williams, 482 U.S. 386
+The rule makes the plaintiff the master of the claim; he or she may avoid federal jurisdiction by exclusive reliance on state law.
+
+[11926768_0] Louisville & Nashville Railroad v. Mottley, 211 U.S. 149
+It is the settled interpretation of these words, as used in this statute, conferring jurisdiction, that a suit arises under the Constitution and laws of the United States only when the plaintiff’s statement of his own cause of action shows that it is based upon those laws or that Constitution.
+
+[6179827_20] Edelman v. Jordan, 415 U.S. 651
+Thus the rule has evolved that a suit by private parties seeking to impose a liability which must be paid from public funds in the state treasury is barred by the Eleventh Amendment.
+
+[11334896_92] Pennhurst State School & Hospital v. Halderman, 465 U.S. 89
+It is clear, of course, that in the absence of consent a suit in which the State or one of its agencies or departments is named as the defendant is proscribed by the Eleventh Amendment.",correct,DH4,
+A0157,Can a state be sued in federal court by its own citizens?,"An unconsenting State is immune from suits brought in federal courts by its own citizens as well as by citizens of another State [6179827_59]. Furthermore, in the absence of consent, a suit where the State or one of its agencies or departments is named as the defendant is prohibited by the Eleventh Amendment [11334896_92].","[11334896_41] Pennhurst State School & Hospital v. Halderman, 465 U.S. 89
+B
+This Court’s decisions thus establish that “an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another state.
+
+[6179827_59] Edelman v. Jordan, 415 U.S. 651
+While the Amendment by its terms does not bar suits against a State by its own citizens, this Court has con sistently held that an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another State.
+
+[6210401_19] Will v. Michigan Department of State Police, 491 U.S. 58
+As such, it is no different from a suit against the State itself.
+
+[6179827_11] Edelman v. Jordan, 415 U.S. 651
+In Ford Motor Co. v. Department of Treasury, 323 U. S. 459 (1945), the Court said:
+“[W]hen the action is in essence one for the recovery of money from the state, the state is the real, substantial party in interest and is entitled to invoke its sovereign immunity from suit even though individual officials are nominal defendants.
+
+[6182475_58] Quern v. Jordan, 440 U.S. 332
+In Ford Motor Co. v. Department of Treasury, 323 U. S. 459 (1945), the Court stated:
+“[W]hen the action is in essence one for the recovery of money from the state, the state is the real, substantial party in interest and is entitled to invoke its sovereign immunity from suit even though individual officials are nominal defendants.
+
+[1230205_39] Ford Motor Co. v. Department of Treasury, 323 U.S. 459
+And when the action is in essence one for the recovery of money from the state, the state is the real, substantial party in interest and is entitled to invoke its sovereign immunity from suit even though individual officials are nominal defendants.
+
+[6214062_42] Caterpillar Inc. v. Williams, 482 U.S. 386
+The rule makes the plaintiff the master of the claim; he or she may avoid federal jurisdiction by exclusive reliance on state law.
+
+[11926768_0] Louisville & Nashville Railroad v. Mottley, 211 U.S. 149
+It is the settled interpretation of these words, as used in this statute, conferring jurisdiction, that a suit arises under the Constitution and laws of the United States only when the plaintiff’s statement of his own cause of action shows that it is based upon those laws or that Constitution.
+
+[6179827_20] Edelman v. Jordan, 415 U.S. 651
+Thus the rule has evolved that a suit by private parties seeking to impose a liability which must be paid from public funds in the state treasury is barred by the Eleventh Amendment.
+
+[11334896_92] Pennhurst State School & Hospital v. Halderman, 465 U.S. 89
+It is clear, of course, that in the absence of consent a suit in which the State or one of its agencies or departments is named as the defendant is proscribed by the Eleventh Amendment.",correct,DH4,

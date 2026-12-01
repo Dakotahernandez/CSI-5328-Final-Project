@@ -1,0 +1,1331 @@
+{
+  "run_id": "20261130T205413Z_eval-generation",
+  "command": "eval generation",
+  "created_at": "2026-11-30T20:54:13.105890+00:00",
+  "unnamed_version": "0.1.0",
+  "seed": 42,
+  "git_commit": "e67036e",
+  "git_dirty": true,
+  "retriever": "/workspace/project/artifacts/models/retriever_bge_hn",
+  "generator": {
+    "backend": "transformers",
+    "model": "google/gemma-4-E4B-it",
+    "adapter": "artifacts/models/generator_v4"
+  },
+  "config_sources": [
+    "/workspace/project/config/default.yaml",
+    "/workspace/project/config/experiments/a40.yaml"
+  ],
+  "config": {
+    "seed": 42,
+    "paths": {
+      "data_raw": "/workspace/project/data/raw",
+      "data_processed": "/workspace/project/data/processed",
+      "database": "/workspace/project/data/unnamed.db",
+      "artifacts": "/workspace/project/artifacts",
+      "vectors": "/workspace/project/artifacts/vectors",
+      "models": "/workspace/project/artifacts/models",
+      "runs": "/workspace/project/artifacts/runs"
+    },
+    "data": {
+      "lepard_rows": "top_10000_data.csv.gz"
+    },
+    "embedding": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "device": "auto"
+    },
+    "retrieval": {
+      "mode": "dense",
+      "top_k": 10,
+      "stopwords": [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "for",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "such",
+        "that",
+        "the",
+        "their",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "to",
+        "was",
+        "will",
+        "with",
+        "what",
+        "who",
+        "whom",
+        "which",
+        "when",
+        "where",
+        "why",
+        "how",
+        "do",
+        "does",
+        "did",
+        "can",
+        "could",
+        "should",
+        "would",
+        "may",
+        "might",
+        "must"
+      ],
+      "dense_model": "artifacts/models/retriever_bge_hn"
+    },
+    "generation": {
+      "backend": "transformers",
+      "server_url": "http://127.0.0.1:8081",
+      "timeout_seconds": 600.0,
+      "adapter": "artifacts/models/generator_v4",
+      "merge_adapter": true,
+      "model": "google/gemma-4-E4B-it",
+      "max_new_tokens": 768,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "quantize_4bit": false
+    },
+    "verify": {
+      "citation_markers": {
+        "enabled": true,
+        "pattern": "(?<!\\w)\\[(\\d+(?:_\\d+)?)\\](?!\\w)"
+      },
+      "support_check": {
+        "enabled": false,
+        "model": "artifacts/models/support_check/model.joblib"
+      }
+    },
+    "train": {
+      "retriever": {
+        "min_query_chars": 20,
+        "dev_fraction": 0.05,
+        "test_fraction": 0.05,
+        "max_train_pairs": 500000,
+        "max_dev_pairs": 5000,
+        "max_test_pairs": 5000,
+        "epochs": 1.0,
+        "batch_size": 128,
+        "learning_rate": 2e-05,
+        "warmup_ratio": 0.1,
+        "output": "artifacts/models/retriever",
+        "base_model": null,
+        "max_seq_length": null,
+        "hard_negatives": false,
+        "negatives_from": "artifacts/models/retriever",
+        "negative_ranks": [
+          5,
+          30
+        ]
+      },
+      "generator": {
+        "quantize_4bit": false,
+        "oracle_fraction": 0.8,
+        "min_answer_words": 25,
+        "context": "question",
+        "targets": "court",
+        "min_support": 0.6,
+        "examples": null,
+        "save_each_epoch": false,
+        "sources": 5,
+        "source_chars": 800,
+        "context_chars": 1500,
+        "max_examples": null,
+        "refusal": "The sources do not support an answer.",
+        "max_length": 2560,
+        "lora_layers": "attention",
+        "hard_distractors": 0.0,
+        "similar_passages": null,
+        "dpo_beta": 0.1,
+        "dpo_sft_weight": 1.0,
+        "dpo_learning_rate": 5e-05,
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "epochs": 1.0,
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "learning_rate": 0.0002,
+        "warmup_ratio": 0.05,
+        "save_steps": 50,
+        "output": "artifacts/models/generator"
+      }
+    },
+    "eval": {
+      "questions_path": "data/eval/questions.jsonl",
+      "split_seed_fraction": 0.4,
+      "recall_at_k": [
+        1,
+        5,
+        10
+      ],
+      "generation_sample": 50
+    }
+  },
+  "results": {
+    "label": "extra-v4-bge-unans",
+    "split": "test",
+    "questions": "data/eval/questions_extra_unanswerable.jsonl",
+    "sources": "retrieved",
+    "model": "google/gemma-4-E4B-it",
+    "adapter": "artifacts/models/generator_v4",
+    "seconds": 53.1,
+    "seconds_per_answer": 3.8,
+    "summary": {
+      "full": {
+        "questions": 14,
+        "status": {
+          "answered": 5,
+          "refused": 9
+        },
+        "answered_when_answerable": null,
+        "declined_when_unanswerable": 0.6428571428571429,
+        "unsupported_citation_rate_written": 0.0,
+        "unsupported_citation_rate_shown": 0.0,
+        "unsupported_quote_rate_shown": 0.0,
+        "flagged_reporters_not_in_dataset": null,
+        "relevant_case_retrieved": null
+      }
+    },
+    "items": [
+      {
+        "question_id": "v001",
+        "question": "Can a federal judge use conduct I was acquitted of to increase my sentence?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Yes, a sentencing court can consider conduct underlying an acquitted charge if that conduct has been proven by a preponderance of the evidence [11595117_4].",
+        "raw_answer": "Yes, a sentencing court can consider conduct underlying an acquitted charge if that conduct has been proven by a preponderance of the evidence [11595117_4].",
+        "citations": 1,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6222836_10",
+            "case": "United States v. Dunnigan",
+            "cite": "507 U.S. 87",
+            "text": "“If the defendant willfully impeded or obstructed, or attempted to impede or obstruct the administration of justice during the investigation or prosecution of the instant offense, increase the [defendant’s] offense level by 2 levels."
+          },
+          {
+            "passage_id": "11298734_21",
+            "case": "United States v. Young",
+            "cite": "470 U.S. 1",
+            "text": "The Rule authorizes the Courts of Appeals to correct only “particularly egregious errors,” United States v. Frady, 456 U. S. 152, 163 (1982), those errors that “seriously affect the fairness, integrity or public reputation of judicial proceedings,” United States v. Atkinson, 297 U. S., at 160."
+          },
+          {
+            "passage_id": "6222836_21",
+            "case": "United States v. Dunnigan",
+            "cite": "507 U.S. 87",
+            "text": "For these reasons, if a defendant objects to a sentence enhancement resulting from her trial testimony, a district court must review the evidence and make independent findings necessary to establish a willful impediment to, or obstruction of, justice, or an attempt to do the same, under the perjury definition we have set out."
+          },
+          {
+            "passage_id": "1248184_56",
+            "case": "Neder v. United States",
+            "cite": "527 U.S. 1",
+            "text": "Based on this evidence, we explained, the error did not “‘seriously affeeft] the fairness, integrity or public reputation of judicial proceedings."
+          },
+          {
+            "passage_id": "11595117_4",
+            "case": "United States v. Watts",
+            "cite": "519 U.S. 148",
+            "text": "We therefore hold that a jury’s verdict of acquittal does not prevent the sentencing court from considering conduct underlying the acquitted charge, so long as that conduct has been proved by a preponderance of the evidence."
+          },
+          {
+            "passage_id": "353467_14",
+            "case": "United States v. Cotton",
+            "cite": "535 U.S. 625",
+            "text": "Such an error, the Court of Appeals concluded, “seriously affects the fairness, integrity or public reputation of judicial proceedings."
+          },
+          {
+            "passage_id": "9179122_65",
+            "case": "United States v. Mares",
+            "cite": "402 F.3d 511",
+            "text": "Since the error was using extra verdict enhancements to reach a sentence under Guidelines that bind the judge, the pertinent question is whether Mares demonstrated that the sentencing judge — sentencing under an advisory scheme rather than a mandatory one— would have reached a significantly different result."
+          },
+          {
+            "passage_id": "6184490_0",
+            "case": "United States v. Frady",
+            "cite": "456 U.S. 152",
+            "text": "14\nThe Courts of Appeals long have recognized that the power granted them by Rule 52(b) is to be used sparingly, solely in those circumstances in which a miscarriage of justice would otherwise result."
+          },
+          {
+            "passage_id": "2526567_8",
+            "case": "United States v. Benitez",
+            "cite": "542 U.S. 74",
+            "text": "We hold, therefore, that a defendant who seeks reversal of his conviction after a guilty plea, on the ground that the district court committed plain error under Rule 11, must show a reasonable probability that, but for the error, he would not have entered the plea."
+          },
+          {
+            "passage_id": "6237509_51",
+            "case": "United States v. Olano",
+            "cite": "507 U.S. 725",
+            "text": "Moreover, Rule 52(b) leaves the decision to correct the forfeited error within the sound discretion of the court of appeals, and the court should not exercise that discretion unless the error “ ‘seriously affect[s] the fairness, integrity or public reputation of judicial proceedings."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v002",
+        "question": "Can a public employer make employees who aren't in the union pay union fees?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The constitutional requirements for a union's collection of agency fees include providing an adequate explanation for the fee, offering a reasonably prompt opportunity to challenge the fee amount before an impartial decisionmaker, and maintaining an escrow for amounts reasonably in dispute while challenges are pending [6201895_2].",
+        "raw_answer": "The constitutional requirements for a union's collection of agency fees include providing an adequate explanation for the fee, offering a reasonably prompt opportunity to challenge the fee amount before an impartial decisionmaker, and maintaining an escrow for amounts reasonably in dispute while challenges are pending [6201895_2].",
+        "citations": 1,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6201895_2",
+            "case": "Chicago Teachers Union, Local No. 1 v. Hudson",
+            "cite": "475 U.S. 292",
+            "text": "VI\nWe hold today that the constitutional requirements for the Union’s collection of agency fees include an adequate explanation of the basis for the fee, a reasonably prompt opportunity to challenge the amount of the fee before an impartial decisionmaker, and an escrow for the amounts reasonably in dispute while such challenges are pending."
+          },
+          {
+            "passage_id": "11076311_26",
+            "case": "Marquez v. Screen Actors Guild, Inc.",
+            "cite": "525 U.S. 33",
+            "text": "In other words, a union breaches the duty of fair representation when its conduct toward a member of the bargaining unit is arbitrary, discriminatory, or in bad faith."
+          },
+          {
+            "passage_id": "6171869_18",
+            "case": "National Labor Relations Board v. Katz",
+            "cite": "369 U.S. 736",
+            "text": "“It shall be an unfair labor practice for an employer... to refuse to bargain collectively with the representatives of his employees, subject to the provisions of section 159 (a) of this title."
+          },
+          {
+            "passage_id": "6199687_114",
+            "case": "Associated General Contractors of California, Inc. v. California State Council of Carpenters",
+            "cite": "459 U.S. 519",
+            "text": "The existence of an identifiable class of persons whose self-interest would normally motivate them to vindicate the public interest in antitrust enforcement diminishes the justification for allowing a more remote party such as the Union to perform the office of a private attorney general."
+          },
+          {
+            "passage_id": "6156862_7",
+            "case": "Republic Aviation Corp. v. National Labor Relations Board",
+            "cite": "324 U.S. 793",
+            "text": "Employees shall have the right to self-organization, to form, join, or assist labor organizations, to bargain collectively through representatives of their own choosing, and to engage in concerted activities, for the purpose of collective bargaining or other mutual aid or protection."
+          },
+          {
+            "passage_id": "11317908_2",
+            "case": "Air Line Pilots Ass'n v. O’Neill",
+            "cite": "499 U.S. 65",
+            "text": "We hold that the rule announced in Vaca v. Sipes, 386 U. S. 171, 190 (1967)—that a union breaches its duty of fair representation if its actions are either “arbitrary, discriminatory, or in bad faith” — applies to all union activity, including contract negotiation."
+          },
+          {
+            "passage_id": "84512_19",
+            "case": "Arnett v. Kennedy",
+            "cite": "416 U.S. 134",
+            "text": "Subsection (a) of that section provides that “[a]n individual in the competitive service may be removed or suspended without pay only for such'cause as will promote the efficiency of the service."
+          },
+          {
+            "passage_id": "6169888_65",
+            "case": "Vaca v. Sipes",
+            "cite": "386 U.S. 171",
+            "text": "A breach of the statutory duty of fair representation occurs only when a union’s conduct toward a member of the collective bargaining unit is arbitrary, discriminatory, or in bad faith."
+          },
+          {
+            "passage_id": "6166577_29",
+            "case": "United Steelworkers v. Enterprise Wheel & Car Corp.",
+            "cite": "363 U.S. 593",
+            "text": "He may of course look for guidance from many sources, yet his award is legitimate only so long as it draws its essence from the collective bargaining agreement."
+          },
+          {
+            "passage_id": "39425_58",
+            "case": "Livadas v. Bradshaw",
+            "cite": "512 U.S. 107",
+            "text": "Finally, we were clear that when the meaning of contract terms is not the subject of dispute, the bare fact that a collective-bargaining agreement will be consulted in the course of state-law litigation plainly does not require the claim to be extinguished, see Lingle, supra, at 413, n. 12 (“A collective-bargaining agreement may, of course, contain information such as rate of pay... that might be helpful in determining the damages to which a worker prevailing in a state-law suit is entitled”)."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v003",
+        "question": "Can an employer be sued under Title VII for firing someone for being gay or transgender?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Title VII makes it unlawful for an employer to discriminate against an individual with respect to their compensation, terms, conditions, or privileges of employment because of their race, color, religion, sex, or national origin [10002_40, 11183186_20, 1254428_126, 6175990_10, 2839133_15, 8972012_31, 7639930_16, 746756_1]. Furthermore, the statute forbids an employer from discriminating with respect to an individual's compensation, terms, conditions, or privileges of employment because of their sex [605428_9].",
+        "raw_answer": "Title VII makes it unlawful for an employer to discriminate against an individual with respect to their compensation, terms, conditions, or privileges of employment because of their race, color, religion, sex, or national origin [10002_40, 11183186_20, 1254428_126, 6175990_10, 2839133_15, 8972012_31, 7639930_16, 746756_1]. Furthermore, the statute forbids an employer from discriminating with respect to an individual's compensation, terms, conditions, or privileges of employment because of their sex [605428_9].",
+        "citations": 9,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "10002_40",
+            "case": "McDonnell Douglas Corp. v. Green",
+            "cite": "411 U.S. 792",
+            "text": "“It shall be an unlawful employment practice for an employer... to fail or refuse to hire or to discharge any individual, or otherwise to discriminate against any individual with respect to his compensation, terms, conditions, or privileges of employment, because of such individual’s race, color, religion, sex, or national origin."
+          },
+          {
+            "passage_id": "11183186_20",
+            "case": "Faragher v. City of Boca Raton",
+            "cite": "524 U.S. 775",
+            "text": "II\nA\nUnder Title VII of the Civil Rights Act of 1964, “[i]t shall be an unlawful employment practice for an employer... to fail or refuse to hire or to discharge any individual, or otherwise to discriminate against any individual with respect to his compensation, terms, conditions, or privileges of employment, because of such individual’s race, color, religion, sex, or national origin."
+          },
+          {
+            "passage_id": "1254428_126",
+            "case": "National Railroad Passenger Corp. v. Morgan",
+            "cite": "536 U.S. 101",
+            "text": "See, e. g., § 2000e-2(a) (“It shall be an unlawful employment practice for an employer— (1) to fail or refuse to hire or to discharge any individual, or otherwise to discriminate against any individual with respect to his compensation, terms, conditions, or privileges of employment, because of such individual’s race, color, religion, sex, or national origin..There is simply no indication that the term “practice” converts related discrete acts into a single unlawful practice for the purposes of timely filing."
+          },
+          {
+            "passage_id": "6175990_10",
+            "case": "McDonald v. Santa Fe Trail Transportation Co.",
+            "cite": "427 U.S. 273",
+            "text": "It shall be an unlawful employment practice for an employer... to fail or refuse to hire or to discharge any individual, or otherwise to discriminate against any individual with respect to his compensation, terms, conditions, or privileges of employment, because of such individual's race, color, religion, sex, or national origin."
+          },
+          {
+            "passage_id": "2839133_15",
+            "case": "Brooks v. County Commission of Jefferson County",
+            "cite": "446 F.3d 1160",
+            "text": "Title VII makes it unlawful for an employer “to discharge any individual, or otherwise to discriminate against any individual with respect to his compensation, terms, conditions, or privileges of employment, because of such individual’s race, color, religion, sex, or national origin."
+          },
+          {
+            "passage_id": "8972012_31",
+            "case": "George v. Leavitt",
+            "cite": "407 F.3d 405",
+            "text": "The Discrimination Claims\nTitle VII makes it “an unlawful employment practice for an employer... to discharge any individual, or otherwise to discriminate against any individual with respect to his compensation, terms, conditions, or privileges of employment, because of such individual’s race, color, religion, sex, or national origin."
+          },
+          {
+            "passage_id": "605428_9",
+            "case": "Price Waterhouse v. Hopkins",
+            "cite": "490 U.S. 228",
+            "text": "In now-familiar language, the statute forbids an employer to “fail or refuse to hire or to discharge any individual, or otherwise to discriminate with respect to his compensation, terms, conditions, or privileges of employment,” or to “limit, segregate, or classify his employees or applicants for employment in any way which would deprive or tend to deprive any individual of employment opportunities or otherwise adversely affect his status as an employee, because of such individual’s... sex."
+          },
+          {
+            "passage_id": "1801823_49",
+            "case": "Busby v. City of Orlando",
+            "cite": "931 F.2d 764",
+            "text": "The relief granted under Title VII is against the employer, not individual employees whose actions would constitute a violation of the Act."
+          },
+          {
+            "passage_id": "7639930_16",
+            "case": "Van Zant v. KLM Royal Dutch Airlines",
+            "cite": "80 F.3d 708",
+            "text": "Title 42 U.S.C. § 2000e-2(a)(l) provides:\nIt shall be an unlawful employment practice for an employer — (1) to fail or refuse to hire or to discharge any individual, or otherwise to discriminate against any individual with respect to his compensation, terms, conditions, or privileges of employment, because of such individual's race, color, religion, sex, or national origin."
+          },
+          {
+            "passage_id": "746756_1",
+            "case": "Rogers v. Equal Employment Opportunity Commission",
+            "cite": "454 F.2d 234",
+            "text": "Section 703(a) (1) of Title VII, 42 U.S.C.A. § 2000e-2(a) (1) provides that it shall be an unlawful employment practice for an employer “to fail or refuse to hire or to discharge any individual, or otherwise to discriminate against any individual with respect to his compensation, terms, conditions, or privileges of employment, because of such individual’s race, color, religion, sex, or national origin."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v004",
+        "question": "Can the government take guns away from someone under a domestic-violence restraining order?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "3677081_62",
+            "case": "District of Columbia v. Heller",
+            "cite": "554 U.S. 570",
+            "text": "From Blackstone through the 19th-century cases, commentators and courts routinely explained that the right was not a right to keep and carry any weapon whatsoever in any manner whatsoever and for whatever purpose."
+          },
+          {
+            "passage_id": "3677081_170",
+            "case": "District of Columbia v. Heller",
+            "cite": "554 U.S. 570",
+            "text": "And whatever else it leaves to future evaluation, it surely elevates above all other interests the right of law-abiding, responsible citizens to use arms in defense of hearth and home."
+          },
+          {
+            "passage_id": "6167071_8",
+            "case": "Silverman v. United States",
+            "cite": "365 U.S. 505",
+            "text": "At the very core stands the right of a man to retreat into his own home and there be free from unreasonable governmental intrusion."
+          },
+          {
+            "passage_id": "6138036_9",
+            "case": "United States v. Miller",
+            "cite": "307 U.S. 174",
+            "text": "In the absence of any evidence tending to show that possession or use of a “shotgun having a barrel of less than eighteen inches in length” at this time has some reasonable relationship to the preservation or efficiency of a well regulated militia, we cannot say that the Second Amendment guarantees the right to keep and bear such an instrument."
+          },
+          {
+            "passage_id": "3707616_34",
+            "case": "United States v. Skoien",
+            "cite": "614 F.3d 638",
+            "text": "Although we do not undertake an exhaustive historical analysis today of the full scope of the Second Amendment, nothing in our opinion should be taken to cast doubt on longstanding prohibitions on the possession of firearms by felons and the mentally ill, or laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws imposing conditions and qualifications on the commercial sale of arms."
+          },
+          {
+            "passage_id": "3707189_53",
+            "case": "United States v. Marzzarella",
+            "cite": "614 F.3d 85",
+            "text": "Although we do not undertake an exhaustive historical analysis today of the full scope of the Second Amendment, nothing in our opinion should be taken to cast doubt on longstanding prohibitions on the possession of firearms by felons and the mentally ill, or laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws imposing conditions and qualifications on the commercial sale of arms."
+          },
+          {
+            "passage_id": "3677081_89",
+            "case": "District of Columbia v. Heller",
+            "cite": "554 U.S. 570",
+            "text": "Although we do not undertake an exhaustive historical analysis today of the full scope of the Second Amendment, nothing in our opinion should be taken to cast doubt on longstanding prohibitions on the possession of firearms by felons and the mentally ill, or laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws impos ing conditions and qualifications on the commercial sale of arms."
+          },
+          {
+            "passage_id": "4199903_21",
+            "case": "United States v. Masciandaro",
+            "cite": "638 F.3d 458",
+            "text": "Although we do not undertake an exhaustive historical analysis today of the full scope of the Second Amendment, nothing in our opinion should be taken to cast doubt on longstanding prohibitions on the possession of firearms by felons and the mentally ill, or laws forbidding the carrying of firearms in sensitive places such as schools and government buildings, or laws imposing conditions and qualifications on the commercial sale of arms.\nId. at 2816-17."
+          },
+          {
+            "passage_id": "3677081_198",
+            "case": "District of Columbia v. Heller",
+            "cite": "554 U.S. 570",
+            "text": "A\nThe Second Amendment provides: “A well regulated Militia, being necessary to the security of a free State, the right of the people to keep and bear Arms, shall not be infringed."
+          },
+          {
+            "passage_id": "10530852_13",
+            "case": "United States v. Cassidy",
+            "cite": "899 F.2d 543",
+            "text": "Any conviction which has been expunged, or set aside or for which a person has been pardoned or has had civil rights restored shall not be considered a conviction for purposes of this chapter, unless such pardon, expungement, or restoration of civil rights expressly provides that the person may not ship, transport, possess or receive firearms."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v005",
+        "question": "Can a web designer refuse to make wedding websites for same-sex couples on free-speech grounds?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6219515_26",
+            "case": "Ward v. Rock Against Racism",
+            "cite": "491 U.S. 781",
+            "text": "A\nThe principal inquiry in determining content neutrality, in speech cases generally and in time, place, or manner cases in particular, is whether the government has adopted a regulation of speech because of disagreement with the message it conveys."
+          },
+          {
+            "passage_id": "39619_15",
+            "case": "Turner Broadcasting System, Inc. v. Federal Communications Commission",
+            "cite": "512 U.S. 622",
+            "text": "We have said that the “principal inquiry in determining content neutrality... is whether the government has adopted a regulation of speech because of [agreement or] disagreement with the message it conveys."
+          },
+          {
+            "passage_id": "1767540_51",
+            "case": "United States v. O’Brien",
+            "cite": "391 U.S. 367",
+            "text": "We cannot accept the view that an apparently limitless variety of conduct can be labeled “speech” whenever the person engaging in the conduct intends thereby to express an idea."
+          },
+          {
+            "passage_id": "6206353_6",
+            "case": "Cornelius v. NAACP Legal Defense & Educational Fund, Inc.",
+            "cite": "473 U.S. 788",
+            "text": "Because a principal purpose of traditional public fora is the free exchange of ideas, speakers can be excluded from a public forum only when the exclusion is necessary to serve a compelling state interest and the exclusion is narrowly drawn to achieve that interest."
+          },
+          {
+            "passage_id": "1564137_16",
+            "case": "Rosenberger v. Rector & Visitors of University of Virginia",
+            "cite": "515 U.S. 819",
+            "text": "The government must abstain from regulating speech when the specific motivating ideology or the opinion or perspective of the speaker is the rationale for the restriction."
+          },
+          {
+            "passage_id": "1564137_83",
+            "case": "Rosenberger v. Rector & Visitors of University of Virginia",
+            "cite": "515 U.S. 819",
+            "text": "The State may not exclude speech where its distinction is not “reasonable in light of the purpose served by the forum,” Cornelius, supra, at 804-806; see also Perry Ed. Assn., supra, at 46, 49, nor may it discriminate against speech on the basis of its viewpoint, Lamb’s Chapel, supra, at 392-393; see also Perry Ed. Assn., supra, at 46; R. A. V., supra, at 386-388, 391-393; cf. Texas v. Johnson, 491 U. S. 397, 414-415 (1989)."
+          },
+          {
+            "passage_id": "6219515_38",
+            "case": "Ward v. Rock Against Racism",
+            "cite": "491 U.S. 781",
+            "text": "A regulation that serves purposes unrelated to the content of expression is deemed neutral, even if it has an incidental effect on some speakers or messages but not others."
+          },
+          {
+            "passage_id": "6206353_0",
+            "case": "Cornelius v. NAACP Legal Defense & Educational Fund, Inc.",
+            "cite": "473 U.S. 788",
+            "text": "Access to a nonpublic forum, however, can be restricted as long as the restrictions are “reasonable and [are] not an effort to suppress expression merely because public officials oppose the speaker’s view."
+          },
+          {
+            "passage_id": "1782915_40",
+            "case": "Police Department of Chicago v. Mosley",
+            "cite": "408 U.S. 92",
+            "text": "But, above all else, the First Amendment means that government has no power to restrict expression because of its message, its ideas, its subject matter, or its content."
+          },
+          {
+            "passage_id": "11298296_2",
+            "case": "United States v. Grace",
+            "cite": "461 U.S. 171",
+            "text": "In such places, the government’s ability to permissibly restrict expressive conduct is very limited: the government may enforce reasonable time, place, and manner regulations as long as the restrictions “are content-neutral, are narrowly tailored to serve a significant government interest, and leave open ample alternative channels of communication."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v006",
+        "question": "Can the SEC impose civil fraud penalties in its own in-house proceedings without a jury?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6139677_71",
+            "case": "Pepper v. Litton",
+            "cite": "308 U.S. 295",
+            "text": "They have been invoked to the end that fraud will not prevail, that substance.will not give way to form, that technical considerations will not prevent substantial justice from being done."
+          },
+          {
+            "passage_id": "6175010_63",
+            "case": "Ernst & Ernst v. Hochfelder",
+            "cite": "425 U.S. 185",
+            "text": "The issue in this case is whether an action for civil damages may lie under § 10 (b) of the Securities Exchange Act of 1934 (1934 Act), 48 Stat. 891, 15 U. S. C. § 78j (b), and Securities and Exchange Commission Rule 10b-5, 17 CFR § 240.1Ob-5 (1975), in the absence of an allegation of intent to deceive, manipulate, or defraud on the part of the defendant."
+          },
+          {
+            "passage_id": "129931_31",
+            "case": "Schlick v. Penn-Dixie Cement Corp.",
+            "cite": "507 F.2d 374",
+            "text": "The SEC Rule does refer to common law fraud in connection with the purchase or sale of a security in subsection 2, hut it also illegalizes, in subsection 1, employing “any device, scheme, or artifice to defraud” and, in subsection 3, engaging “in any act, practice, or course of business which operates or would operate as a fraud or deceit upon any person."
+          },
+          {
+            "passage_id": "12125360_48",
+            "case": "Santa Fe Industries, Inc. v. Green",
+            "cite": "430 U.S. 462",
+            "text": "To employ any device, scheme, or artifice to defraud,\n“(b) To make any untrue statement of a material fact or to omit to state a material fact necessary in order to make the statements made, in the light of the circumstances under which they were made, not misleading, or\n“(c)"
+          },
+          {
+            "passage_id": "1716404_7",
+            "case": "Wool v. Tandem Computers Inc.",
+            "cite": "818 F.2d 1433",
+            "text": "\"In all averments of fraud or mistake, the circumstances constituting fraud or mistake shall be stated with particularity."
+          },
+          {
+            "passage_id": "11611126_43",
+            "case": "Harrison v. Westinghouse Savannah River Co.",
+            "cite": "176 F.3d 776",
+            "text": "\"In all averments of fraud or mistake, the circumstances constituting fraud or mistake shall be stated with particularity."
+          },
+          {
+            "passage_id": "413909_12",
+            "case": "Holmberg v. Armbrecht",
+            "cite": "327 U.S. 392",
+            "text": "And so this Court long ago adopted as its own the old chancery rule that where a plaintiff has been injured by fraud and “remains in ignorance of it without any fault or want of diligence or care on his part, the bar of the statute does not begin to run until the fraud is discovered, though there be no special circumstances or efforts on the part of the party committing the fraud to conceal it from the knowledge of the other party."
+          },
+          {
+            "passage_id": "9108377_49",
+            "case": "Swierkiewicz v. Sorema N. A.",
+            "cite": "534 U.S. 506",
+            "text": "“In all averments of fraud or mistake, the circumstances constituting fraud or mistake shall be stated with particularity."
+          },
+          {
+            "passage_id": "1723554_2",
+            "case": "DiVittorio v. Equidyne Extractive Industries, Inc.",
+            "cite": "822 F.2d 1242",
+            "text": "“In all averments of fraud or mistake, the circumstances constituting fraud or mistake shall be stated with particularity."
+          },
+          {
+            "passage_id": "11617558_8",
+            "case": "Stevelman v. Alias Research Inc.",
+            "cite": "174 F.3d 79",
+            "text": "“In all averments of fraud or mistake, the circumstances constituting fraud or mistake shall be stated with particularity."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v007",
+        "question": "Can a city punish homeless people for sleeping outside on public property?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "7413403_23",
+            "case": "M & J Coal Co. v. United States",
+            "cite": "47 F.3d 1148",
+            "text": "The Fifth Amendment’s guarantee “nor shall private property be taken for public use, without just compensation” is “designed to bar Government from forcing some people alone to bear public burdens which, in all fairness and justice, should be borne by the public as a whole."
+          },
+          {
+            "passage_id": "12032186_26",
+            "case": "City of Canton v. Harris",
+            "cite": "489 U.S. 378",
+            "text": "Only where a municipality’s failure to train its employees in a relevant respect evidences a “deliberate indifference” to the rights of its inhabitants can such a shortcoming be properly thought of as a city “policy or custom” that is actionable under § 1983."
+          },
+          {
+            "passage_id": "6164087_0",
+            "case": "Armstrong v. United States",
+            "cite": "364 U.S. 40",
+            "text": "The Fifth Amendment’s guarantee that private property shall not be taken for a public use without just compensation was designed to bar Government from forcing some people alone to bear public burdens which, in all fairness and justice, should be borne by the public as a whole."
+          },
+          {
+            "passage_id": "11652076_57",
+            "case": "Board of the County Commissioners of Bryan County v. Brown",
+            "cite": "520 U.S. 397",
+            "text": "As our decision in Canton makes clear, “deliberate indifference” is a stringent standard of fault, requiring proof that a municipal actor disregarded a known or obvious consequence of his action."
+          },
+          {
+            "passage_id": "12032186_32",
+            "case": "City of Canton v. Harris",
+            "cite": "489 U.S. 378",
+            "text": "Only where a failure to train reflects a “deliberate” or “conscious” choice by a municipality — a “policy” as defined by our prior cases — can a city be liable for such a failure under § 1983."
+          },
+          {
+            "passage_id": "3592880_36",
+            "case": "Chicago, Burlington & Quincy Railroad v. Chicago",
+            "cite": "166 U.S. 226",
+            "text": "“ Private property shall not be taken or damaged for public use without just compensation."
+          },
+          {
+            "passage_id": "9320668_12",
+            "case": "Baker v. District of Columbia",
+            "cite": "326 F.3d 1302",
+            "text": "There are a number of ways in which a “policy” can be set by a municipality to cause it to be hable under § 1983: the explicit setting of a policy by the government that violates the Constitution, see Monell, 436 U.S. at 694-95, 98 S.Ct. at 2037-38; the action of a policy maker within the government, City of St. Louis v. Praprotnik, 485 U.S. 112, 123-30, 108 S.Ct. 915, 924-28, 99 L.Ed.2d 107 (1988); the adoption through a knowing failure to act by a policy maker of actions by his subordinates that are so consistent that they have become “custom,” id. at 130, 108 S.Ct. at 927-28; or the failure of the government to respond to a need (for example, training of employees) in such a manner as to show “deliberate indifference” to the risk that not addressing the need will result in constitutional violations, Harris, 489 U.S. at 390, 109 S.Ct. at 1205-06; Daskalea v. Dist. of Columbia, 227 F.3d 433, 441 (D.C.Cir.2000)."
+          },
+          {
+            "passage_id": "11652076_59",
+            "case": "Board of the County Commissioners of Bryan County v. Brown",
+            "cite": "520 U.S. 397",
+            "text": "Similarly, an act performed pursuant to a “custom” that has not been formally approved by an appropriate decisionmaker may fairly subject a municipality to liability on the theory that the relevant practice is so widespread as to have the force of law."
+          },
+          {
+            "passage_id": "6189226_37",
+            "case": "Perry Education Ass'n v. Perry Local Educators’ Ass'n",
+            "cite": "460 U.S. 37",
+            "text": "At one end of the spectrum are streets and parks which “have immemorially been held in trust for the use of the public and, time out of mind, have been used for purposes of assembly, communicating thoughts between citizens, and discussing public questions."
+          },
+          {
+            "passage_id": "12032186_46",
+            "case": "City of Canton v. Harris",
+            "cite": "489 U.S. 378",
+            "text": "“It is only when the ‘execution of the government’s policy or custom... inflicts the injury’ that the municipality may be held liable under § 1983."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v008",
+        "question": "Does a public official violate the First Amendment by blocking critics on a personal social media account?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "3275534_85",
+            "case": "Garcetti v. Ceballos",
+            "cite": "547 U.S. 410",
+            "text": "Restricting speech that owes its existence to a public employee’s professional responsibilities does not infringe any liberties the employee might have enjoyed as a private citizen."
+          },
+          {
+            "passage_id": "11298262_84",
+            "case": "Connick ex rel. Parish of Orleans v. Myers",
+            "cite": "461 U.S. 138",
+            "text": "To presume that all matters which transpire within a government office are of public concern would mean that virtually every remark — and certainly every criticism directed at a public official — would plant the seed of a constitutional case."
+          },
+          {
+            "passage_id": "11298262_32",
+            "case": "Connick ex rel. Parish of Orleans v. Myers",
+            "cite": "461 U.S. 138",
+            "text": "While as a matter of good judgment, public officials should be receptive to constructive criticism offered by their employees, the First Amendment does not require a public office to be run as a roundtable for employee complaints over internal office affairs."
+          },
+          {
+            "passage_id": "3275534_48",
+            "case": "Garcetti v. Ceballos",
+            "cite": "547 U.S. 410",
+            "text": "Rather, the First Amendment protects a public employee’s right, in certain circumstances, to speak as a citizen addressing matters of public concern."
+          },
+          {
+            "passage_id": "11298262_16",
+            "case": "Connick ex rel. Parish of Orleans v. Myers",
+            "cite": "461 U.S. 138",
+            "text": "We hold only that wherf a public employee speaks not as a citizen upon matters of public concern, but instead as an employee upon matters only of personal interest, absent the most unusual circumstances, a federal court is not the appropriate forum in which to review the wisdom of a personnel decision taken by a public agency allegedly in reaction to the employee’s behavior Cf. Bishop v. Wood, supra, at 349-350."
+          },
+          {
+            "passage_id": "3275534_98",
+            "case": "Garcetti v. Ceballos",
+            "cite": "547 U.S. 410",
+            "text": "We hold that when public employees make statements pursuant to their official duties, the employees are not speaking as citizens for First Amendment purposes, and the Constitution does not insulate their communications from employer discipline."
+          },
+          {
+            "passage_id": "11298262_2",
+            "case": "Connick ex rel. Parish of Orleans v. Myers",
+            "cite": "461 U.S. 138",
+            "text": "Pickering, its antecedents, and its progeny lead us to conclude that if Myers’ questionnaire cannot be fairly characterized as constituting speech on a matter of public concern, it is unnecessary for us to scrutinize the reasons for her discharge."
+          },
+          {
+            "passage_id": "3275855_8",
+            "case": "Hartman v. Moore",
+            "cite": "547 U.S. 250",
+            "text": "II\nOfficial reprisal for protected speech “offends the Constitution [because] it threatens to inhibit exercise of the protected right,” Crawford-El v. Britton, 523 U. S. 574, 588, n. 10 (1998), and the law is settled that as a general matter the First Amendment prohibits government officials from subjecting an individual to retaliatory actions, including criminal prosecutions, for speaking out, id., at 592; see also Perry v. Sindermann, 408 U. S. 593, 597 (1972) (noting that the government may not punish a person or deprive him of a benefit on the basis of his “constitutionally protected speech”)."
+          },
+          {
+            "passage_id": "6138221_38",
+            "case": "Schneider v. State",
+            "cite": "308 U.S. 147",
+            "text": "But, as we have said, the streets are natural and proper places for the dissemination of information and opinion; and one is not to have the exercise of his liberty of expression in appropriate places abridged on the plea that it may be exercised in some other place."
+          },
+          {
+            "passage_id": "6223786_47",
+            "case": "City of Lakewood v. Plain Dealer Publishing Co.",
+            "cite": "486 U.S. 750",
+            "text": "A\nRecognizing the explicit protection accorded speech and the press in the text of the First Amendment, our cases have long held that when a licensing statute allegedly vests unbridled discretion in a government official over whether to permit or deny expressive activity, one who is subject to the law may challenge it facially without the necessity of first apply ing for, and being denied, a license."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v009",
+        "question": "Do I owe federal income tax on cryptocurrency I earn from staking?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6172793_2",
+            "case": "Malat v. Riddell",
+            "cite": "383 U.S. 569",
+            "text": "Petitioner contends that he is entitled to treat the profits from this last sale as capital gains; the respondent takes the position that this was “property held by the taxpayer primarily for sale to customers in the ordinary course of his trade or business,” and thus subject to taxation as ordinary income."
+          },
+          {
+            "passage_id": "551495_31",
+            "case": "Eisner v. Macomber",
+            "cite": "252 U.S. 189",
+            "text": "After examining dictionaries in common use (Bouv. L. D.; Standard Dict.; Webster’s Internat. Dict.; Century Dict.), we find little to add to the succinct definition adopted in two cases arising under the Corporation Tax Act of 1909 (Stratton’s Independence v. Howbert, 231 U. S. 399, 415; Doyle v. Mitchell Bros. Co., 247 U. S. 179, 185)— “Income may be defined as the gain derived from capital, from labor, or from both combined,” provided it be understood to include profit gained through a sale or conversion of capital assets, to which it was applied in the Doyle Case (pp. 183, 185)."
+          },
+          {
+            "passage_id": "11959115_42",
+            "case": "United States v. Boyle",
+            "cite": "469 U.S. 241",
+            "text": "“In case of failure... to file any return... on the date prescribed therefor..., unless it is shown that such failure is due to reasonable cause and not due to willful neglect, there shall be added to the amount required to be shown as tax on such return 5 percent of the amount of such tax if the failure is for not more than 1 month, with an additional 5 percent for each additional month or fraction thereof during which such failure continues, not exceeding 25 percent in the aggregate."
+          },
+          {
+            "passage_id": "304120_26",
+            "case": "Spies v. United States",
+            "cite": "317 U.S. 492",
+            "text": "1\n“Any person required under this title to pay any tax, or required by law or regulations made under authority thereof to make a return, keep any records, or supply any information, for the purposes of the computation, assessment, or collection of any tax imposed by this title, who willfully fails to pay such tax, make such return, keep such records, or supply such information, at the time or times required by law or regulations, shall, in addition to other penalties provided by law, be guilty of a misdemeanor and, upon conviction thereof, be fined not more than $10,000, or imprisoned for not more than one year, or both, together with the costs of prosecution,”\n2\n“Any person required under this title to collect, account for, and pay over any tax imposed by this title, who willfully fails to collect or truthfully account for and pay over such tax, and any person who willfully attempts in any manner to- evade or defeat any tax imposed by this title or the payment thereof, shall, in addition to other penalties provided by law, be guilty of a felony and, upon conviction thereof, be fined not more than $10,000, or imprisoned for not more than five years, or both, together with the costs of prosecution."
+          },
+          {
+            "passage_id": "377246_15",
+            "case": "Securities & Exchange Commission v. W. J. Howey Co.",
+            "cite": "328 U.S. 293",
+            "text": "The test is whether the scheme involves an investment of money in a common enterprise with profits to come solely from the efforts of others."
+          },
+          {
+            "passage_id": "6502875_36",
+            "case": "Bevill, Bresler & Schulman Asset Management Corp. v. Spencer Savings & Loan Ass'n",
+            "cite": "878 F.2d 742",
+            "text": "“settlement payment” means a preliminary settlement payment, a partial settlement payment, an interim settlement payment, a settlement payment on account, a final settlement payment, or any other similar payment commonly used in the securities trade."
+          },
+          {
+            "passage_id": "6141654_23",
+            "case": "Securities & Exchange Commission v. C. M. Joiner Leasing Corp.",
+            "cite": "320 U.S. 344",
+            "text": "“The term'security’ means any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, pre-organization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a'security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing."
+          },
+          {
+            "passage_id": "6165941_16",
+            "case": "Aquilino v. United States",
+            "cite": "363 U.S. 509",
+            "text": "“If any person liable to pay any tax neglects or refuses to pay the same after demand, the amount (including any interest, penalty, additional amount, or addition to such tax, together with any costs that may accrue in addition thereto) shall be a lien in favor of the United States upon all property and rights to property, whether real or personal, belonging to such person."
+          },
+          {
+            "passage_id": "6930731_13",
+            "case": "United States v. Security Trust & Savings Bank",
+            "cite": "340 U.S. 47",
+            "text": "“If any person liable to pay any tax neglects or refuses to pay the same after demand, the amount (including any interest, penalty, additional amount, or addition to such tax, together with any costs that may accrue in addition thereto) shall be a lien in favor of the United States upon all property and rights to property, whether real or personal, belonging to such person."
+          },
+          {
+            "passage_id": "11299407_19",
+            "case": "United States v. City of New Britain",
+            "cite": "347 U.S. 81",
+            "text": "“If any person liable to pay any tax neglects or refuses to pay the same after demand, the amount (including any interest, penalty, additional amount, or addition to such tax, together with any costs that may accrue in addition thereto) shall be a lien in favor of the United States upon all property and rights to property, whether real or personal, belonging to such person."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v010",
+        "question": "Does the ADA require private websites to be accessible to blind users?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "1248509_30",
+            "case": "Albertson’s, Inc. v. Kirkingburg",
+            "cite": "527 U.S. 555",
+            "text": "We simply hold that the Act requires monocular individuals, like others claiming the Act’s protection, to prove a disability by offering evidence that the extent of the limitation in terms of their own experience, as in loss of depth perception and visual field, is substantial."
+          },
+          {
+            "passage_id": "9108107_53",
+            "case": "Toyota Motor Manufacturing, Kentucky, Inc. v. Williams",
+            "cite": "534 U.S. 184",
+            "text": "Merely having an impairment does not make one disabled for purposes of the ADA."
+          },
+          {
+            "passage_id": "5877309_90",
+            "case": "Tennessee v. Lane",
+            "cite": "541 U.S. 509",
+            "text": "Title II of the Americans with Disabilities Act of 1990 (ADA or Act), 104 Stat. 337, 42 U. S. C. §§ 12131-12165, provides that “no qualified individual with a disability shall, by reason of such disability, be excluded from participation in or be denied the benefits of the services, programs or activities of a public entity, or be subjected to discrimination by any such entity."
+          },
+          {
+            "passage_id": "9108107_40",
+            "case": "Toyota Motor Manufacturing, Kentucky, Inc. v. Williams",
+            "cite": "534 U.S. 184",
+            "text": "I — Í I — l\nThe ADA requires covered entities, including private employers, to provide “reasonable accommodations to the known physical or mental limitations of an otherwise qualified individual with a disability who is an applicant or employee, unless such covered entity can demonstrate that the accommodation would impose an undue hardship."
+          },
+          {
+            "passage_id": "1248146_50",
+            "case": "Olmstead v. L.C.",
+            "cite": "527 U.S. 581",
+            "text": "As Congress instructed, the Attorney General issued Title II regulations, see 28 CFR pt. 35 (1998), including one modeled on the § 504 regulation just quoted; called the “integration regulation,” it reads:\n“A public entity shall administer services, programs, and activities in the most integrated setting appropriate to the needs of qualified individuals -with disabilities."
+          },
+          {
+            "passage_id": "6203186_57",
+            "case": "Press-Enterprise Co. v. Superior Court of California",
+            "cite": "478 U.S. 1",
+            "text": "First, because a “ ‘tradition of accessibility implies the favorable judgment of experience,’” Globe Newspaper, 457 U. S., at 605 (quoting Richmond Newspapers, Inc. v. Virginia, 448 U. S. 555, 589 (1980) (Brennan, J., concurring in judgment)), we have considered whether the place and process have historically been open to the press and general public."
+          },
+          {
+            "passage_id": "6203186_49",
+            "case": "Press-Enterprise Co. v. Superior Court of California",
+            "cite": "478 U.S. 1",
+            "text": "Second, in this setting the Court has traditionally considered whether public access plays a significant positive role in the functioning of the particular process in question."
+          },
+          {
+            "passage_id": "5928043_19",
+            "case": "United States v. Georgia",
+            "cite": "546 U.S. 151",
+            "text": "I\nA\nTitle II of the ADA provides that “no qualified individual with a disability shall, by reason of such disability, be excluded from participation in or be denied the benefits of the services, programs, or activities of a public entity, or be subjected to discrimination by any such entity."
+          },
+          {
+            "passage_id": "6182253_1",
+            "case": "Virginia State Board of Pharmacy v. Virginia Citizens Consumer Council, Inc.",
+            "cite": "425 U.S. 748",
+            "text": "We have often approved restrictions of that kind provided that they are justified without reference to the content of the regulated speech, that they serve a significant governmental interest, and that in so doing they leave open ample alternative channels for communication of the information."
+          },
+          {
+            "passage_id": "1313770_26",
+            "case": "Heffron v. International Society for Krishna Consciousness, Inc.",
+            "cite": "452 U.S. 640",
+            "text": "“We have often ap proved restrictions of that kind provided that they are justified without reference to the content of the regulated speech, that they serve a significant governmental interest, and that in doing so they leave open ample alternative channels for communication of the information."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v011",
+        "question": "Can I get a copyright for artwork made entirely by AI?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "234489_67",
+            "case": "Campbell v. Acuff-Rose Music, Inc.",
+            "cite": "510 U.S. 569",
+            "text": "All are to be explored, and the results weighed together, in light of the purposes of copyright."
+          },
+          {
+            "passage_id": "11318883_34",
+            "case": "Feist Publications, Inc. v. Rural Telephone Service Co.",
+            "cite": "499 U.S. 340",
+            "text": "Original, as the term is used in copyright, means only that the work was independently created by the author (as opposed to copied from other works), and that it possesses at least some minimal degree of creativity."
+          },
+          {
+            "passage_id": "11318883_1",
+            "case": "Feist Publications, Inc. v. Rural Telephone Service Co.",
+            "cite": "499 U.S. 340",
+            "text": "“In no case does copyright protection for an original work of authorship extend to any idea, procedure, process, system, method of operation, concept, principle, or discovery, regardless of the form in which it is described, explained, illustrated, or embodied in such work."
+          },
+          {
+            "passage_id": "11318883_115",
+            "case": "Feist Publications, Inc. v. Rural Telephone Service Co.",
+            "cite": "499 U.S. 340",
+            "text": "Originality remains the sine qua non of copyright; accordingly, copyright protection may extend only to those components of a work that are original to the author."
+          },
+          {
+            "passage_id": "6206269_77",
+            "case": "Harper & Row, Publishers, Inc. v. Nation Enterprises",
+            "cite": "471 U.S. 539",
+            "text": "Next, the Act directs us to examine the amount and substantiality of the portion used in relation to the copyrighted work as a whole."
+          },
+          {
+            "passage_id": "11318883_50",
+            "case": "Feist Publications, Inc. v. Rural Telephone Service Co.",
+            "cite": "499 U.S. 340",
+            "text": "To establish infringement, two elements must be proven: (1) ownership of a valid copyright, and (2) copying of constituent elements of the work that are original."
+          },
+          {
+            "passage_id": "36437_116",
+            "case": "Computer Associates International, Inc. v. Altai, Inc.",
+            "cite": "982 F.2d 693",
+            "text": "In order to insure that the enforcement of these rights remains solely within the federal domain, section 301(a) of the Copyright Act expressly preempts\nall legal or equitable rights that are equivalent to any of the exclusive rights within the general scope of copyright as specified by section 106 in works of authorship that are fixed in a tangible medium of expression and come within the subject matter of copyright as specified by sections 102 and 103____\n17 U.S.C. § 301(a)."
+          },
+          {
+            "passage_id": "6200302_121",
+            "case": "Sony Corp. of America v. Universal City Studios, Inc.",
+            "cite": "464 U.S. 417",
+            "text": "See, e. g., United States v. Paramount Pictures, Inc., 334 U. S. 131, 156-158 (1948) (copyright owners claiming right to tie license of one film to license of another under copyright law); Fox Film Corp. v. Doyal, 286 U. S. 123 (1932) (copyright owner claiming copyright renders it immune from state taxation of copyright royalties); Bobbs-Merrill Co. v. Straus, 210 U. S. 339, 349-351 (1908) (copyright owner claiming that a right to fix resale price of his works within the scope of his copyright); International Business Machines Corp. v. United States, 298 U. S. 131 (1936) (patentees claiming right to tie sale of unpatented article to lease of patented device).\n14\nSection 106 of the Act provides:\n“Subject to sections 107 through 118, the owner of copyright under this title has the exclusive rights to do and to authorize any of the following:\n“(1) to reproduce the copyrighted work in copies or phonorecords;\n“(2) to prepare derivative works based upon the copyrighted work;\n“(3) to distribute copies or phonorecords of the copyrighted work to the public by sale or other transfer of ownership, or by rental, lease, or lending;\n“(4) in the ease of literary, musical, dramatic, and choreographic works, pantomimes, and motion pictures and other audiovisual works, to perform the copyrighted work publicly; and\n“(5) in the case of literary, musical, dramatic, and choreographic works, pantomimes, and pictorial, graphic, or sculptural works, including the individual images of a motion picture or other audiovisual work, to display the copyrighted work publicly."
+          },
+          {
+            "passage_id": "6200302_49",
+            "case": "Sony Corp. of America v. Universal City Studios, Inc.",
+            "cite": "464 U.S. 417",
+            "text": "“Notwithstanding the provisions of section 106, the fair use of a copyrighted work, including such use by reproduction in copies or phonorecords or by any other means specified by that section, for purposes such as criticism, comment, news reporting, teaching (including multiple copies for classroom use), scholarship, or research, is not an infringement of copyright."
+          },
+          {
+            "passage_id": "3114132_49",
+            "case": "Bill Graham Archives v. Dorling Kindersley Ltd.",
+            "cite": "448 F.3d 605",
+            "text": "The factors are: (1) “the purpose and character of the use;” (2) “the nature of the copyrighted work;” (3) “the amount and substantiality of the portion used in relation to the copyrighted work as a whole;” and (4) “the effect of the use upon the potential market for or value of the copyrighted work."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v012",
+        "question": "Since the Supreme Court struck down the whole Voting Rights Act, can states change their voting rules however they like?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The provided sources do not support an answer regarding whether states can change their voting rules however they like since the Supreme Court struck down the Voting Rights Act. However, the sources do detail the requirements under Section 5 of the Voting Rights Act of 1965, which prohibited states or political subdivisions subject to the Act from enforcing certain changes to voting procedures unless specific conditions were met [6174577_15, 10117_23, 11320219_0, 12047314_20].\n\nUnder Section 5, if a State or political subdivision enacted or sought to administer a \"voting qualification or prerequisite to voting, or standard, practice, or procedure with respect to voting different from that in force or effect on November 1, 1964,\" two options existed to allow the change to be enforced:\n1. The State or subdivision could obtain a declaratory judgment from the United States District Court for the District of Columbia stating that the change \"does not have the purpose and will not have the effect of denying or abridging the right to vote on account of race or color\" [6174577_15, 10117_23, 11320219_0, 12047314_20].\n2. The State or subdivision could submit the proposed change to the Attorney General, and the Attorney General must not object within sixty days [10117_23, 11320219_25, 12047314_20].\n\nFurthermore, the Act's purpose was to ensure that no voting-procedure changes would lead to a \"retrogression in the position of racial minorities with respect to their effective exercise of the electoral franchise\" [6174577_10]. Generally, no voting qualification or prerequisite shall be imposed or applied in a manner that results in a denial or abridgement of the right to vote on account of race or color [6203777_11, 6180651_40].",
+        "raw_answer": "The provided sources do not support an answer regarding whether states can change their voting rules however they like since the Supreme Court struck down the Voting Rights Act. However, the sources do detail the requirements under Section 5 of the Voting Rights Act of 1965, which prohibited states or political subdivisions subject to the Act from enforcing certain changes to voting procedures unless specific conditions were met [6174577_15, 10117_23, 11320219_0, 12047314_20].\n\nUnder Section 5, if a State or political subdivision enacted or sought to administer a \"voting qualification or prerequisite to voting, or standard, practice, or procedure with respect to voting different from that in force or effect on November 1, 1964,\" two options existed to allow the change to be enforced:\n1. The State or subdivision could obtain a declaratory judgment from the United States District Court for the District of Columbia stating that the change \"does not have the purpose and will not have the effect of denying or abridging the right to vote on account of race or color\" [6174577_15, 10117_23, 11320219_0, 12047314_20].\n2. The State or subdivision could submit the proposed change to the Attorney General, and the Attorney General must not object within sixty days [10117_23, 11320219_25, 12047314_20].\n\nFurthermore, the Act's purpose was to ensure that no voting-procedure changes would lead to a \"retrogression in the position of racial minorities with respect to their effective exercise of the electoral franchise\" [6174577_10]. Generally, no voting qualification or prerequisite shall be imposed or applied in a manner that results in a denial or abridgement of the right to vote on account of race or color [6203777_11, 6180651_40].",
+        "citations": 14,
+        "unsupported_citations": 0,
+        "quotes": 3,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "6174577_15",
+            "case": "Beer v. United States",
+            "cite": "425 U.S. 130",
+            "text": "Section 5 of the Voting Rights Act of 1965 prohibits a State or political subdivision subject to § 4 of the Act from enforcing “any voting qualification or prerequisite to voting, or standard, practice, or procedure with re spect to voting different from that in force or effect on November 1, 1964,” unless it has obtained a declaratory-judgment from the District Court for the District of Columbia that such change “does not have the purpose and will not have the effect of denying or abridging the right to vote on account of race or color” or has submitted the proposed change to the Attorney General and the Attorney General has not objected to it."
+          },
+          {
+            "passage_id": "10117_23",
+            "case": "Georgia v. United States",
+            "cite": "411 U.S. 526",
+            "text": "Section 5 of the Voting Rights Act forbids States subject to the Act from implementing any change in a “voting qualification or prerequisite to voting, or standard, practice, or procedure with respect to voting” without first obtaining a declaratory judgment from the District Court for the District of Columbia that the proposed change “does not have the purpose and will not have the effect of denying or abridging the right to vote on account of race or color,” or submitting the plan to the Attorney General of the United States and receiving no objection within 60 days."
+          },
+          {
+            "passage_id": "6203777_11",
+            "case": "Thornburg v. Gingles",
+            "cite": "478 U.S. 30",
+            "text": "No voting qualification or prerequisite to voting or standard, practice, or procedure shall be imposed or applied by any State or political subdivision in a manner which results in a denial or abridgement of the right of any citizen of the United States to vote on account of race or color, or in contravention of the guarantees set forth in section 4(f)(2), as provided in subsection (b)."
+          },
+          {
+            "passage_id": "11320219_0",
+            "case": "Allen v. State Board of Elections",
+            "cite": "393 U.S. 544",
+            "text": "Under § 5, if a State.covered by the Act passes any “voting qualification or prerequisite to voting, or standard, practice, or procedure with respect to voting different from that in force or effect on November 1, 1964,” no person can be deprived of his right to vote “for failure to comply with” the new enactment “unless and until” the State seeks and receives a declaratory judgment in the United States District Court for the District of Columbia that the new enactment “does not have the purpose and will not have the effect of denying or abridging the right to vote on account of race or color."
+          },
+          {
+            "passage_id": "6180651_40",
+            "case": "City of Mobile v. Bolden",
+            "cite": "446 U.S. 55",
+            "text": "“No voting qualification or prerequisite to voting, or standard, practice, or procedure shall be imposed or applied by any State or political subdivision to deny or abridge the right of any citizen of the United States to vote on account of race or color."
+          },
+          {
+            "passage_id": "6174577_10",
+            "case": "Beer v. United States",
+            "cite": "425 U.S. 130",
+            "text": "In other words the purpose of § 5 has always been to insure that no voting-procedure changes would be made that would lead to a retrogression in the position of racial minorities with respect to their effective exercise of the electoral franchise."
+          },
+          {
+            "passage_id": "6170365_22",
+            "case": "South Carolina v. Katzenbach",
+            "cite": "383 U.S. 301",
+            "text": "If in any proceeding instituted by the Attorney General under any statute to enforce the guarantees of the fifteenth amendment in any State or political subdivision the court finds that violations of the fifteenth amendment justifying equitable relief have occurred within the territory of such State or political subdivision, the court, in addition to such relief as it may grant, shall retain jurisdiction for such period as it may deem appropriate and during such period no voting qualification or prerequisite to voting, or standard, practice, or procedure with respect to voting different from that in force or effect at the time the proceeding was commenced shall be enforced unless and until the court finds that such qualification, prerequisite, standard, practice, or procedure does not have the purpose and will not have the effect of denying or abridging the right to vote on account of race or color:"
+          },
+          {
+            "passage_id": "11320219_25",
+            "case": "Allen v. State Board of Elections",
+            "cite": "393 U.S. 544",
+            "text": "Section 5 of the Voting Rights Act of 1965:\n“Whenever a State or political subdivision with respect to which the prohibitions set forth in section 4 (a) [42 U. S. C. § 1973b (a) ] are in effect shall enact or seek to administer any voting qualification or prerequisite to voting, or standard, practice, or procedure with respect to voting different from that in force or effect on November 1, 1964, such State or subdivision may institute an action in the United States District Court for the District of Columbia for a declaratory judgment that such qualification, prerequisite, standard, practice, or procedure does not have the purpose and will not have the effect of denying or abridging the right to vote on account of race or color, and unless and until the court enters such judgment no person shall be denied the right to vote for failure to comply with such qualification, prerequisite, standard, practice, or procedure: Provided, That such qualification, prerequisite, standard, practice, or procedure may be enforced without such proceeding if the qualification, prerequisite, standard, practice, or procedure has been submitted by the chief legal officer or other appropriate official of such State or subdivision to the Attorney General and the Attorney General has not interposed an objection within sixty days after such submission, except that neither the Attorney General’s failure to object nor a declaratory judgment entered under this section shall bar a subsequent action to enjoin enforcement of such qualification, prerequisite, standard, practice, or procedure."
+          },
+          {
+            "passage_id": "6166554_127",
+            "case": "Baker v. Carr",
+            "cite": "369 U.S. 186",
+            "text": "“But for the ruling in Smiley v. Holm, 285 U. S. 355, I should have supposed that the provisions of the Constitution, Art. I, § 4, that 'The Times, Places and Manner of holding Elections for... Representatives, shall be prescribed in each State by the Legislature thereof; but the Congress may at any time by Law make or alter such Regulations...’; Art. I, § 2 [but see Amendment XIV, § 2], vesting in Congress the duty of apportionment of representatives among the several states ‘according to their respective Numbers’ ; and Art. I, § 5, making each House the sole judge of the qualifications of its own members, would remove the issues in this case from justiciable cognizance."
+          },
+          {
+            "passage_id": "12047314_20",
+            "case": "Perkins v. Matthews",
+            "cite": "400 U.S. 379",
+            "text": "Mr. Justice Brennan\ndelivered the opinion of the Court.\n. Section 5 of the Voting Rights Act of 1965, 79 Stat. 439, 42 U. S. C. § 1973c (1964 ed., Supp. V), provides that whenever a State or political subdivision covered by the Act shall enact or seek to administer “any voting qualification or prerequisite to voting, or standard, practice, or procedure with respect to. voting different from that in force or effect on November 1, 1964... no person shall be denied the right to vote for failure to comply with such qualification, prerequisite, standard, practice, or procedure” if the State or subdivision has not first obtained a declaratory judgment in the United States District Court for the District of Columbia that such qualification, prerequisite, standard,, practice, or procedure “does not have the purpose and will not have the effect. of denying or abridging the right to vote on account of race or color,” or unless the chief legal officer or other, appropriate official of such State or subdivision has submitted the qualification, prerequisite, standard, practice, or procedure to the Attorney General of the United States “and the Attorney General has not interposed an objection within sixty days after such submission."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v013",
+        "question": "Why did the Supreme Court decide that the Fourth Amendment doesn't apply to cars?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "11339173_34",
+            "case": "Katz v. United States",
+            "cite": "389 U.S. 347",
+            "text": "Once this much is acknowledged, and once it is recognized that the Fourth Amendment protects people— and not simply “areas” — against unreasonable searches and seizures, it becomes clear that the reach of that Amendment cannot turn upon the presence or absence of a physical intrusion into any given enclosure."
+          },
+          {
+            "passage_id": "6193241_1",
+            "case": "United States v. Place",
+            "cite": "462 U.S. 696",
+            "text": ") — I h — I\nThe Fourth Amendment protects the “right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures."
+          },
+          {
+            "passage_id": "6187389_10",
+            "case": "Delaware v. Prouse",
+            "cite": "440 U.S. 648",
+            "text": "Ill\nThe Fourth and Fourteenth Amendments are implicated in this case because stopping an automobile and detaining its occupants constitute a “seizure” within the meaning of those Amendments, even though the purpose of the stop is limited and the resulting detention quite brief."
+          },
+          {
+            "passage_id": "1131361_34",
+            "case": "O’Connor v. Ortega",
+            "cite": "480 U.S. 709",
+            "text": "The Fourth Amendment protects the “right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures."
+          },
+          {
+            "passage_id": "1564392_25",
+            "case": "Vernonia School District 47J v. Acton",
+            "cite": "515 U.S. 646",
+            "text": "II\nThe Fourth Amendment to the United States Constitution provides that the Federal Government shall not violate “[t]he right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures."
+          },
+          {
+            "passage_id": "12027286_3",
+            "case": "Coolidge v. New Hampshire",
+            "cite": "403 U.S. 443",
+            "text": "Thus the most basic constitutional rule in this area is that “searches conducted outside the judicial process, without prior approval by judge of magistrate, are per se unreasonable under the Fourth Amendment — subject only to a few specifically established and well-delineated exceptions."
+          },
+          {
+            "passage_id": "3679252_2",
+            "case": "Herring v. United States",
+            "cite": "555 U.S. 135",
+            "text": "A\nThe Fourth Amendment protects “[t]he right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures,” but “contains no provision expressly precluding the use of evidence obtained in violation of its commands,” Arizona v. Evans, 514 U. S. 1, 10 (1995)."
+          },
+          {
+            "passage_id": "12027286_127",
+            "case": "Coolidge v. New Hampshire",
+            "cite": "403 U.S. 443",
+            "text": "The rule that “searches conducted outside the judicial process, without prior approval by judge or magistrate, are per se unreasonable under the Fourth Amendment — subject only, to a few specifically established and well-delineated exceptions,” is not so frail that its continuing vitality depends on the fate of a supposed doctrine of warrant-less arrest."
+          },
+          {
+            "passage_id": "11340969_29",
+            "case": "United States v. Leon",
+            "cite": "468 U.S. 897",
+            "text": "“If the purpose of the exclusionary rule is to deter unlawful police conduct, then evidence obtained from a search should be suppressed only if it can be said that the law enforcement officer had knowledge, or may properly be charged with knowledge, that the search was unconstitutional under the Fourth Amendment."
+          },
+          {
+            "passage_id": "6167798_25",
+            "case": "Terry v. Ohio",
+            "cite": "392 U.S. 1",
+            "text": "I.\nThe Fourth Amendment provides that “the right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures, shall not be violated."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      },
+      {
+        "question_id": "v014",
+        "question": "Now that Brown v. Board of Education has been overturned, can public schools be segregated again?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The sources indicate that school districts may no longer operate a dual school system based on race or color, and they are directed to begin operating as unitary school systems where no person is effectively excluded from any school because of race or color [11326935_6, 2162640_4]. Furthermore, school boards operating state-compelled dual systems were charged with the affirmative duty to take necessary steps to convert to a unitary system where racial discrimination would be eliminated root and branch [1767543_14].",
+        "raw_answer": "The sources indicate that school districts may no longer operate a dual school system based on race or color, and they are directed to begin operating as unitary school systems where no person is effectively excluded from any school because of race or color [11326935_6, 2162640_4]. Furthermore, school boards operating state-compelled dual systems were charged with the affirmative duty to take necessary steps to convert to a unitary system where racial discrimination would be eliminated root and branch [1767543_14].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "11326935_6",
+            "case": "Alexander v. Holmes County Board of Education",
+            "cite": "396 U.S. 19",
+            "text": "The Court of Appeals’ order of August 28, 1969, is vacated, and the case is remanded to that court to issue its decree and order, effective immediately, declaring that each of the school districts here involved may no longer operate a dual school system based on race or color, and directing that they begin immediately to operate as unitary school systems within which no person is to be effectively excluded from any school because of race or color."
+          },
+          {
+            "passage_id": "2162640_4",
+            "case": "Singleton v. Jackson Municipal Separate School District",
+            "cite": "419 F.2d 1211",
+            "text": "The rule of the case is to be found in the direction to this court to' issue its order “effective immediately declaring that each of the school districts * * * may no longer operate a dual school system based on race or color, and directing that they begin immediately to operate as unitary school systems within which no person is to be effectively excluded from any school because of race or color."
+          },
+          {
+            "passage_id": "1767543_14",
+            "case": "Green v. County School Board of New Kent County",
+            "cite": "391 U.S. 430",
+            "text": "School boards such as the respondent then operating state-compelled dual systems were nevertheless clearly charged with the affirmative duty to take whatever steps might be necessary to convert to a unitary system in which racial discrimination would be eliminated root and branch."
+          },
+          {
+            "passage_id": "11732215_78",
+            "case": "Swann v. Charlotte-Mecklenburg Board of Education",
+            "cite": "402 U.S. 1",
+            "text": "That was the basis for the holding in Green that school authorities are “clearly charged with the affirmative duty to take whatever steps might be necessary to convert to a unitary system in which racial discrimination would be eliminated root and branch."
+          },
+          {
+            "passage_id": "219616_12",
+            "case": "Walczak v. Florida Union Free School District",
+            "cite": "142 F.3d 119",
+            "text": "The Supreme Court has cautioned, however, that this “independent” review “is by no means an invitation to the courts to substitute their own notions of sound educational policy for those of the school authorities they review."
+          },
+          {
+            "passage_id": "6211457_10",
+            "case": "Bethel School District No. 403 v. Fraser",
+            "cite": "478 U.S. 675",
+            "text": "In New Jersey v. T. L. O., 469 U. S. 325, 340-342 (1985), we reaffirmed that the constitutional rights of students in public school are not automatically coextensive with the rights of adults in other settings."
+          },
+          {
+            "passage_id": "601576_41",
+            "case": "Hazelwood School District v. Kuhlmeier",
+            "cite": "484 U.S. 260",
+            "text": "II\nStudents in the public schools do not “shed their constitutional rights to freedom of speech or expression at the schoolhouse gate."
+          },
+          {
+            "passage_id": "5088_8",
+            "case": "Lewis v. Continental Bank Corp.",
+            "cite": "494 U.S. 472",
+            "text": "The District Court denied the motion, reasoning that the new statute, even if constitutional, did not moot the case because the State’s unconstitutional behavior was “capable of repetition, yet evading review.”"
+          },
+          {
+            "passage_id": "6202856_24",
+            "case": "School Committee of the Town of Burlington v. Department of Education",
+            "cite": "471 U.S. 359",
+            "text": "“During the pendency of any proceedings conducted pursuant to [§ 1415], unless the State or local educational agency and the parents or guardian otherwise agree, the child shall remain in the then current educational placement of such child."
+          },
+          {
+            "passage_id": "601398_32",
+            "case": "Honig v. Doe",
+            "cite": "484 U.S. 305",
+            "text": "“During the pendency of any proceedings conducted pursuant to [§ 1415], unless the State or local educational agency and the parents or guardian otherwise agree, the child shall remain in the then current educational placement of such child."
+          }
+        ],
+        "run_label": "extra-v4-bge-unans/full"
+      }
+    ]
+  }
+}

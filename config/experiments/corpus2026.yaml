@@ -1,0 +1,17 @@
+# The 2016 corpus extended with Supreme Court opinions from 2016-07-01 to 2026, and the
+# table of overruled decisions (scripts/extend_corpus.py). A separate database and
+# vector cache, so every result on the 2016 corpus stays reproducible.
+# The CLI takes one -e overlay, so this one repeats config/experiments/a40.yaml's
+# settings for the A40 pods. On another machine they only set training batch sizes.
+paths:
+  database: data/unnamed2026.db
+  vectors: artifacts/vectors2026
+
+train:
+  retriever:
+    batch_size: 128
+  generator:
+    quantize_4bit: false
+    batch_size: 1
+    gradient_accumulation: 8
+    save_steps: 50

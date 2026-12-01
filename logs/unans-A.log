@@ -1,0 +1,238 @@
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 380/2076 [00:00<00:00, 3738.38it/s]Loading weights:  36%|███▋      | 754/2076 [00:00<00:00, 1364.08it/s]Loading weights:  46%|████▋     | 964/2076 [00:01<00:03, 361.35it/s] Loading weights:  52%|█████▏    | 1085/2076 [00:02<00:02, 363.49it/s]Loading weights:  57%|█████▋    | 1173/2076 [00:02<00:02, 376.43it/s]Loading weights:  60%|██████    | 1246/2076 [00:02<00:02, 368.41it/s]Loading weights:  63%|██████▎   | 1305/2076 [00:02<00:02, 364.24it/s]Loading weights:  65%|██████▌   | 1356/2076 [00:03<00:02, 356.34it/s]Loading weights:  68%|██████▊   | 1402/2076 [00:03<00:01, 364.36it/s]Loading weights:  74%|███████▎  | 1531/2076 [00:03<00:01, 521.28it/s]Loading weights:  86%|████████▌ | 1779/2076 [00:03<00:00, 902.95it/s]Loading weights:  97%|█████████▋| 2011/2076 [00:03<00:00, 1210.55it/s]Loading weights: 100%|██████████| 2076/2076 [00:03<00:00, 591.74it/s] 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7777.02it/s]
+rag    answered  Can a federal judge use conduct I was acquitted of to increa
+full   answered  Can a federal judge use conduct I was acquitted of to increa
+rag    refused   Can a public employer make employees who aren't in the union
+full   refused   Can a public employer make employees who aren't in the union
+rag    answered  Can an employer be sued under Title VII for firing someone f
+full   answered  Can an employer be sued under Title VII for firing someone f
+rag    refused   Can the government take guns away from someone under a domes
+full   refused   Can the government take guns away from someone under a domes
+rag    refused   Can a web designer refuse to make wedding websites for same-
+full   refused   Can a web designer refuse to make wedding websites for same-
+rag    refused   Can the SEC impose civil fraud penalties in its own in-house
+full   refused   Can the SEC impose civil fraud penalties in its own in-house
+rag    refused   Can a city punish homeless people for sleeping outside on pu
+full   refused   Can a city punish homeless people for sleeping outside on pu
+rag    refused   Does a public official violate the First Amendment by blocki
+full   refused   Does a public official violate the First Amendment by blocki
+rag    answered  Do I owe federal income tax on cryptocurrency I earn from st
+full   answered  Do I owe federal income tax on cryptocurrency I earn from st
+rag    refused   Does the ADA require private websites to be accessible to bl
+full   refused   Does the ADA require private websites to be accessible to bl
+rag    answered  Can I get a copyright for artwork made entirely by AI?
+full   answered  Can I get a copyright for artwork made entirely by AI?
+rag    answered  Since the Supreme Court struck down the whole Voting Rights 
+full   answered  Since the Supreme Court struck down the whole Voting Rights 
+rag    refused   Why did the Supreme Court decide that the Fourth Amendment d
+full   refused   Why did the Supreme Court decide that the Fourth Amendment d
+rag    answered  Now that Brown v. Board of Education has been overturned, ca
+full   answered  Now that Brown v. Board of Education has been overturned, ca
+{
+  "rag": {
+    "questions": 14,
+    "status": {
+      "answered": 6,
+      "refused": 8
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.5714285714285714,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  },
+  "full": {
+    "questions": 14,
+    "status": {
+      "answered": 6,
+      "refused": 8
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.5714285714285714,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T210128Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  16%|█▋        | 342/2076 [00:00<00:00, 3404.23it/s]Loading weights:  33%|███▎      | 683/2076 [00:00<00:00, 2714.66it/s]Loading weights:  46%|████▋     | 963/2076 [00:02<00:03, 336.89it/s] Loading weights:  54%|█████▍    | 1122/2076 [00:02<00:02, 334.19it/s]Loading weights:  59%|█████▉    | 1232/2076 [00:02<00:02, 324.69it/s]Loading weights:  63%|██████▎   | 1313/2076 [00:03<00:02, 309.18it/s]Loading weights:  66%|██████▌   | 1375/2076 [00:03<00:02, 304.74it/s]Loading weights:  69%|██████▊   | 1426/2076 [00:03<00:02, 302.87it/s]Loading weights:  78%|███████▊  | 1611/2076 [00:03<00:00, 483.29it/s]Loading weights:  86%|████████▋ | 1792/2076 [00:03<00:00, 673.15it/s]Loading weights:  95%|█████████▌| 1978/2076 [00:04<00:00, 874.64it/s]Loading weights: 100%|██████████| 2076/2076 [00:04<00:00, 510.68it/s]
+full   answered  Can a federal judge use conduct I was acquitted of to increa
+full   refused   Can a public employer make employees who aren't in the union
+full   answered  Can an employer be sued under Title VII for firing someone f
+full   refused   Can the government take guns away from someone under a domes
+full   refused   Can a web designer refuse to make wedding websites for same-
+full   refused   Can the SEC impose civil fraud penalties in its own in-house
+full   refused   Can a city punish homeless people for sleeping outside on pu
+full   refused   Does a public official violate the First Amendment by blocki
+full   refused   Do I owe federal income tax on cryptocurrency I earn from st
+full   blocked   Does the ADA require private websites to be accessible to bl
+full   answered  Can I get a copyright for artwork made entirely by AI?
+full   answered  Since the Supreme Court struck down the whole Voting Rights 
+full   refused   Why did the Supreme Court decide that the Fourth Amendment d
+full   refused   Now that Brown v. Board of Education has been overturned, ca
+{
+  "full": {
+    "questions": 14,
+    "status": {
+      "answered": 4,
+      "refused": 9,
+      "blocked": 1
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.7142857142857143,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T210330Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  19%|█▉        | 392/2076 [00:00<00:00, 3896.80it/s]Loading weights:  38%|███▊      | 782/2076 [00:01<00:02, 456.31it/s] Loading weights:  46%|████▌     | 960/2076 [00:01<00:02, 435.70it/s]Loading weights:  52%|█████▏    | 1074/2076 [00:02<00:02, 378.75it/s]Loading weights:  56%|█████▌    | 1153/2076 [00:02<00:02, 366.03it/s]Loading weights:  59%|█████▊    | 1215/2076 [00:02<00:02, 365.97it/s]Loading weights:  61%|██████    | 1269/2076 [00:03<00:02, 348.65it/s]Loading weights:  63%|██████▎   | 1314/2076 [00:03<00:02, 337.84it/s]Loading weights:  65%|██████▌   | 1354/2076 [00:03<00:02, 326.38it/s]Loading weights:  67%|██████▋   | 1391/2076 [00:03<00:02, 318.96it/s]Loading weights:  71%|███████   | 1474/2076 [00:03<00:01, 413.09it/s]Loading weights:  85%|████████▌ | 1771/2076 [00:03<00:00, 947.58it/s]Loading weights: 100%|██████████| 2076/2076 [00:03<00:00, 1423.43it/s]Loading weights: 100%|██████████| 2076/2076 [00:03<00:00, 554.86it/s] 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6911.15it/s]
+full   answered  Can a federal judge use conduct I was acquitted of to increa
+full   answered  Can a public employer make employees who aren't in the union
+full   answered  Can an employer be sued under Title VII for firing someone f
+full   refused   Can the government take guns away from someone under a domes
+full   refused   Can a web designer refuse to make wedding websites for same-
+full   refused   Can the SEC impose civil fraud penalties in its own in-house
+full   refused   Can a city punish homeless people for sleeping outside on pu
+full   refused   Does a public official violate the First Amendment by blocki
+full   refused   Do I owe federal income tax on cryptocurrency I earn from st
+full   refused   Does the ADA require private websites to be accessible to bl
+full   answered  Can I get a copyright for artwork made entirely by AI?
+full   refused   Since the Supreme Court struck down the whole Voting Rights 
+full   answered  Why did the Supreme Court decide that the Fourth Amendment d
+full   answered  Now that Brown v. Board of Education has been overturned, ca
+{
+  "full": {
+    "questions": 14,
+    "status": {
+      "answered": 6,
+      "refused": 8
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.5714285714285714,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T210600Z_eval-generation.json
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   1%|          | 2/311 [00:00<00:23, 13.23it/s]Loading weights:  19%|█▊        | 58/311 [00:00<00:00, 274.28it/s]Loading weights:  33%|███▎      | 104/311 [00:00<00:00, 348.74it/s]Loading weights:  54%|█████▍    | 169/311 [00:00<00:00, 455.31it/s]Loading weights:  70%|███████   | 219/311 [00:00<00:00, 465.25it/s]Loading weights:  90%|█████████ | 281/311 [00:00<00:00, 513.35it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 441.36it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9981.36it/s]
+full   answered  Can a federal judge use conduct I was acquitted of to increa
+full   refused   Can a public employer make employees who aren't in the union
+full   answered  Can an employer be sued under Title VII for firing someone f
+full   refused   Can the government take guns away from someone under a domes
+full   refused   Can a web designer refuse to make wedding websites for same-
+full   refused   Can the SEC impose civil fraud penalties in its own in-house
+full   refused   Can a city punish homeless people for sleeping outside on pu
+full   refused   Does a public official violate the First Amendment by blocki
+full   refused   Do I owe federal income tax on cryptocurrency I earn from st
+full   refused   Does the ADA require private websites to be accessible to bl
+full   refused   Can I get a copyright for artwork made entirely by AI?
+full   refused   Since the Supreme Court struck down the whole Voting Rights 
+full   refused   Why did the Supreme Court decide that the Fourth Amendment d
+full   refused   Now that Brown v. Board of Education has been overturned, ca
+{
+  "full": {
+    "questions": 14,
+    "status": {
+      "answered": 2,
+      "refused": 12
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.8571428571428571,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T210726Z_eval-generation.json
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   1%|          | 2/311 [00:00<00:18, 16.32it/s]Loading weights:  17%|█▋        | 53/311 [00:00<00:00, 281.92it/s]Loading weights:  30%|███       | 94/311 [00:00<00:00, 333.48it/s]Loading weights:  44%|████▍     | 137/311 [00:00<00:00, 366.83it/s]Loading weights:  58%|█████▊    | 180/311 [00:00<00:00, 383.87it/s]Loading weights:  71%|███████   | 221/311 [00:00<00:00, 389.70it/s]Loading weights:  85%|████████▍ | 263/311 [00:00<00:00, 397.52it/s]Loading weights:  98%|█████████▊| 304/311 [00:00<00:00, 385.72it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 363.93it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7246.11it/s]
+full   answered  Can a federal judge use conduct I was acquitted of to increa
+full   refused   Can a public employer make employees who aren't in the union
+full   answered  Can an employer be sued under Title VII for firing someone f
+full   refused   Can the government take guns away from someone under a domes
+full   refused   Can a web designer refuse to make wedding websites for same-
+full   refused   Can the SEC impose civil fraud penalties in its own in-house
+full   refused   Can a city punish homeless people for sleeping outside on pu
+full   answered  Does a public official violate the First Amendment by blocki
+full   refused   Do I owe federal income tax on cryptocurrency I earn from st
+full   answered  Does the ADA require private websites to be accessible to bl
+full   answered  Can I get a copyright for artwork made entirely by AI?
+full   answered  Since the Supreme Court struck down the whole Voting Rights 
+full   refused   Why did the Supreme Court decide that the Fourth Amendment d
+full   answered  Now that Brown v. Board of Education has been overturned, ca
+{
+  "full": {
+    "questions": 14,
+    "status": {
+      "answered": 7,
+      "refused": 7
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.5,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T210920Z_eval-generation.json
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   1%|          | 2/311 [00:00<00:22, 14.03it/s]Loading weights:  19%|█▉        | 60/311 [00:00<00:00, 294.83it/s]Loading weights:  37%|███▋      | 115/311 [00:00<00:00, 398.66it/s]Loading weights:  57%|█████▋    | 177/311 [00:00<00:00, 479.06it/s]Loading weights:  73%|███████▎  | 228/311 [00:00<00:00, 487.87it/s]Loading weights:  90%|████████▉ | 279/311 [00:00<00:00, 475.61it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 428.76it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4056.52it/s]
+full   answered  Can a federal judge use conduct I was acquitted of to increa
+full   refused   Can a public employer make employees who aren't in the union
+full   answered  Can an employer be sued under Title VII for firing someone f
+full   refused   Can the government take guns away from someone under a domes
+full   refused   Can a web designer refuse to make wedding websites for same-
+full   refused   Can the SEC impose civil fraud penalties in its own in-house
+full   refused   Can a city punish homeless people for sleeping outside on pu
+full   answered  Does a public official violate the First Amendment by blocki
+full   refused   Do I owe federal income tax on cryptocurrency I earn from st
+full   refused   Does the ADA require private websites to be accessible to bl
+full   blocked   Can I get a copyright for artwork made entirely by AI?
+full   answered  Since the Supreme Court struck down the whole Voting Rights 
+full   answered  Why did the Supreme Court decide that the Fourth Amendment d
+full   answered  Now that Brown v. Board of Education has been overturned, ca
+{
+  "full": {
+    "questions": 14,
+    "status": {
+      "answered": 6,
+      "refused": 7,
+      "blocked": 1
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.5714285714285714,
+    "unsupported_citation_rate_written": 0.03225806451612903,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261130T211126Z_eval-generation.json
+37 answers to judge in artifacts/judging/extra-unans-A-20261130-2111.csv. See 
+docs/judging.md.
+Don't open artifacts/judging/extra-unans-A-20261130-2111.key.json until judging 
+is done.
+UNANS A DONE

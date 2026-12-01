@@ -66,7 +66,9 @@ function AskTab() {
                       ? "cites none of the sources"
                       : problem.kind === "unsupported"
                         ? "the trained check found it isn't supported by what it cites"
-                        : `${problem.kind} not in the sources: ${problem.text}`}
+                        : problem.kind === "overruled"
+                          ? problem.text
+                          : `${problem.kind} not in the sources: ${problem.text}`}
                   </li>
                 ))}
               </ul>

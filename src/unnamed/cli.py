@@ -945,6 +945,7 @@ def ask_cmd(
     """Answer a question from retrieved passages, or refuse."""
     from unnamed.rag.generate import GeneratorError, build_generator
     from unnamed.rag.pipeline import answer_question
+    from unnamed.verify.overruled import overruled_for
 
     cfg = state.config()
     generator = build_generator(cfg)
@@ -965,6 +966,7 @@ def ask_cmd(
                 marker_pattern=cfg.verify.citation_markers.pattern,
                 use_checks=checks and retrieval and cfg.verify.citation_markers.enabled,
                 supported=_support_check(cfg),
+                overruled=overruled_for(cfg, conn),
             )
         except GeneratorError as exc:
             console.print(f"[red]{escape(str(exc))}[/red]")
@@ -1079,6 +1081,7 @@ def eval_generation(
     from unnamed.eval.gold import is_answerable, load_questions
     from unnamed.rag.generate import GeneratorError, build_generator
     from unnamed.runs import save_run
+    from unnamed.verify.overruled import overruled_for
 
     cfg = state.config()
     names = [name.strip() for name in arms.split(",")]
@@ -1123,6 +1126,7 @@ def eval_generation(
                 on_item=lambda q, arm, status: console.print(
                     f"{arm:6} {status:9} {escape(q[:60])}"
                 ),
+                overruled=overruled_for(cfg, conn),
             )
         except GeneratorError as exc:
             console.print(f"[red]{escape(str(exc))}[/red]")

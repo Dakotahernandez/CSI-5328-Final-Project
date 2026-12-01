@@ -95,6 +95,19 @@ Recall@10 = how often the passage the judge actually cited is in the top 10 resu
 - Combining with BM25 made every model worse.
 - Caveat: the answer experiments used the first trained MiniLM; the BGE upgrade came
   after them.
+- **At full scale (Nov 30).** Same 5,000 queries, but with LePaRD's next most-quoted
+  passages added, up to all 3.9 million (report §4.1, "At full scale"):
+
+  | Passages | BGE (final) | BM25 |
+  |---|---|---|
+  | 10,000 | 0.449 | 0.262 |
+  | 100,000 | 0.215 | 0.116 |
+  | 1,000,000 | 0.085 | 0.046 |
+  | 3,919,280 | 0.054 | 0.033 |
+
+  Every retriever drops about eightfold, but BGE stays 1.6–1.9× BM25 at every size. Only
+  the exact passage the judge cited counts, so the drop overstates the harm somewhat.
+  The answer tests all used the 10,000 passages, so they're unchanged.
 
 ### 5.2 The rule-based checks catch every invented source
 
@@ -342,6 +355,15 @@ Worth saying in the presentation, since it's a graduate AI course:
     plain ones.
   - DPO's pairs were mostly "the student refused where the teacher answered", so it
     pushed toward answering, not toward being right.
+- **"Does it scale? 10,000 passages is tiny."**
+  - We tested it: with all 3.9 million LePaRD passages, Recall@10 falls from 0.45 to
+    0.05 for our retriever and from 0.26 to 0.03 for BM25. Ours stays ahead at every
+    size, so training's gain holds.
+  - Recall credits only the exact passage the judge cited; with millions of quotations,
+    other passages state the same rule, so the real drop in usefulness is smaller.
+  - Speed isn't the problem: searching all 3.9 million takes under 2 ms per query on a GPU.
+  - We didn't rerun the answer tests at full size (no time to rejudge), so those results
+    are for the 10,000-passage database.
 - **"What would you do next?"**
   - A check that reads the question and the passage together (a cross-encoder or an
     entailment model) instead of comparing them from a distance.

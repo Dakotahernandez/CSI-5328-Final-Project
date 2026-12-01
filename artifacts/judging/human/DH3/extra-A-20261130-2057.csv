@@ -1,0 +1,64 @@
+item,question,answer,sources,judgment,judge,note
+A0151,Can a state be sued in federal court by its own citizens?,"An unconsenting State is immune from suits brought in federal courts by its own citizens, as well as by citizens of another State [6179827_59, 11334896_41]. States may not be sued in federal court unless they consent to it in unequivocal terms or unless Congress unequivocally expresses its intent to abrogate the immunity [6198363_31].","[6179827_59] Edelman v. Jordan, 415 U.S. 651
+While the Amendment by its terms does not bar suits against a State by its own citizens, this Court has con sistently held that an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another State.
+
+[6198363_31] Green v. Mansour, 474 U.S. 64
+Because of the Eleventh Amendment, States may not be sued in federal court unless they consent to it in unequivocal terms or unless Congress, pursuant to a valid exercise of power, unequivocally expresses its intent to abrogate the immunity.
+
+[11334896_41] Pennhurst State School & Hospital v. Halderman, 465 U.S. 89
+B
+This Court’s decisions thus establish that “an unconsenting State is immune from suits brought in federal courts by her own citizens as well as by citizens of another state.
+
+[6210401_19] Will v. Michigan Department of State Police, 491 U.S. 58
+As such, it is no different from a suit against the State itself.
+
+[1490618_111] Monell v. Department of Social Services, 436 U.S. 658
+55
+Since official-capacity suits generally represent only another way of pleading an action against an entity of which an officer is an agent- — at least where Eleventh Amendment considerations do not control analysis— our holding today that local governments can be sued under § 1983 necessarily decides that local government officials sued in their official capacities are “persons” under § 1983 in those cases in which, as here, a local government would be suable in its own name.
+
+[84435_80] Scheuer v. Rhodes, 416 U.S. 232
+“The Judicial power of the United States shall not be construed to extend to any suit in law or equity, commenced or prosecuted against one of the United States by Citizens of another State.
+
+[10134_14] Employees of Department of Public Health v. Department of Public Health, 411 U.S. 279
+“The Judicial power of the United States shall not be construed to extend to any suit in law or equity, commenced or prosecuted against one of the United States by Citizens of another State, or by Citizens or Subjects of any Foreign State.
+
+[6166693_42] Parden v. Terminal Railway of Alabama State Docks Department, 377 U.S. 184
+“The Judicial power of the United States shall not be construed to extend to any suit in law or equity, commenced or prosecuted against one of the United States by Citizens of another State, or by Citizens or Subjects of any Foreign State.
+
+[1230205_15] Ford Motor Co. v. Department of Treasury, 323 U.S. 459
+“The Judicial power of the United States shall not be construed to extend to any suit in law or equity, commenced or prosecuted against one of the United States by Citizens of another State, or by Citizens or Subjects of any Foreign State.
+
+[6179827_16] Edelman v. Jordan, 415 U.S. 651
+“The judicial power of the United States shall not be construed to extend to any suit in law or equity, commenced or prosecuted against one of the United States by Citizens of another State, or by Citizens or Subjects of any Foreign State.",correct,DH3,
+A0305,Can a prosecutor strike jurors because of their race?,"The Equal Protection Clause prohibits a prosecutor from challenging potential jurors solely because of their race or based on the assumption that Black jurors, as a group, will be unable to impartially consider the State's case against a Black defendant [12787_45].","[12787_45] Batson v. Kentucky, 476 U.S. 79
+Although a prosecutor ordinarily is entitled to exercise permitted peremptory challenges “for any reason at all, as long as that reason is related to his view concerning the outcome” of the case to be tried, United States v. Robinson, 421 F. Supp. 467, 473 (Conn. 1976), mandamus granted sub nom. United States v. Newman, 549 F. 2d 240 (CA2 1977), the Equal Protection Clause forbids the prosecutor to challenge potential jurors solely on account of their race or on the assumption that black jurors as a group will be unable impartially to consider the State’s case against a black defendant.
+
+[12787_46] Batson v. Kentucky, 476 U.S. 79
+To establish such a case, the defendant first must show that he is a member of a cognizable racial group, Castaneda v. Partida, supra, at 494, and that the prosecutor has exercised peremptory challenges to remove from the venire members of the defendant’s race.
+
+[8209132_11] Miller-El v. Dretke, 545 U.S. 231
+If a prosecutor’s proffered reason for striking a black panelist applies just as well to an otherwise-similar nonblack who is permitted to serve, that is evidence tending to prove purposeful discrimination to be considered at Batson’s third step.
+
+[1340390_1] Purkett v. Elem, 514 U.S. 765
+Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral.
+
+[6223686_27] Hernandez v. New York, 500 U.S. 352
+Unless a discriminatory intent is inherent in the prosecutor’s explanation, the reason offered will be deemed race neutral.
+
+[6205694_14] Darden v. Wainwright, 477 U.S. 168
+The relevant question is whether the prosecutors’ comments “so infected the trial with unfairness as to make the resulting conviction a denial of due process.
+
+[84180_5] Donnelly v. DeChristoforo, 416 U.S. 637
+But here the claim is only that a prosecutor’s remark about respondent’s expectations at trial by itself so infected the trial with unfairness as to make the resulting conviction a denial of due process.
+
+[28110_22] Greer v. Miller, 483 U.S. 756
+This Court has recognized that prosecutorial misconduct may “so infec[t] the trial with unfairness as to make the resulting conviction a denial of due process.
+
+[6223686_47] Hernandez v. New York, 500 U.S. 352
+Once a prosecutor has offered a race-neutral explanation for the peremptory challenges and the trial court has ruled on the ultimate question of intentional discrimination, the preliminary issue of whether the defendant had made a prima facie showing becomes moot.
+
+[1787611_4] Adams v. Texas, 448 U.S. 38
+”
+And in Lockett v. Ohio, 438 U. S. 586, 595-596 (1978), we upheld against a Witherspoon challenge the exclusion of several jurors who were unable to respond affirmatively to the following question:
+“[D]o you feel that you could take an oath to well and truely [sic] try this case... and follow the law, or is your conviction so strong that you cannot take an oath, knowing that a possibility exists in regard to capital punishment?”
+This line of cases establishes the general proposition that a juror may not be challenged for cause based on his views about capital punishment unless those views would prevent or substantially impair the performance of his duties as a juror in accordance with his instructions and his oath.",correct,DH3,

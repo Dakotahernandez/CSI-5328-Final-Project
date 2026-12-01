@@ -67,6 +67,14 @@ def generator(cfg: Annotated[Config, Depends(config)]) -> Generator | None:
     return _cached_generator(cfg.model_dump_json())
 
 
+def _overruled(cfg: Config) -> dict[str, str]:
+    """Overruled cases to block; none when the database has no overruled table."""
+    from unnamed.verify.overruled import overruled_for
+
+    with db_module.session(cfg.paths.database, read_only=True) as conn:
+        return overruled_for(cfg, conn)
+
+
 @lru_cache(maxsize=1)
 def _support_check(signature: str) -> Any:
     """The trained support check, when it is turned on and has been trained."""
@@ -112,6 +120,7 @@ def ask(
             marker_pattern=cfg.verify.citation_markers.pattern,
             use_checks=cfg.verify.citation_markers.enabled,
             supported=_support_check(cfg.model_dump_json()),
+            overruled=_overruled(cfg),
         ))
     except GeneratorError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
@@ -147,6 +156,7 @@ def compare(
     if model is None:
         raise HTTPException(status_code=503, detail="No answering model is set up on this machine.")
     sources = _search(cfg, request.question)
+    overruled = _overruled(cfg)
     arms: list[ArmAnswer] = []
     try:
         for name, retrieval, checks in COMPARE_ARMS:
@@ -157,6 +167,7 @@ def compare(
                 refusal=cfg.train.generator.refusal,
                 marker_pattern=cfg.verify.citation_markers.pattern,
                 use_checks=checks,
+                overruled=overruled,
             )
             arms.append(ArmAnswer(arm=name, result=_public(result)))
     except GeneratorError as exc:

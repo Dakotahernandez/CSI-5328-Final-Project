@@ -18,7 +18,7 @@ import json
 import random
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -131,6 +131,7 @@ def run_questions(
     refusal: str,
     marker_pattern: str,
     on_item: Callable[[str, str, str], None] = lambda _question, _arm, _status: None,
+    overruled: Mapping[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     for question in questions:
@@ -144,6 +145,7 @@ def run_questions(
                 refusal=refusal,
                 marker_pattern=marker_pattern,
                 use_checks=arm.checks,
+                overruled=overruled,
             )
             reporters = [p.text for p in result.problems if p.kind == "reporter"]
             not_in_dataset = [t for t in reporters if not reporter_keys([t]) <= known]
