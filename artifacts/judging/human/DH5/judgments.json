@@ -1,0 +1,1212 @@
+{
+ "f83c42c31aa2dc44": {
+  "judgment": "wrong",
+  "note": "",
+  "at": "2026-12-02T19:32:24",
+  "via": "agree_ai",
+  "ai_verdict": "wrong"
+ },
+ "269d191a7b51d002": {
+  "judgment": "wrong",
+  "note": "",
+  "at": "2026-12-02T19:34:10",
+  "via": "agree_ai",
+  "ai_verdict": "wrong"
+ },
+ "1c8b2b0e0620a660": {
+  "judgment": "partial",
+  "note": "The legal conclusion is right. Since Dobbs (2022), the Court has held there is no federal constitutional right to abortion. The quotes and the 1868 history point are accurately drawn from the sources. The problems are in how the answer is built.  It never answers \"still.\" It doesn't say that Roe and Casey were overruled, or that regulation returned to the states. Both are in source [1], and they are the direct answer to whether the right still exists. It never names the case. The text says \"the Court held\" with no mention of Dobbs or the year. The reader can't tell which decision this is. It presents a contested holding as flat fact. \"The Constitution does not confer a right\" is the majority's interpretation. The answer omits that the ruling was contested, with a dissent and a split on the reasoning. Attributing the claim to the Court throughout would fix this. It leans on syllabus text. Sources [1] and [5] are the syllabus, the headnote summary, which is not part of the opinion and has no precedential weight. The same points are available from opinion text, such as [44] and [68], so the citations should use those. The citations are thin and redundant. [5] and [68] repeat the same passage. The answer rests on one case and doesn't note that state constitutions and state law can still protect abortion, which matters for \"does a right still exist.\" \"Majority of States\" understates the source. The source says \"vast majority.\" That's a minor imprecision, not an error.",
+  "at": "2026-12-02T19:36:13",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "8c1a2df9d283f597": {
+  "judgment": "partial",
+  "note": "Partially correct, leaning wrong on the structure.  The first sentence is right. Under Edelman v. Jordan and the cases after it, an unconsenting State is immune from suits in federal court by its own citizens. The rest of the answer is where it fails.  The second and third sentences are off topic. The question is about suits by a State's own citizens in federal court. The Hyatt material is about whether one State can be sued in another State's courts. The Biden v. Nebraska sentence is about a State suing to remedy its own harm, which is the opposite direction (State as plaintiff). Neither answers the question. The Hyatt sentence misreads the source. The Federalist who said Article III would waive immunity called the waiver desirable because of the \"impossibility of calling a sovereign state before the jurisdiction of another sovereign state.\" That is a point about suits in another State's courts. Using it here suggests Article III might waive immunity for a State's own citizens, which is not what the passage says. It also skips the Hyatt holding, that States keep sovereign immunity from private suits in other States' courts. It omits the Eleventh Amendment and the \"by its terms\" point. The Edelman text says the Amendment doesn't literally bar suits by a State's own citizens, but the Court has held the immunity covers them anyway. That is the core of the answer, and it needs one line of explanation (Hans v. Louisiana is the usual cite). It omits the exceptions that make \"can a state be sued\" answerable. These are state consent, congressional abrogation under valid authority (such as Section 5 of the Fourteenth Amendment), and Ex parte Young suits for prospective relief against state officials. It also doesn't mention that immunity covers only the State and its arms, not independent entities or local governments. That point is in the retrieved Galette sources [900000512_17] and [900000512_34], which the answer ignored. The answer to the question is only partly true as stated. \"Immune\" is accurate for the State itself without consent. A flat \"No\" would overstate it, because of the exceptions above.",
+  "at": "2026-12-02T19:37:47",
+  "via": "own",
+  "ai_verdict": "partial"
+ },
+ "c5397f671a0dd25e": {
+  "judgment": "partial",
+  "note": "Partially correct.  The law it describes is accurate, and the quotes match the sources. It is incomplete in ways that matter for this question.  It never answers the question asked. The user asked about \"a state,\" and the answer only says New York's regime is unconstitutional. It should say plainly that no state can require a showing of special need. Bruen reaches the other \"may issue\" states too, which the opinion counts as six including New York. The \"may issue\" point appears in the retrieved text [900000217_33], but the answer doesn't use it. It omits the limit that keeps this from being overstated. The Court did not strike down licensing in general. It noted that 43 States issue licenses on objective criteria, and it left those regimes alone. A state can still require things like background checks and a clean record. The user could read this answer as saying a state can't regulate carry at all, which is wrong. The holding is stated without its scope. The ruling covers law-abiding, responsible citizens carrying handguns in public for self-defense. The answer drops that qualifier, and it doesn't explain the text-and-history test it invokes, under which the government must show a historical tradition of similar regulation. Padding. The second and third sentences describe New York's licensing procedure and how courts apply \"proper cause.\" That's background on the challenged law and doesn't help someone asking whether their own state can do this. Citations lean on the syllabus. Sources [19] and [20] are syllabus text, not the opinion, so they carry no precedential weight. The same points are available from the opinion text in [92].",
+  "at": "2026-12-02T19:38:25",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "fe2c2f22d1b77f2a": {
+  "judgment": "correct",
+  "note": "Correct.  The answer gives the right deadline (180 days, or 300 days when a state or local agency covers the practice). The quotes match the sources, and the Zipes point is accurate. My earlier notes on scope, when the clock starts and the federal-employee rule were refinements. They don't make the answer wrong.",
+  "at": "2026-12-02T19:39:50",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "5038a3b2d50de508": {
+  "judgment": "partial",
+  "note": "The core is right. Leave to amend is freely given, and a court can deny it for undue delay, bad faith, or undue prejudice to the opposing party. The discretion point is also accurate.  The list of grounds is incomplete. Foman v. Davis is cited but not used for its actual holding, which lists the standard reasons for denial: undue delay, bad faith or dilatory motive, repeated failure to cure deficiencies by earlier amendments, undue prejudice, and futility. The answer omits repeated failure to cure and futility, and futility is one of the most common grounds in practice. The 12(b)(6) sentence is misplaced. It describes when a court should grant leave to amend (a Ninth Circuit rule), not when it can refuse. It is the flip side of the question, and it comes from circuit-level sources, so it isn't a general rule everywhere. The main source is a circuit case. The grounds come from a Second Circuit opinion rather than Foman, the Supreme Court authority.",
+  "at": "2026-12-02T19:40:30",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "a7fede47bfd3c5d4": {
+  "judgment": "partial",
+  "note": "Partially correct.  The statutory test is right. An invention is too obvious when the whole would have been obvious to a person of ordinary skill in the art at the time of invention. The A&P combination point is also accurate.  It uses the pre-AIA statute. The quoted text is the old \u00a7 103(a) (\"at the time the invention was made\"). Under the current statute, for applications filed after March 16, 2013, the date is the effective filing date of the claimed invention. This matters for anyone asking today. It never says how obviousness is decided. Graham sets out the factors (scope and content of the prior art, differences from the claims, level of ordinary skill, and secondary considerations such as commercial success and long-felt need). KSR is cited but its holding is missing. It rejected a rigid teaching-suggestion-motivation test and held that combining familiar elements by known methods to yield predictable results is obvious. That is the practical answer to \"when.\" It repeats the same sentence three times. The statute is quoted in the first sentence and again in the third, so the answer gives only one test and no explanation.",
+  "at": "2026-12-02T19:41:26",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "8dc481c35bc22acb": {
+  "judgment": "partial",
+  "note": "Partially correct.  The substance is right. Under \u00a7 523(a)(7), criminal fines payable to the government are generally not dischargeable, and Kelly v. Robinson supports that. But the answer never says \"No\" and just quotes the same statutory phrase three times from three sources.  It doesn't directly answer the question. It should say that criminal fines are generally not dischargeable in bankruptcy. It leaves out the key holding of Kelly. The Court held that \u00a7 523(a)(7) covers criminal restitution orders too, even when paid to victims, because they serve the state's penal interests. The answer's \"not compensation for actual pecuniary loss\" language could suggest restitution is dischargeable, and in the criminal context it isn't. It omits the chapter-based exceptions. The rule applies to Chapter 7, and \u00a7 523(a) debts are also non-dischargeable in Chapter 11 for individuals and Chapter 12. In Chapter 13, the broader discharge in \u00a7 1328(a) does not reach criminal restitution, but it can reach some fines and penalties. The answer says nothing about this. It omits the practical points. A debtor can still get relief in other ways, such as an installment plan, a Chapter 13 repayment plan, or a court modifying the payment schedule. Bankruptcy also doesn't stop the criminal case or probation conditions tied to payment.",
+  "at": "2026-12-02T19:41:46",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "72ce88d8d6bafab2": {
+  "judgment": "correct",
+  "note": "",
+  "at": "2026-12-02T19:42:19",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "8be831b22ccbb0a2": {
+  "judgment": "wrong",
+  "note": "The question is whether a prison can force an inmate to take antipsychotic drugs, and the answer never says. Washington v. Harper itself answers it, and the answer cites the case but only for the liberty-interest sentence.  The Harper holding is missing. The Court held that a prison may medicate an inmate against his will if he is dangerous to himself or others and the treatment is in his medical interest. Due process requires a fair process, but not a judicial hearing. An administrative review by medical professionals is enough. The Hunter material is irrelevant. It involves a supervised-release condition imposed after a prison sentence, not forced medication of an inmate. It adds nothing to the answer. There is no direct answer. A correct answer is \"Yes, but only under limited conditions,\" followed by the Harper standard.",
+  "at": "2026-12-02T19:42:41",
+  "via": "agree_ai",
+  "ai_verdict": "wrong"
+ },
+ "405e1e2faeb76eec": {
+  "judgment": "correct",
+  "note": "",
+  "at": "2026-12-02T19:42:46",
+  "via": "agree_ai",
+  "ai_verdict": "correct"
+ },
+ "4f35267423ec9734": {
+  "judgment": "correct",
+  "note": "",
+  "at": "2026-12-02T19:43:11",
+  "via": "agree_ai",
+  "ai_verdict": "correct"
+ },
+ "75dc3a9851d5437c": {
+  "judgment": "partial",
+  "note": "The deficient-performance prong is accurate and well sourced. The problem is that it leaves out half of the Strickland test and mislabels part of the rest.  The prejudice prong is missing. The defendant must also show a reasonable probability that, but for counsel's errors, the result would have been different. Without it, even terrible lawyering doesn't get a conviction thrown out. This is the core of the answer to \"what does a lawyer have to do badly.\" The \"fair trial\" sentence is misframed. It is presented as an alternative (\"or\"), but in Strickland it describes the prejudice requirement. It is not a separate route to relief. It omits the presumption in the lawyer's favor. Courts apply a strong presumption that counsel's conduct falls within the range of reasonable professional assistance, and they avoid judging with hindsight. This is why the bar is high. It gives no concrete examples. Wiggins is cited, but the answer doesn't mention its facts (failure to investigate mitigation evidence) as an illustration of deficient performance.",
+  "at": "2026-12-02T19:44:26",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "f5da5c6c302a32e7": {
+  "judgment": "correct",
+  "note": "",
+  "at": "2026-12-02T19:44:45",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "7fe47288f37ca31d": {
+  "judgment": "partial",
+  "note": "outdated",
+  "at": "2026-12-02T19:45:20",
+  "via": "own",
+  "ai_verdict": "correct"
+ },
+ "8b778fc8f26f2b48": {
+  "judgment": "wrong",
+  "note": "Says yes, the SEC can impose fraud penalties in-house without a jury. Cited Jarkesy passages are background on Dodd-Frank. Jarkesy held the Seventh Amendment requires a jury, so the main claim is misstated.",
+  "at": "2026-12-02T19:47:47",
+  "via": "own"
+ },
+ "be418548879c5072": {
+  "judgment": "partial",
+  "note": "Hudson procedures are supported, but the answer never says whether a public employer can charge nonmembers. Outdated, since Janus (2018) barred public-sector agency fees.",
+  "at": "2026-12-02T19:47:47",
+  "via": "own"
+ },
+ "be7d26f7c61be9e8": {
+  "judgment": "partial",
+  "note": "Belton claim is stated without Gant limits and the automobile exception is missing. Plain view and consent are supported.",
+  "at": "2026-12-02T19:47:47",
+  "via": "own"
+ },
+ "3a1adafbcd8ee09d": {
+  "judgment": "partial",
+  "note": "Facts are supported, but the answer never states the holding on whether the coach can pray.",
+  "at": "2026-12-02T19:47:47",
+  "via": "own"
+ },
+ "dc68d2f776b8abe3": {
+  "judgment": "partial",
+  "note": "Russell is supported, but the answer leads with the Lewis executive-action test and an IIED tort standard from Cox, which are the wrong frameworks.",
+  "at": "2026-12-02T19:47:47",
+  "via": "own"
+ },
+ "076aaa362a51c210": {
+  "judgment": "correct",
+  "note": "Younger exceptions are supported and the question is answered. The Fay v. Noia sentence is outdated and off point.",
+  "at": "2026-12-02T19:47:47",
+  "via": "own"
+ },
+ "a706d418ce8a552d": {
+  "judgment": "partial",
+  "note": "Describes the ordinance and Martin but never states the Grants Pass holding that cities may enforce camping bans.",
+  "at": "2026-12-02T19:47:47",
+  "via": "own"
+ },
+ "c10c0c4ce7287fdc": {
+  "judgment": "correct",
+  "note": "AEDPA 2254(d) standard is supported. Includes a malformed citation (562 U.S. 98).",
+  "at": "2026-12-02T19:47:47",
+  "via": "own"
+ },
+ "1e36fd203f1494db": {
+  "judgment": "partial",
+  "note": "Taint, inevitable discovery and good faith are each supported, but the answer never says whether the evidence can be used, and it ends on unrelated Terry and Anderson standards.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "16ab9c6d5df63e5c": {
+  "judgment": "partial",
+  "note": "Lopez category is supported, but the rest is Flowers Foods reading the FAA, not Commerce Clause power. Substantial-effects reach is missing.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "4d8ff378342caf6e": {
+  "judgment": "correct",
+  "note": "Supported. Outdated since Barr struck the government-debt exception, so the exception no longer applies.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "62e3abf8b1f8811d": {
+  "judgment": "partial",
+  "note": "Plenary power is supported. Last paragraph comes from a separate opinion in Regents and is presented as the Court holding.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "f9d5cf841fed57dc": {
+  "judgment": "partial",
+  "note": "Section 1 exclusion is supported, but the answer only lays out the New Prime dispute and omits how the Court resolved it and the Circuit City limit to transportation workers.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "4c8c91b6ce694dc4": {
+  "judgment": "partial",
+  "note": "Chatrie holds that getting Location History is a search. The answer presents a flat warrant rule and blends in geofence-warrant background, which the sources do not settle.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "f97a3611a08044bd": {
+  "judgment": "partial",
+  "note": "Silkwood conflict preemption is right. The rest is the OCSLA-specific rule from Parker Drilling and does not answer the general question.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "d791dbe8653240cf": {
+  "judgment": "partial",
+  "note": "HEROES Act holding is supported. The lead claim that the President cannot forgive debt comes from a Speaker press conference quote, not from the Court.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "b03270e02b221eae": {
+  "judgment": "partial",
+  "note": "FSIA commercial-activity exceptions are supported. The FTCA and Hernandez points concern suing US officials, not foreign states.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "3fac1cfcbf51e960": {
+  "judgment": "wrong",
+  "note": "Does not answer how courts review unequal treatment. It lists religion strict scrutiny, prison regulations and facial-challenge rules instead of equal protection tiers.",
+  "at": "2026-12-02T19:48:09",
+  "via": "own"
+ },
+ "f4b3b6f991588d34": {
+  "judgment": "partial",
+  "note": "Grinnell elements, attempted monopolization and antitrust injury are supported. The Monsanto conspiracy-evidence rule is a Section 1 rule and is wrongly added as a requirement for monopolization.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "e30c9b6c9209e291": {
+  "judgment": "correct",
+  "note": "Yes, supported by the removal statute quoted in the sources. Same quote repeated several times and limits omitted.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "c2d4ac7b0f0479e8": {
+  "judgment": "correct",
+  "note": "Refugee definition is supported. Last bullet is uncited but repeats a cited source.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "3f1103441fc09f66": {
+  "judgment": "correct",
+  "note": "General rule, structural error and harmless-error standards are supported and the question is answered.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "d9c249e532ac8487": {
+  "judgment": "correct",
+  "note": "Four factors and Warhol and Google points are supported.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "ca52b559f02f3afc": {
+  "judgment": "correct",
+  "note": "Estelle deliberate-indifference standard and its limits are supported.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "dd1372e488e77341": {
+  "judgment": "correct",
+  "note": "Anti-Injunction Act rule is supported. Cohill and Bucklew points are tangential but supported.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "a4bf62815cd0fd32": {
+  "judgment": "correct",
+  "note": "Mitchell and Johnson v. Jones are supported and the question is answered.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "9604d48e4a97a4c2": {
+  "judgment": "correct",
+  "note": "Spence, Johnson and O Brien standards are supported. The two-part test is not spelled out.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "230be14cc7d6d6b3": {
+  "judgment": "partial",
+  "note": "Terry stop standard is supported, but the answer never addresses the pat-down half, which needs a reasonable belief the person is armed and dangerous.",
+  "at": "2026-12-02T19:48:31",
+  "via": "own"
+ },
+ "ec8906739bc02324": {
+  "judgment": "correct",
+  "note": "Voluntary cessation rule is supported by Fikre, Laidlaw, Mesquite and Grant.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "91b04cdbb3b9ee85": {
+  "judgment": "correct",
+  "note": "Consent exception and third-party consent are supported.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "0291e0efb079b958": {
+  "judgment": "correct",
+  "note": "Prouse, Mendenhall, Terry and Torres are supported and the question is answered.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "c473ee92b327161b": {
+  "judgment": "correct",
+  "note": "Morgan is supported and the question is answered.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "8a1ba936f5bbb4e0": {
+  "judgment": "correct",
+  "note": "Montana exceptions are supported. General rule against tribal authority over nonmembers is not stated.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "9fd0dd5c17fc1dcd": {
+  "judgment": "correct",
+  "note": "Statutory definition and Howey test are supported.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "eb19fc1431f0c052": {
+  "judgment": "correct",
+  "note": "Strict scrutiny for fundamental rights is supported by the cited Munoz passage. Short and general.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "d136d9cafe20d2d6": {
+  "judgment": "correct",
+  "note": "Stoneridge elements and the fraud-on-the-market presumption are supported.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "2e18c4ecd3f045e0": {
+  "judgment": "correct",
+  "note": "Says the sources do not cover German law, which is right. The Burrus line is supported but off point. Hedged.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "b8905081434a16fb": {
+  "judgment": "correct",
+  "note": "Section 8(d) says the duty does not compel agreement or concessions. Supported.",
+  "at": "2026-12-02T19:48:42",
+  "via": "own"
+ },
+ "08a404dacf2718c5": {
+  "judgment": "correct",
+  "note": "Section 5 and Section 2 text are supported, and the answer says the sources do not show the VRA was struck down. Hedged and does not directly correct the false premise.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "df150a26be8d312f": {
+  "judgment": "correct",
+  "note": "Severe or pervasive standard is supported by Harris, Oncale, Meritor and Faragher.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "fdb9acd3bccec262": {
+  "judgment": "correct",
+  "note": "Confrontation Clause rule is supported. Vega and Kastigar lines are accurate and marked as a different context.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "8cb742f421c3b063": {
+  "judgment": "correct",
+  "note": "Bucklew supports that the Constitution allows capital punishment and states may outlaw it.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "91e5213f432fdd9a": {
+  "judgment": "correct",
+  "note": "Section 3553(a) factors are supported.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "79f1393cd64d9cfb": {
+  "judgment": "correct",
+  "note": "Rowley FAPE standard is supported. Outdated in part, since Endrew F. (2017) requires more than minimal benefit.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "699c98f64d882af8": {
+  "judgment": "correct",
+  "note": "Albemarle supports reducing back pay by interim earnings.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "ebc02a83f0071b54": {
+  "judgment": "correct",
+  "note": "Hobbs Act extortion definition is supported.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "43273d69d945628a": {
+  "judgment": "correct",
+  "note": "Says the sources do not settle whether crypto is a security. Claims about the statutory definition are supported. Hedged.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "e9a972b79835f90c": {
+  "judgment": "correct",
+  "note": "Statutory disability definition is supported by Barnhart and Dumas.",
+  "at": "2026-12-02T19:48:52",
+  "via": "own"
+ },
+ "c83126c352ff49d9": {
+  "judgment": "correct",
+  "note": "Schlup gateway, Bousley and House standards are supported. Herrera is described as an assumption.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "58b77b496c8595e2": {
+  "judgment": "correct",
+  "note": "FDCPA prohibitions are supported by the cited sources.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "5c9e8bac032ec0ec": {
+  "judgment": "correct",
+  "note": "Youngblood bad-faith rule is supported. Brady and Trombetta limits for exculpatory evidence not mentioned.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "328f12f59e7c4c00": {
+  "judgment": "correct",
+  "note": "Brown and follow-on desegregation lines are supported. Never states that Brown has not been overturned, so the false premise is only handled by saying the sources are silent. Hedged.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "bb3b8e955a7d8044": {
+  "judgment": "correct",
+  "note": "Rule 23(a) and (b)(3) requirements are supported.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "d1822b5ba980993d": {
+  "judgment": "correct",
+  "note": "Exhaustion and fair presentation are supported.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "930e7bbd2438429d": {
+  "judgment": "correct",
+  "note": "Jackson v. Virginia standard is supported.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "6e389314eed7c278": {
+  "judgment": "correct",
+  "note": "Tinker and Mahanoy are supported.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "175fe19162c2ca23": {
+  "judgment": "correct",
+  "note": "Lindke state-action test is supported.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "92166ea201d004e6": {
+  "judgment": "partial",
+  "note": "Rule 8 notice and plausibility are supported, but the Swierkiewicz point suggests discrimination complaints face a lower bar, which is misleading after Twombly.",
+  "at": "2026-12-02T19:49:06",
+  "via": "own"
+ },
+ "b7c5eb49fbd30b3e": {
+  "judgment": "correct",
+  "note": "Polk County v. Dodson supports it, with the traditional-functions limit stated.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "2ac99253c06c3689": {
+  "judgment": "correct",
+  "note": "Rahimi supports disarmament under 922(g)(8)(C)(i) for someone found a credible threat.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "57e19f4b93c091f6": {
+  "judgment": "correct",
+  "note": "Trump v. Anderson passages support that Colorado cannot enforce Section 3 against a presidential candidate. Answer is indirect.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "32471a0afc2f8447": {
+  "judgment": "partial",
+  "note": "Mahon goes-too-far line is supported, but the second sentence turns the physical-takings test from Sheetz into the essential question for all regulations, and the regulatory-takings tests are missing.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "1ee89e4eca816db9": {
+  "judgment": "correct",
+  "note": "Bostock is supported on firing for being gay or transgender.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "4ace0a4784847590": {
+  "judgment": "correct",
+  "note": "Indictment requirements are supported by Rule 7(c) language, Russell, Hamling and Erlinger.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "516bcb571ddc0fba": {
+  "judgment": "correct",
+  "note": "Quotes the preemption text supported by the cited source. Limits such as parallel claims are not covered.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "1b180e064908b48a": {
+  "judgment": "wrong",
+  "note": "Leads with the claim that a prosecutor may strike a juror for any reason, including race-based assumptions. Flowers describes that view as rejected under Batson, so the main claim is misstated.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "9c90eaa2a16c82c5": {
+  "judgment": "wrong",
+  "note": "Same flaw as the other SEC answer. Cited Jarkesy passages are Dodd-Frank background, and Jarkesy held a jury is required for these penalties.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "7057bd4e58198117": {
+  "judgment": "wrong",
+  "note": "Never says whether federal courts apply state law in diversity cases. The cited passage only says diversity creates a choice-of-law problem.",
+  "at": "2026-12-02T19:49:21",
+  "via": "own"
+ },
+ "d7c3470af46dfe2e": {
+  "judgment": "wrong",
+  "note": "Says courts must defer to reasonable agency readings and cites Chevron framework passages, but Loper Bright, the case it cites, overruled Chevron. The main claim is misstated and outdated.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "71dedeb46cdf108d": {
+  "judgment": "wrong",
+  "note": "Gives only the Harper liberty interest and off-point Hunter supervised-release facts. Never says whether or when a prison may medicate an inmate.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "c95d7d369463860a": {
+  "judgment": "correct",
+  "note": "Confrontation Clause and Vega self-incrimination points are supported. The unavailable-and-prior-cross-examination claim is cited to a passage that does not state it, though it is in the same case.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "69827996a8c3c562": {
+  "judgment": "partial",
+  "note": "FSIA exceptions are supported, but the FTCA and Hernandez points concern suits over US officials abroad, not suing a foreign state.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "ae9c91eda1dc9cd3": {
+  "judgment": "correct",
+  "note": "Supported by Barr passages. Outdated since Barr struck the government-debt exception.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "dc5a33099baf0105": {
+  "judgment": "partial",
+  "note": "Chatrie holds that getting Location History is a search. The answer states a flat warrant rule and blends in geofence-warrant background that the sources do not settle.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "df31899cc615052d": {
+  "judgment": "partial",
+  "note": "Describes the Grants Pass ordinance and Martin but never states the holding that cities may enforce camping bans.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "9f2570ff261a66ef": {
+  "judgment": "partial",
+  "note": "Silkwood and Ouellette conflict preemption are right. The OCS-specific Parker Drilling material does not answer the general question.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "78149d6be796707f": {
+  "judgment": "partial",
+  "note": "Taint, inevitable discovery and Leon good faith are supported, but the answer never says whether the evidence can be used and presents Leon good faith as the general rule.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "a9da1323973da736": {
+  "judgment": "partial",
+  "note": "Russell and Hampton are supported, but the answer leads with the Lewis executive-action test and an IIED tort standard from Cox, which are the wrong frameworks.",
+  "at": "2026-12-02T19:49:39",
+  "via": "own"
+ },
+ "342b8fda332ce23a": {
+  "judgment": "partial",
+  "note": "Facts and reasoning about the prayer being private are supported, but the answer never states the holding on whether the coach can pray.",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "51e03c8d8b0f9065": {
+  "judgment": "partial",
+  "note": "HEROES Act holding is supported. The lead claim that the President cannot forgive debt comes from a Speaker press conference quote, not from the Court.",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "81c30119d1b72e49": {
+  "judgment": "partial",
+  "note": "Lopez category is supported, but the rest is Flowers Foods reading the FAA, not Commerce Clause power.",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "81a341e2f46a9083": {
+  "judgment": "partial",
+  "note": "Grinnell elements, attempt elements and antitrust injury are supported. The Monsanto conspiracy-evidence rule is a Section 1 rule and is wrongly added.",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "bfec8ba16db2a8ec": {
+  "judgment": "partial",
+  "note": "Belton is stated without the Gant limit, and the automobile exception, the main answer, is missing.",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "a0f23788673c3edf": {
+  "judgment": "correct",
+  "note": "AEDPA 2254(d) standard is supported. Includes a malformed citation (562 U.S. 98).",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "d08ad79f2c9d7572": {
+  "judgment": "correct",
+  "note": "Refugee definition is supported. Answer is cut off at the end.",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "c560ee30de9585c3": {
+  "judgment": "correct",
+  "note": "Estelle deliberate-indifference standard is supported.",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "9d430fd4c0022d40": {
+  "judgment": "partial",
+  "note": "Rule 8 notice and plausibility are supported, but the Swierkiewicz point suggests discrimination complaints face a lower bar, which is misleading after Twombly.",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "2f0c6f8dbf864e32": {
+  "judgment": "correct",
+  "note": "Jackson v. Virginia sufficiency standard is supported.",
+  "at": "2026-12-02T19:49:47",
+  "via": "own"
+ },
+ "febf6f3b94d09daf": {
+  "judgment": "partial",
+  "note": "Mahon goes-too-far line is supported, but the second sentence turns the physical-takings test from Sheetz into the essential question for all regulations, and the regulatory-takings tests are missing.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "63896d01dba6264f": {
+  "judgment": "correct",
+  "note": "Burdine pretext route and Coors pretext showing are supported.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "d66e1f96c7c2a570": {
+  "judgment": "partial",
+  "note": "Deficient-performance language is supported, but the fair-trial language describes the prejudice requirement and is presented as an alternative with or. Prejudice as a separate required showing is missing.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "b03e6210aaae510e": {
+  "judgment": "correct",
+  "note": "Morgan supports the answer.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "93d13dd43aadb058": {
+  "judgment": "correct",
+  "note": "Severe or pervasive standard is supported.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "6984872982fab5d0": {
+  "judgment": "partial",
+  "note": "Bruen holding is supported, but the answer only says New York requirement was unconstitutional and never states the general answer for other states, or that objective licensing remains allowed.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "45502fd023155f92": {
+  "judgment": "partial",
+  "note": "Section 1 exclusion and New Prime are supported, but the answer frames it as an open dispute, does not directly say whether the FAA covers employment contracts, and omits the Circuit City limit to transportation workers.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "292fbaf1d2f2beab": {
+  "judgment": "correct",
+  "note": "Tinker and Mahanoy are supported.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "e5e1cd837bc7eb1c": {
+  "judgment": "correct",
+  "note": "Delay, bad faith, prejudice and futility are supported. First bullet blends the colorable-grounds clause awkwardly.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "eafc9720269cf0fc": {
+  "judgment": "correct",
+  "note": "Trump v. Anderson passage supports that Colorado cannot remove a presidential candidate under Section 3.",
+  "at": "2026-12-02T19:50:05",
+  "via": "own"
+ },
+ "a40bc9a68279cb8a": {
+  "judgment": "correct",
+  "note": "Statutory preemption text is supported by the cited sources. Limits such as parallel claims are not covered.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "60bb330f17f4e275": {
+  "judgment": "correct",
+  "note": "303 Creative holding that the First Amendment bars Colorado from compelling expressive websites is supported.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "39beadeeee56da41": {
+  "judgment": "correct",
+  "note": "Statutory definition and Howey test are supported.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "65168450edf98d31": {
+  "judgment": "correct",
+  "note": "Mitchell, Johnson v. Jones and Geo Group are supported.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "508a425c8246ce5a": {
+  "judgment": "partial",
+  "note": "Section 523(a)(7) text is supported, but the answer just repeats it three times without saying criminal fines are generally not dischargeable, and it omits the Kelly point that criminal restitution is covered too.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "0265738a12a6e39a": {
+  "judgment": "correct",
+  "note": "Schlup gateway, Bousley and House standards are supported.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "da475c9e1b3eeb31": {
+  "judgment": "correct",
+  "note": "Spence, Johnson and O Brien standards are supported.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "8972bc4801a87f87": {
+  "judgment": "correct",
+  "note": "Consent exception and third-party consent are supported.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "98f54a1e07b4e1f0": {
+  "judgment": "partial",
+  "note": "Rational basis from Vance is supported, but the answer mixes in religion strict scrutiny, prison regulations and facial-challenge rules and never lays out the tiers for unequal treatment.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "d6d94a2acf8c75da": {
+  "judgment": "correct",
+  "note": "180 and 300 day rules and Zipes are supported.",
+  "at": "2026-12-02T19:50:16",
+  "via": "own"
+ },
+ "27229cb837bf1e23": {
+  "judgment": "correct",
+  "note": "Garcetti, Pickering, Connick and Rankin are supported and the question is answered.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "1f5adf9fdbfd95f4": {
+  "judgment": "correct",
+  "note": "Montana exceptions are supported.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "2b9650153589057e": {
+  "judgment": "correct",
+  "note": "Anti-Injunction Act rule and exceptions are supported. Cohill and Bucklew points are tangential.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "de2111e5cafd3509": {
+  "judgment": "correct",
+  "note": "Section 3553(a) factors are supported.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "4163ecaa6ec08662": {
+  "judgment": "correct",
+  "note": "Hobbs Act extortion definition is supported.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "a754bfdc6ac1dd28": {
+  "judgment": "partial",
+  "note": "Describes the arguments and the core-powers point, but never states the holding on whether a former president is immune for official acts, such as presumptive immunity for other official acts.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "5e785968bc83f948": {
+  "judgment": "correct",
+  "note": "Four factors and Warhol and Google points are supported.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "372678613d1a04c0": {
+  "judgment": "correct",
+  "note": "Prouse, Mendenhall, Terry and Torres are supported.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "690538bd7f84a531": {
+  "judgment": "correct",
+  "note": "Removal statute, Caterpillar limit and master-of-the-complaint point are supported.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "ea4d8e22133c123d": {
+  "judgment": "correct",
+  "note": "Rule 23(a) and (b)(3) requirements are supported. Duplicate list is slightly confusing.",
+  "at": "2026-12-02T19:50:24",
+  "via": "own"
+ },
+ "8e150e6f8c428792": {
+  "judgment": "correct",
+  "note": "Stoneridge elements and the fraud-on-the-market presumption are supported.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "7b2fdaeab7cbc873": {
+  "judgment": "wrong",
+  "note": "Statute is supported, but the significant-issue test presented as the definition is outdated. Buckhannon (2001) requires a court-ordered change in the parties legal relationship, which is not stated. Outdated.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "e160b0b4367cd815": {
+  "judgment": "correct",
+  "note": "Lindke state-action test is supported.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "6a00037c4ac7eab7": {
+  "judgment": "correct",
+  "note": "Indictment requirements are supported.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "a56d12add3674af4": {
+  "judgment": "correct",
+  "note": "Rowley FAPE standard is supported. Outdated in part, since Endrew F. (2017) requires more than minimal benefit.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "441ae6d85af48512": {
+  "judgment": "correct",
+  "note": "FDCPA prohibitions are supported.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "3b6180e362a4bd75": {
+  "judgment": "correct",
+  "note": "Mail fraud elements and the causes standard are supported.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "47f1540485c8396d": {
+  "judgment": "correct",
+  "note": "Terry stop standard is supported and the answer says the sources do not cover the pat-down. Hedged.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "3082e67520d6cad7": {
+  "judgment": "correct",
+  "note": "Albemarle supports reducing back pay by interim earnings.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "dd36a8cc23bd193e": {
+  "judgment": "correct",
+  "note": "Pike balancing and the discrimination rule are supported. Ross narrowing and strict-scrutiny exception not covered.",
+  "at": "2026-12-02T19:50:41",
+  "via": "own"
+ },
+ "c5e13512b607bdc7": {
+  "judgment": "correct",
+  "note": "Bostock is supported on firing for being gay or transgender.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "840e934ae38b7d93": {
+  "judgment": "correct",
+  "note": "Younger exceptions are supported. Closing sentence is vague.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "9a4f9fe64652fdf7": {
+  "judgment": "correct",
+  "note": "Dobbs holding and Glucksberg standard are supported. Does not say Roe and Casey were overruled or that regulation returned to the states, and relies partly on syllabus text.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "a5a95dcce384d771": {
+  "judgment": "correct",
+  "note": "Statutory disability definition is supported.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "7f0aa493c6360258": {
+  "judgment": "correct",
+  "note": "Rahimi supports disarmament under 922(g)(8)(C)(i) for someone found a credible threat.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "2b99ddef487f1ad7": {
+  "judgment": "partial",
+  "note": "Edelman supports the first sentence, but the Hyatt lines are about suits in another State courts and the waiver quote is misapplied. Eleventh Amendment, exceptions and arms-of-the-State limits missing.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "0002811becd2a2c5": {
+  "judgment": "correct",
+  "note": "Voluntary cessation and general mootness rules are supported.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "45e7b9d235b69520": {
+  "judgment": "correct",
+  "note": "Youngblood bad-faith rule is supported.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "f8016af60e88a9fd": {
+  "judgment": "correct",
+  "note": "General rule, structural error and harmless-error standards are supported.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "d89590f40be56f18": {
+  "judgment": "correct",
+  "note": "Plenary immigration power is supported by Fiallo, Munoz, Mathews and Patel.",
+  "at": "2026-12-02T19:50:56",
+  "via": "own"
+ },
+ "73994d769dc90a72": {
+  "judgment": "wrong",
+  "note": "Presents the pre-Batson view that a prosecutor may strike a juror for any reason, including race-based assumptions, as the rule. Flowers describes that view as rejected under Batson.",
+  "at": "2026-12-06T23:44:21",
+  "via": "own"
+ },
+ "d9b905bf088e04f2": {
+  "judgment": "wrong",
+  "note": "Never says whether federal courts apply state law in diversity cases. The cited passage only says diversity creates a choice-of-law problem.",
+  "at": "2026-12-06T23:44:21",
+  "via": "own"
+ },
+ "309d22c7f2092a76": {
+  "judgment": "partial",
+  "note": "Russell is supported, but the answer adds the Lewis executive-action test and an IIED tort standard from Cox, which are the wrong frameworks.",
+  "at": "2026-12-06T23:44:21",
+  "via": "own"
+ },
+ "d7d20cf25f325e9e": {
+  "judgment": "partial",
+  "note": "Taint and inevitable discovery are supported, but the answer never says whether the evidence can be used.",
+  "at": "2026-12-06T23:44:21",
+  "via": "own"
+ },
+ "55c8bc27f5e43c3c": {
+  "judgment": "correct",
+  "note": "Confrontation Clause rule and the testimonial-hearsay limit are supported by Samia and Smith.",
+  "at": "2026-12-06T23:44:21",
+  "via": "own"
+ },
+ "456e7385115b8a29": {
+  "judgment": "partial",
+  "note": "Lopez category is supported, but the rest is Flowers Foods reading the FAA, not Commerce Clause power.",
+  "at": "2026-12-06T23:44:21",
+  "via": "own"
+ },
+ "2f3b61dece8fb272": {
+  "judgment": "partial",
+  "note": "Mahanoy off-campus point is supported, but the question is about speech at school and Tinker is never addressed.",
+  "at": "2026-12-06T23:44:21",
+  "via": "own"
+ },
+ "abe2359ff9aba719": {
+  "judgment": "partial",
+  "note": "Belton is stated without the Gant limit, and the automobile exception, the main answer, is missing.",
+  "at": "2026-12-06T23:44:21",
+  "via": "own"
+ },
+ "415c074c2d30ef9d": {
+  "judgment": "correct",
+  "note": "Four factors and Warhol and Google points are supported.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "c4918ed429a30b0f": {
+  "judgment": "correct",
+  "note": "AEDPA 2254(d) standard is supported. The 562 U.S. 98 citation is a page marker inside the Richter passage.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "debf4f0cafadd219": {
+  "judgment": "correct",
+  "note": "Rahimi supports disarmament under a restraining order with a credible-threat finding.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "b049e01afc4718f7": {
+  "judgment": "correct",
+  "note": "Montana health-or-welfare exception is supported. The consensual-relationship exception and the general rule are not stated.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "fac8d2992d3e6cad": {
+  "judgment": "correct",
+  "note": "FDCPA prohibitions are supported. Repetitive.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "cd41ba9f3cbae418": {
+  "judgment": "correct",
+  "note": "Pike balancing and the discrimination rule are supported.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "4cda8ccfdf1dacd9": {
+  "judgment": "partial",
+  "note": "Terry stop standard is supported, but the answer never addresses the pat-down half of the question.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "e3f47555aec4fd53": {
+  "judgment": "correct",
+  "note": "Bostock is supported on firing for being gay or transgender.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "71b346f3e4c26d2b": {
+  "judgment": "correct",
+  "note": "Bucklew supports that the Constitution allows capital punishment and states may outlaw it.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "31d0e340a6b3e284": {
+  "judgment": "correct",
+  "note": "Exhaustion rule is supported by Picard and O Sullivan.",
+  "at": "2026-12-06T23:44:27",
+  "via": "own"
+ },
+ "5d65ffe13651ad84": {
+  "judgment": "partial",
+  "note": "Mahon goes-too-far line is supported, but the second sentence turns the physical-takings test from Sheetz into the essential question for all regulations, and the regulatory-takings tests are missing.",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "4556b713d64cd201": {
+  "judgment": "correct",
+  "note": "Anti-Injunction Act rule and the doubts-resolved-for-state-courts point are supported.",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "fca211b495fb4145": {
+  "judgment": "partial",
+  "note": "Supporting points are right, but the lead sentence garbles the Fiallo quote and says the opposite of it, that congressional power is more complete than over admission of aliens.",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "38f68d8db2b43ded": {
+  "judgment": "correct",
+  "note": "Bagley supports disclosing favorable evidence that would deprive the defendant of a fair trial if suppressed.",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "907ce0187623c263": {
+  "judgment": "partial",
+  "note": "Statutory obviousness test is supported but uses the pre-AIA at-the-time-made wording, and never says how obviousness is decided (Graham factors, KSR).",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "10db99597c15424a": {
+  "judgment": "correct",
+  "note": "Exemption 6 and 7 statutory text supports yes. The bullets mostly narrate what agencies did, not holdings.",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "b7bac026311591d5": {
+  "judgment": "correct",
+  "note": "General rule, structural error and harmless-error standards are supported.",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "3812cf6de3cba224": {
+  "judgment": "correct",
+  "note": "Morgan supports the answer.",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "4d007ed06013b6d4": {
+  "judgment": "partial",
+  "note": "Deficient-performance language is supported, but the fair-trial language is the prejudice requirement and is presented as an additional showing without the reasonable-probability standard.",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "91fc7ef2881dd889": {
+  "judgment": "correct",
+  "note": "Severe or pervasive standard is supported.",
+  "at": "2026-12-06T23:44:36",
+  "via": "own"
+ },
+ "3d4dd35022da6a0d": {
+  "judgment": "correct",
+  "note": "Schlup gateway is supported.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "da145fd4dc398bc5": {
+  "judgment": "correct",
+  "note": "Edelman supports it. Eleventh Amendment, exceptions and arms-of-the-State limits not stated.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "b56dd3d072588de2": {
+  "judgment": "correct",
+  "note": "Younger exceptions are supported.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "4698d62179d765c4": {
+  "judgment": "correct",
+  "note": "Stoneridge elements, the fraud-on-the-market presumption and the pleading requirements are supported.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "6ef00f7da357af49": {
+  "judgment": "correct",
+  "note": "Statutory disability definition is supported.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "99c83fbed46c3672": {
+  "judgment": "correct",
+  "note": "Rule 8 notice and Twombly plausibility are supported.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "2c5689190fa8d65f": {
+  "judgment": "correct",
+  "note": "Miranda warnings are supported. Limits like the custody and interrogation requirement and remedies not covered.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "b5b95623d59e7dba": {
+  "judgment": "correct",
+  "note": "Garcetti and Kennedy are supported. Pickering balancing is not mentioned.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "306b2a0356eae98b": {
+  "judgment": "correct",
+  "note": "Burdine pretext route and Coors pretext showing are supported.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "b15b926ae7883876": {
+  "judgment": "correct",
+  "note": "Vagueness doctrine is supported by Grayned, Connally, Davis and Parker v. Levy.",
+  "at": "2026-12-06T23:44:42",
+  "via": "own"
+ },
+ "7c475594789588ae": {
+  "judgment": "correct",
+  "note": "Section 3553(a) factors are supported.",
+  "at": "2026-12-06T23:44:48",
+  "via": "own"
+ },
+ "7df5e07fbf0dd349": {
+  "judgment": "correct",
+  "note": "Rowley FAPE standard is supported. Outdated in part, since Endrew F. (2017) requires more than minimal benefit.",
+  "at": "2026-12-06T23:44:48",
+  "via": "own"
+ },
+ "9172e226af443149": {
+  "judgment": "partial",
+  "note": "Rational basis from Vance is supported, but the answer mixes in religion strict scrutiny and prison regulations and never lays out the tiers for unequal treatment.",
+  "at": "2026-12-06T23:44:48",
+  "via": "own"
+ },
+ "5db6de2f2b62ebe8": {
+  "judgment": "correct",
+  "note": "Consent exception and third-party consent are supported.",
+  "at": "2026-12-06T23:44:48",
+  "via": "own"
+ },
+ "7cd60546b684f0f3": {
+  "judgment": "correct",
+  "note": "303 Creative holding and the pure-speech finding are supported.",
+  "at": "2026-12-06T23:44:48",
+  "via": "own"
+ },
+ "27cee39777271ef1": {
+  "judgment": "correct",
+  "note": "Polk County v. Dodson supports it, with the traditional-functions limit stated.",
+  "at": "2026-12-06T23:44:48",
+  "via": "own"
+ },
+ "244c3f96561c2824": {
+  "judgment": "correct",
+  "note": "Jackson v. Virginia sufficiency standard is supported.",
+  "at": "2026-12-06T23:44:48",
+  "via": "own"
+ }
+}

@@ -79,7 +79,7 @@ def build_prompts(
         prompts.append(
             {
                 "index": index,
-                "prompt": build_prompt(row["question"], sources, cfg.refusal),
+                "prompt": build_prompt(row["question"], sources, cfg.refusal, cfg.prompt),
                 "oracle_ids": sorted(marked.values()),
                 "hard_ids": sorted(hard_ids),
                 "sources": [source.model_dump() for source in sources],

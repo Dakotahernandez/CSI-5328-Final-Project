@@ -44,3 +44,5 @@ artifacts/*.log
 
 # OS
 .DS_Store
+
+artifacts/vectors2026/*.npy

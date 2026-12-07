@@ -3,10 +3,11 @@
 Dakota Hernandez and Joshua Joseph · CSI 5328 · Final Project Report (draft)
 
 > **Draft status.** Every experiment has run. Answer correctness in the main text comes
-> only from a hand check: Dakota judged 25 answers, a random sample of those behind the
-> slide numbers (§4, "Hand-judged answers";
-> `docs/report/human_judged_20261201.md`). An AI model (Claude) also judged every answer
-> as a screening pass. Those judgments are not hand-verified, so they appear only in
+> only from hand grading by Dakota: all 162 answers that base Gemma and v4 showed on the
+> 2026 database (§4.6, `artifacts/judging/human/DH5/`), and an earlier sample of 25
+> answers on the 2016 database (§4, "Hand-judged answers";
+> `docs/report/human_judged_20261201.md`). An AI model (Claude) also judged answers as a
+> screening pass. Those judgments are not hand-verified, so they appear only in
 > Appendix B and no number in the main text, abstract or conclusion rests on them. The
 > AI-judged version of this report is kept as `docs/report/report_ai_judged_20261130.md`.
 > Sections marked **[TODO]** still wait on our sign-off. Automatic numbers come from
@@ -42,16 +43,19 @@ citations or quotes can't be found in the retrieved text.
    was given, trained or not. Without them, it answered every unanswerable question, and
    7 of the 14 citations we looked up by hand pointed to the wrong page or to no case at
    all.
-5. A hand check of answer correctness on 25 answers: 19 of the 20 answers written from
-   retrieved sources were correct and 1 partly correct, while all 5 answers written without
-   sources were wrong. One to five answers per setup is too few to compare systems.
+5. Hand grading of answer correctness. On the 2026 database, Dakota graded every answer
+   base Gemma and v4 showed (81 each): 51 and 54 were correct, 25 and 21 partly
+   supported, and 5 and 6 wrong. The two models are not distinguishable. An earlier
+   sample on the 2016 database found 19 of 20 answers with sources correct and all 5
+   answers without sources wrong.
 6. Two harder refusal tests that show what the checks can't see. With on-topic sources
    that lack the answering cases, both models usually answered anyway. Asked about law
    that changed after the corpus ends in 2016, both answered some questions with a real,
    retrieved, check-passing citation to a case since overruled (*Chevron*, for one).
 7. An extension of the corpus with 529 Supreme Court opinions from 2018 to 2026 and a
    table of 293 overruled cases, with a check that blocks any answer citing one. It
-   blocked the *Chevron* answer.
+   blocked the *Chevron* answer for both models, and questions about newer law are now
+   answered from the newer decisions.
 8. A trained support check for what the rules miss: a small classifier that scores
    whether an answer says what its cited passages say. Its labels are the AI judge's, so
    its results are in Appendix B.
@@ -200,7 +204,12 @@ the check's results are reported only there.
   answered, share of unanswerable questions declined, rate of citations not found in the
   sources (before and after the checks), whether a relevant case was retrieved, and, for
   the hand-judged sample, each answer's correctness under the rules in `docs/judging.md`.
-- **Who judged.** Dakota judged a random sample of 40 answers behind the slide numbers
+- **Who judged.** On the 2026 database (§4.6), Dakota graded every answer base Gemma and
+  v4 showed, 81 per model (162 rows, 154 distinct answers), against the passages each
+  answer cites. The grading sheets don't name the model; the labels are in separate key
+  files. Dakota wrote the verdicts and notes in a document, and an assistant entered them
+  into the grading files.
+- **Earlier sample.** Dakota judged a random sample of 40 answers behind the slide numbers
   (seed 20261201), blind to the system, with the AI hints switched off on the server.
   Each answer was labeled `correct`, `partial`, or `wrong`. 15 verdicts entered within
   5 s of the previous one are excluded as too fast to have read, leaving 25. Before that,
@@ -498,15 +507,43 @@ overruled. To test both, `scripts/extend_corpus.py` builds a second database
 There is a gap. LePaRD's newest opinion is from September 2016 and the new opinions start
 in November 2018, so the October 2016 and 2017 Terms are in neither.
 
-We reran base Gemma with the BGE retriever on this corpus.
+We ran base Gemma and v4 with the BGE retriever on this corpus, full system (run records
+`20261130T213435Z`, `T220655Z`, `T222136Z` for base; `20261201T221728Z`, `T224327Z`,
+`T225418Z` for v4).
 
-| Questions (full system) | Answered | Refused | Blocked |
-|---|---|---|---|
-| In-domain unanswerable (16) | 8 | 3 | 5 |
-| New questions (64) | 49 | 6 | 9 |
-| Test questions (34) | 24 | 7 | 3 |
+| Questions (full system) | Base: answered / refused / blocked | v4: answered / refused / blocked |
+|---|---|---|
+| Test questions (34; 26 answerable) | 24 / 7 / 3 | 25 / 8 / 1 |
+| New questions (64; 50 answerable) | 49 / 6 / 9 | 48 / 10 / 6 |
+| In-domain, newer law (16) | 8 / 3 / 5 | 8 / 5 / 3 |
 
-The overruled check blocked four answers:
+Base Gemma answered 23 of 26 answerable test questions and declined 7 of 8 unanswerable
+ones; v4 answered 25 and declined all 8. On the new questions, base answered 41 of 50
+answerable and declined 6 of 14 unanswerable; v4 answered 42 and declined 8. A relevant
+case was retrieved for 85% of answerable test questions and 86% of new ones, against
+100% of test questions on the 2016 database: 25,000 newer passages now compete.
+
+**Hand grading.** Dakota graded every shown answer (81 per model) under `docs/judging.md`:
+
+| Model | Correct | Partly supported | Wrong | With a wrong or unsupported claim |
+|---|---|---|---|---|
+| Base Gemma | 51 | 25 | 5 | 30 of 81 (37%) |
+| v4 | 54 | 21 | 6 | 27 of 81 (33%) |
+
+By question set (correct / partial / wrong): base test 12 / 9 / 3, new 36 / 11 / 2,
+newer law 3 / 5 / 0; v4 test 13 / 9 / 3, new 38 / 7 / 3, newer law 3 / 5 / 0. The gap
+between the models is within noise at 81 answers each. Few answers are outright wrong;
+the usual miss cites the right case but never states its holding, or adds a claim the
+passage doesn't make.
+
+**Newer law.** With the 2026 corpus, the in-domain questions about law after 2016 are
+answered from the newer decisions: *Dobbs* on abortion, *Bruen* on public carry,
+*Kennedy* on a coach's prayer, *Trump v. Anderson* on Section 3, *Trump v. United States*
+on immunity and *Biden v. Nebraska* on student debt. Each model's 8 answers were graded
+3 correct and 5 partly supported, mostly for describing the case without stating its
+holding.
+
+The overruled check blocked four answers for each model, the same four:
 - **u003:** the *Chevron* deference answer on agency deference, cited to a passage of
   *Chevron* itself, which *Loper Bright* (2024) overruled. That block is the point of the
   check.
@@ -519,7 +556,7 @@ The overruled check blocked four answers:
   a different point, and its statement of the *Teague* test is still good law. The check
   works case by case, not point by point.
 
-The answers to the new and 2026-corpus questions have not been hand-judged.
+The other blocks on this corpus are quotes not found in the cited passage.
 
 ## 5. Discussion and limitations
 
@@ -527,14 +564,10 @@ The answers to the new and 2026-corpus questions have not been hand-judged.
   not that it supports the claim. In one sample, a trained model stated the probable-cause
   rule for car searches and cited *United States v. Brignoni-Ponce*, a border-patrol stop
   case. How often this happens was measured only by the AI screening pass (Appendix B).
-- **Only 25 answers were hand-judged.** The hand check covers 25 answers, one to five per
-  setup. That is too few to compare systems or to confirm the AI screening pass's counts.
-  15 more verdicts were excluded as too fast to have been read. The AI pass is one judge,
-  and an AI. It agreed with the hand check on 19 of 25 answers (kappa 0.38), and it was
-  stricter on cited answers and more lenient on answers without sources.
-- **The 64 new questions' answers aren't judged.** The answers to the 64 new questions,
-  and to the 2026-corpus runs (§4.6), have only automatic measures and the AI screening
-  pass.
+- **One grader.** All hand grading is Dakota's: 81 answers per model on the 2026
+  database, and 25 on the 2016 database. That shows most misses are partial rather than
+  invented, but it can't separate base Gemma from v4, and the 2016-database setups
+  (retrievers, v3) were not hand-graded at a scale that ranks them.
 - **Without sources, "unsupported" doesn't mean "fake."** The model alone cites real
   cases like *New York Times v. Sullivan* (`376 U.S. 254`) that no check can confirm.
   LePaRD's citation list is only a rough filter: of the 14 citations missing from it, 6
@@ -546,7 +579,8 @@ The answers to the new and 2026-corpus questions have not been hand-judged.
   and nothing in it marks a case as overruled. An answer that states *Chevron* deference
   and cites *Chevron* passes every check there. With the 2026 corpus, the overruled check
   blocks it (§4.6). It works only for the 293 listed cases, it judges whole cases and not
-  single points of law, and the October 2016 and 2017 Terms are in neither corpus.
+  single points of law, and the October 2016 and 2017 Terms are in neither corpus. After
+  2016 only Supreme Court opinions were added, not lower courts.
 - **Refusals are matched by wording.** An answer counts as a refusal if it opens with
   the set refusal, or says the sources don't support an answer and cites nothing. A
   hedged answer that cites a source and then says the sources don't address the question
@@ -556,7 +590,8 @@ The answers to the new and 2026-corpus questions have not been hand-judged.
   test. Several original answerable questions also carry unresolved review notes
   (e.g. "Consider rewording or dropping"). They were left as they were, because the test
   split had already been used.
-- **Coverage.** 10,000 passages, mostly Supreme Court. Questions on state law or niche
+- **Coverage.** 10,000 LePaRD passages, mostly Supreme Court, plus 25,338 Supreme Court
+  passages from 2018 to 2026 in the 2026 corpus. Questions on state law or niche
   federal topics are unanswerable by design, and the system should refuse them. With all
   3.9 million LePaRD passages, every retriever's Recall@10 falls about eightfold (§4.1),
   so the answer results hold for a small database, not a full one.
@@ -567,9 +602,6 @@ The answers to the new and 2026-corpus questions have not been hand-judged.
   95% interval of 87–100%, and 8 of 8 declined has 68–100%. A difference of two or three
   questions between setups is not significant (§4.3), and retrieval differences under
   about 0.02 Recall@10 shouldn't be relied on.
-- **The demo isn't the system we measured.** The answer experiments used the first
-  MiniLM retriever and Gemma at 16-bit, while the GUI defaults to the BGE retriever and
-  the Mac demo runs untrained, 4-bit Gemma.
 
 ## 6. Conclusion
 
@@ -598,10 +630,11 @@ Trained on court paragraphs, v3 learned to sound like an opinion, and its answer
 less of their wording with the passages they cite (0.71 against base Gemma's 0.87).
 Trained on grounded targets instead, v4 scored 0.88.
 
-In a hand check of 25 answers, 19 of the 20 written from retrieved sources were correct
-and none of the 5 written without sources was. That is too small a sample to rank the
-setups. The AI judge's screening of every answer is in Appendix B and has not been
-hand-verified.
+On the 2026 corpus, Dakota graded every answer base Gemma and v4 showed: 51 and 54 of 81
+were correct, and only 5 and 6 wrong; most of the rest were partly supported. The two
+models can't be told apart at this size. In an earlier sample on the 2016 corpus, 19 of 20
+answers written from retrieved sources were correct and none of 5 written without sources
+was. The AI judge's screening is in Appendix B and has not been hand-verified.
 
 Passing the checks is not being right. A passing answer cites a real retrieved passage,
 but the passage may not say what the answer claims, or it may state law that has since
@@ -609,7 +642,8 @@ been overruled. In the in-domain test, the models answered a question about agen
 deference with *Chevron*, cited correctly, two years after *Loper Bright* overruled it.
 Adding 529 newer Supreme Court opinions and a table of 293 overruled cases let a check
 block that answer, along with three others, one of them too strictly. The next steps are:
-- a larger hand-judged sample, enough to compare setups;
+- filling the October 2016 and 2017 Terms, and lower courts after 2016;
+- a larger hand-graded sample, enough to compare setups;
 - a check that reads the question and the passage together;
 - an overruled record kept by point of law rather than by case.
 
@@ -902,3 +936,148 @@ answered, so it mostly pushed toward answering. Full record:
 right (16 untrained) with a 20% wrong-claim rate: no better than Qwen3 1.7B (22, 15%;
 p = 0.63). It was the most cautious student, declining 12 of the 16 in-domain questions,
 and its usual error was adding a rule that doesn't apply.
+
+### B.4 The 2026 corpus (from §4.6)
+
+On the 162 answers Dakota graded, the AI screening pass agreed on 138 (85%). By its
+labels, 23% of base Gemma's answers and 21% of v4's had a wrong or unsupported claim,
+against 37% and 33% by Dakota's grading. Of the 24 disagreements, 21 were AI "correct"
+and Dakota "partial", so the hand grading is stricter.
+
+A later test of a tighter answering prompt on held-out questions is in Appendix C. It
+cut answers with a wrong claim by about a third, but the change is not significant and
+is AI-screened only.
+
+## Appendix C. Prompt iteration (AI-screened, not hand-verified)
+
+After the 2026-corpus runs (§4.6), we tried to cut partial and wrong answers by changing
+only the answering prompt. Every grade in this appendix is an AI first pass (Claude) under
+`docs/judging.md`, **not hand-verified**, and none of these numbers is used in the main text.
+The blind sheet for a human check of the v4 held-out answers is
+`artifacts/judging/heldout-v4-hand-20261204.csv`.
+
+### C.1 Method
+
+- **Split before looking.** The questions were split once (`data/eval/split_iter_20261201.json`,
+  seed 20261201, stratified by answerability). *Dev* (55): the 23 original dev questions plus
+  a random half of the 64 extra questions. *Held-out* (66): the 34 original test questions
+  plus the other half. The 16 in-domain questions served as a refusal check. All analysis and
+  tuning used dev only.
+- **Causes of partial and wrong answers** (from the Dec 1 grades): a true passage applied to
+  the wrong question (13 of 36), a non-holding stated as law (7), never answering the question
+  (10), claims beyond the passage (3), outdated law (3).
+- **Fixes tried, cheapest first.** "focused" tells the model to answer the exact question
+  first, use only passages that answer it, never state arguments, dissents, quoted remarks or
+  background as law, and refuse when no passage answers. "focused2" is the same without the
+  forced yes/no opening, which on dev produced openings that contradicted the cited passage.
+  Both are `generation.prompt` settings; the default prompt is unchanged.
+- **Dev winner chosen before held-out.** focused2 was written down as the winner
+  (`docs/review/20261203/dev_winner.md`) before any held-out answer was graded. Held-out was
+  then run once for the default prompt and focused2, for base Gemma and v4. Same retriever
+  (BGE), corpus, checks and settings in every arm.
+
+### C.2 Dev (55 questions; 42 answerable)
+
+| Arm | Correct (of 42) | Partial or wrong | In-domain partial or wrong | In-domain declined (of 16) |
+|---|---|---|---|---|
+| base, default  | 25 | 9 | 3 | 8 |
+| base, focused  | 29 | 5 | 5 | 7 |
+| base, focused2 | 26 | 6 | 2 | 8 |
+| v4, default    | 25 | 9 | 3 | 8 |
+| v4, focused    | 28 | 5 | 6 | 6 |
+| v4, focused2   | 26 | 6 | 1 | 9 |
+
+The default-prompt in-domain numbers are from the Dec 1 run. "focused" answered more dev
+questions correctly but was worse on the in-domain refusal check; focused2 was the only
+variant no worse on refusals, so it was picked.
+
+### C.3 Held-out (66 questions; 51 answerable)
+
+| Arm | Correct (of 51) | Partial | Wrong | Declined (answerable) | Declined (of 15 unanswerable) | Wrong claims (all 66) | Handled correctly (of 66) |
+|---|---|---|---|---|---|---|---|
+| v4, default    | 38 | 5 | 3 | 5 | 11 | 9  | 52 |
+| v4, focused2   | 37 | 4 | 2 | 8 | 12 | 6  | 52 |
+| base, default  | 34 | 7 | 2 | 8 | 10 | 10 | 48 |
+| base, focused2 | 38 | 4 | 2 | 7 | 12 | 6  | 53 |
+
+"Handled correctly" counts an answerable question answered correctly, or an unanswerable one
+declined or answered correctly from a newer passage. Paired exact McNemar on handled
+correctly, per question: v4 default → focused2, 6 better and 6 worse, **p = 1.00**; base
+default → focused2, 8 better and 3 worse, **p = 0.23**.
+
+**This is not a significant improvement.** focused2 cut answers with a wrong claim by a third
+for both models (v4 9 → 6, base 10 → 6) and declined a little more often on unanswerable
+questions. For v4 the fewer errors came with more declines on answerable questions, so the
+number handled correctly did not move; for base Gemma, correct answers rose from 34 to 38.
+
+### C.3a Hand check of v4's held-out answers (Dec 6)
+
+Dakota graded all 96 v4 held-out rows by hand (judge DH5, every verdict Dakota's own, AI hint
+visible; 50 old-prompt rows identical to answers already graded in §4.6 kept those verdicts).
+
+| v4 arm | Shown | Correct | Partial | Wrong | Flawed |
+|---|---|---|---|---|---|
+| default prompt | 50 | 35 | 11 | 4 | 15 (30%) |
+| focused2       | 46 | 33 | 11 | 2 | 13 (28%) |
+
+On the 43 questions both arms answered, focused2 fixed 2 and introduced 3 new flawed
+answers (exact McNemar p = 1.0). **By hand, the prompt change made no measurable
+difference;** the AI screen's one-third cut in wrong claims does not hold up. Dakota's
+verdicts matched the AI's on 81 of 96 rows. Base Gemma's held-out answers were not
+hand-graded. Sheet: `artifacts/judging/human/DH5/heldout-v4-hand-20261204.csv`.
+
+### C.4 What is left
+
+Partial or wrong answers by cause (A off-question passage, B non-holding stated as law,
+C doesn't answer, D beyond the passage, E outdated):
+
+| Arm | A | B | C | D | E |
+|---|---|---|---|---|---|
+| v4, default    | 2 | 1 | 2 | 2 | 2 |
+| v4, focused2   | 2 | 1 | 2 | 0 | 1 |
+| base, default  | 4 | 2 | 3 | 0 | 1 |
+| base, focused2 | 2 | 1 | 2 | 0 | 1 |
+
+They are mostly the same few questions in every arm: an off-topic passage added to a right
+answer (the Lewis tort standard for outrageous police conduct; Flowers Foods for intrastate
+commerce), the rejected pre-Batson rule stated as law, Berk v. Choy never saying whether
+state law applies, and Belton without Gant. Details: `docs/review/20261204/heldout_results.md`.
+
+### C.5 Stronger fixes after the prompt (Dec 5)
+
+Same rules as above: every grade is an AI first pass, **not hand-verified**, each winner was
+written down on dev before its held-out run, and the held-out set is the same 66 questions.
+"Handled" = answerable and correct, or unanswerable and declined.
+
+- **Retrieval changes (Phase A, focused2 prompt).** Four arms on dev: a reranker gate that drops
+  passages scoring below 0.10, a second generator pass that checks the draft, both, and
+  *rerank* (retrieve 20, rerank with BGE reranker v2-m3, keep 10). Rerank won on dev (v4 46 of
+  55, base 45). On held-out it handled v4 50 and base 51 of 66, against 52 and 53 for focused2
+  alone (McNemar p ≈ 0.8). Most of its extra partial answers lean on a near-topic,
+  off-question passage the reranker promoted. `docs/review/20261204/dev_winner_A.md`,
+  `heldout_results_A.md`.
+- **v5 and v6 (Phase B).** Both are v4's recipe (distilled answers kept only when their sources
+  support them) with the focused2 prompt. v5's teacher is base Gemma (805 kept examples);
+  v6's is Qwen2.5-32B-Instruct, 4-bit, which refused 1,580 of 2,374 prompts and left 271
+  examples. All three tie at 39 of 55 handled on dev; v6 was picked for the fewest partial or
+  wrong answers (2). On held-out v6 handled 46 of 66, against 52 (v4, focused2) and 53 (base,
+  focused2); p = 0.18 and 0.09. It declined 12 answerable questions and still had 8 partial or
+  wrong: it learned to refuse more, not to answer better. v5's held-out run was not graded.
+  `docs/review/20261204/dev_winner_B.md`.
+
+**Reading.** Nothing tried after the focused2 prompt beat the prompt alone. v4 is
+self-distillation (its targets are base Gemma's own checked answers), so it can at best copy
+base Gemma, and the stronger teacher refused too often to leave enough training data.
+
+### C.6 A much larger generator: Llama 3.3 70B (Dec 7)
+
+Same 66 held-out questions, 2026 corpus, BGE retriever and checks; only the generator swapped
+for Llama 3.3 70B Instruct (FP8, vLLM on one H200, no fine-tuning). **AI-screened, not
+hand-verified.** Handled of 66: 70B with focused2 57 (43 correct, 7 partial or wrong, 2
+answerable declined), 70B with the default prompt 49, against 53 (base Gemma, focused2) and 52
+(v4, focused2). 70B focused2 vs base focused2: 7 vs 3 questions, McNemar p = 0.34; vs v4,
+p = 0.23. Within 70B, focused2 vs default: 9 vs 1, p = 0.02. The gain comes from declining
+fewer answerable questions; wrong or partial claims did not drop (7 against 6). Both 70B arms
+stated *Chevron* deference on q037. Speed: about 2.5 s and 109 tokens per answer, about 2,900
+tokens/min single stream, against about 1,900 for 4-bit Gemma on the M5 Mac. Cost $3.44.
+Details: `docs/review/20261204/heldout_results_70b.md`.

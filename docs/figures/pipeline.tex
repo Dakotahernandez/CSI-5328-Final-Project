@@ -1,0 +1,28 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[scaled]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\definecolor{green}{HTML}{0E4D40}\definecolor{brass}{HTML}{C08F22}\definecolor{brick}{HTML}{A8362C}
+\definecolor{tint}{HTML}{E5EFEB}\definecolor{ink}{HTML}{1B2A27}\definecolor{gray}{HTML}{62746F}\definecolor{gold}{HTML}{F6ECD2}
+\begin{document}\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tikzpicture}[
+  font=\small\color{ink},
+  box/.style={draw=green,line width=1pt,rounded corners=4pt,fill=white,align=center,inner sep=6pt,minimum height=1.55cm},
+  main/.style={box,fill=tint,text width=3.7cm},
+  data/.style={draw=gray,dashed,rounded corners=4pt,align=center,inner sep=5pt,text width=3.2cm,font=\footnotesize\color{ink}},
+  arr/.style={-{Stealth[length=7pt]},line width=1.2pt,draw=green},
+  darr/.style={-{Stealth[length=6pt]},line width=0.9pt,draw=gray,dashed},
+]
+\node[box,text width=1.9cm] (q) {\textbf{Question}\\[2pt]\footnotesize plain language};
+\node[main,right=0.7cm of q] (r) {\textbf{1. Find passages}\\[2pt]\footnotesize trained BGE retriever\\top 10 of 35,338\\passages};
+\node[main,right=0.7cm of r] (g) {\textbf{2. Write an answer}\\[2pt]\footnotesize Gemma 4 E4B, LoRA (v4)\\cites passage ids\\or refuses};
+\node[main,right=0.7cm of g,text width=4.3cm] (c) {\textbf{3. Check the sources}\\[2pt]\footnotesize cited passage ids \textbullet{} citations\\case names \textbullet{} quotes\\no overruled case};
+\node[box,right=2.0cm of c,yshift=0.95cm,text width=2.3cm,draw=green,fill=green,minimum height=1.1cm] (ok) {\color{white}\textbf{Answer shown}\\[1pt]\footnotesize\color{white}with its sources};
+\node[box,right=2.0cm of c,yshift=-0.95cm,text width=2.3cm,draw=brick,minimum height=1.1cm] (no) {\color{brick}\textbf{Blocked}\\[1pt]\footnotesize\color{brick}not shown};
+\draw[arr] (q) -- (r); \draw[arr] (r) -- (g); \draw[arr] (g) -- (c);
+\draw[arr] (c.east) -- ++(0.35,0) |- (ok.west) node[pos=0.75,above,font=\footnotesize\color{green}] {all pass};
+\draw[arr,draw=brick] (c.east) ++(0.35,0) |- (no.west) node[pos=0.75,below,font=\footnotesize\color{brick}] {any fails};
+\node[data,above=0.5cm of r,text width=4.6cm] (db) {\textbf{2026 database}: LePaRD to 2016\\+ 529 Supreme Court opinions, 2018--2026};
+\node[data,above=0.5cm of c,text width=4.3cm] (ov) {\textbf{Overruled list}: 293 cases\\(e.g.\ \textit{Chevron})};
+\draw[darr] (db) -- (r); \draw[darr] (ov) -- (c);
+\end{tikzpicture}
+\end{document}

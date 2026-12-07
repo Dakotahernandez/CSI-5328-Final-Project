@@ -197,7 +197,7 @@ def build_example(
         completion = cfg.refusal
 
     return {
-        "prompt": build_prompt(_context(row, cfg), sources, cfg.refusal),
+        "prompt": build_prompt(_context(row, cfg), sources, cfg.refusal, cfg.prompt),
         "completion": completion,
         "answerable": answerable,
     }

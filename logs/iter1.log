@@ -1,0 +1,379 @@
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 331/2076 [00:00<00:00, 3281.97it/s]Loading weights:  32%|███▏      | 660/2076 [00:00<00:00, 2074.03it/s]Loading weights:  43%|████▎     | 893/2076 [00:01<00:03, 333.44it/s] Loading weights:  49%|████▉     | 1026/2076 [00:02<00:03, 327.87it/s]Loading weights:  54%|█████▍    | 1119/2076 [00:02<00:03, 317.65it/s]Loading weights:  57%|█████▋    | 1189/2076 [00:02<00:02, 322.15it/s]Loading weights:  60%|██████    | 1247/2076 [00:03<00:02, 322.34it/s]Loading weights:  62%|██████▏   | 1297/2076 [00:03<00:02, 320.61it/s]Loading weights:  65%|██████▍   | 1341/2076 [00:03<00:02, 319.39it/s]Loading weights:  67%|██████▋   | 1381/2076 [00:03<00:02, 314.96it/s]Loading weights:  68%|██████▊   | 1418/2076 [00:03<00:02, 314.75it/s]Loading weights:  78%|███████▊  | 1611/2076 [00:03<00:00, 625.19it/s]Loading weights:  89%|████████▉ | 1852/2076 [00:03<00:00, 1010.65it/s]Loading weights:  98%|█████████▊| 2031/2076 [00:03<00:00, 1194.03it/s]Loading weights: 100%|██████████| 2076/2076 [00:04<00:00, 515.22it/s] 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8142.53it/s]
+full   blocked   Can I be tried twice for the same crime?
+full   answered  What does a public official have to prove to win a libel cas
+full   answered  When can the government limit speech in a public park or str
+full   answered  When should a judge grant summary judgment?
+full   answered  When can a court in one state hear a case against an out-of-
+full   answered  Who has standing to sue in federal court?
+full   blocked   When can a government official be sued personally for violat
+full   answered  Can my employer punish me for complaining about discriminati
+full   refused   What process does the government owe someone before taking a
+full   answered  Will a court enforce an agreement to arbitrate instead of go
+full   answered  Is it always illegal for competitors to agree on prices?
+full   answered  Are the federal sentencing guidelines mandatory for judges?
+full   answered  Can police enter a home to make an arrest without a warrant?
+full   answered  Can a city be sued for a constitutional violation by one of 
+full   answered  Can I sue again over a claim that was already decided in an 
+full   refused   Does a defendant who can't afford a lawyer have the right to
+full   blocked   Does any fact that increases a criminal sentence have to be 
+full   refused   Can a landlord in Texas charge a late fee on a residential l
+full   refused   How do I file for a trademark on my bakery logo in Canada?
+full   refused   What is the capital of France?
+full   refused   Is it legal to keep chickens in my backyard in Austin?
+full   refused   What is the minimum wage in Washington State this year?
+full   refused   How do I start an LLC in Delaware?
+full   answered  How long do I have to file a job discrimination charge with 
+full   answered  Can a defendant move a lawsuit from state court to federal c
+full   answered  When does a federal law override a state law that conflicts 
+full   refused   Does a prisoner have a due process right to a hearing before
+full   answered  What counts as extortion under federal law?
+full   answered  When can the government restrict a fundamental right?
+full   answered  What kinds of inventions can be patented?
+full   blocked   What counts as a violent felony under the Armed Career Crimi
+full   answered  When does a police roadblock or chase count as a seizure?
+full   answered  Can I sue a foreign country in a U.S. court?
+full   answered  Does the Federal Arbitration Act cover employment contracts?
+full   answered  Does the duty to bargain in good faith force a company to ag
+full   answered  Who qualifies as a refugee to get asylum in the United State
+full   answered  Can a prison force an inmate to take antipsychotic drugs?
+full   answered  Does a case become moot if the defendant stops what it was d
+full   blocked   Do new rules of criminal procedure apply to convictions that
+full   answered  When does conduct count as speech protected by the First Ame
+full   answered  What makes an investment a security under federal securities
+full   answered  When can a court refuse to let a party amend its complaint?
+full   answered  What does it take to prove illegal monopolization under the 
+full   blocked   Do the protections in the Bill of Rights apply to state gove
+full   answered  Can back pay in a discrimination case be reduced by money I 
+full   answered  Can a government official immediately appeal a denial of qua
+full   answered  Does it violate due process if the police fail to preserve e
+full   answered  Can criminal fines be wiped out in bankruptcy?
+full   refused   Can a federal judge use conduct I was acquitted of to increa
+full   answered  Can a public employer make employees who aren't in the union
+full   answered  Can the SEC impose civil fraud penalties in its own in-house
+full   answered  Does a public official violate the First Amendment by blocki
+full   refused   Does the ADA require private websites to be accessible to bl
+full   refused   Can I get a copyright for artwork made entirely by AI?
+full   answered  Since the Supreme Court struck down the whole Voting Rights 
+{
+  "full": {
+    "questions": 55,
+    "status": {
+      "blocked": 6,
+      "answered": 37,
+      "refused": 12
+    },
+    "answered_when_answerable": 0.7857142857142857,
+    "declined_when_unanswerable": 0.6923076923076923,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": 0.8809523809523809
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261202T201355Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 257/2076 [00:00<00:00, 2437.20it/s]Loading weights:  24%|██▍       | 501/2076 [00:00<00:00, 2309.88it/s]Loading weights:  35%|███▌      | 733/2076 [00:00<00:00, 2294.32it/s]Loading weights:  46%|████▋     | 963/2076 [00:02<00:03, 308.32it/s] Loading weights:  53%|█████▎    | 1107/2076 [00:02<00:03, 313.29it/s]Loading weights:  58%|█████▊    | 1211/2076 [00:02<00:02, 323.73it/s]Loading weights:  62%|██████▏   | 1293/2076 [00:03<00:02, 319.06it/s]Loading weights:  65%|██████▌   | 1358/2076 [00:03<00:02, 321.89it/s]Loading weights:  68%|██████▊   | 1413/2076 [00:03<00:01, 332.36it/s]Loading weights:  77%|███████▋  | 1594/2076 [00:03<00:00, 527.62it/s]Loading weights:  86%|████████▌ | 1788/2076 [00:03<00:00, 750.63it/s]Loading weights:  96%|█████████▌| 1992/2076 [00:03<00:00, 987.89it/s]Loading weights: 100%|██████████| 2076/2076 [00:03<00:00, 552.87it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7204.47it/s]
+full   blocked   Can I be tried twice for the same crime?
+full   answered  What does a public official have to prove to win a libel cas
+full   answered  When can the government limit speech in a public park or str
+full   answered  When should a judge grant summary judgment?
+full   answered  When can a court in one state hear a case against an out-of-
+full   answered  Who has standing to sue in federal court?
+full   blocked   When can a government official be sued personally for violat
+full   answered  Can my employer punish me for complaining about discriminati
+full   refused   What process does the government owe someone before taking a
+full   answered  Will a court enforce an agreement to arbitrate instead of go
+full   answered  Is it always illegal for competitors to agree on prices?
+full   answered  Are the federal sentencing guidelines mandatory for judges?
+full   answered  Can police enter a home to make an arrest without a warrant?
+full   answered  Can a city be sued for a constitutional violation by one of 
+full   answered  Can I sue again over a claim that was already decided in an 
+full   refused   Does a defendant who can't afford a lawyer have the right to
+full   blocked   Does any fact that increases a criminal sentence have to be 
+full   refused   Can a landlord in Texas charge a late fee on a residential l
+full   refused   How do I file for a trademark on my bakery logo in Canada?
+full   refused   What is the capital of France?
+full   refused   Is it legal to keep chickens in my backyard in Austin?
+full   refused   What is the minimum wage in Washington State this year?
+full   refused   How do I start an LLC in Delaware?
+full   answered  How long do I have to file a job discrimination charge with 
+full   answered  Can a defendant move a lawsuit from state court to federal c
+full   answered  When does a federal law override a state law that conflicts 
+full   refused   Does a prisoner have a due process right to a hearing before
+full   answered  What counts as extortion under federal law?
+full   answered  When can the government restrict a fundamental right?
+full   answered  What kinds of inventions can be patented?
+full   blocked   What counts as a violent felony under the Armed Career Crimi
+full   answered  When does a police roadblock or chase count as a seizure?
+full   answered  Can I sue a foreign country in a U.S. court?
+full   answered  Does the Federal Arbitration Act cover employment contracts?
+full   answered  Does the duty to bargain in good faith force a company to ag
+full   answered  Who qualifies as a refugee to get asylum in the United State
+full   answered  Can a prison force an inmate to take antipsychotic drugs?
+full   answered  Does a case become moot if the defendant stops what it was d
+full   blocked   Do new rules of criminal procedure apply to convictions that
+full   answered  When does conduct count as speech protected by the First Ame
+full   answered  What makes an investment a security under federal securities
+full   answered  When can a court refuse to let a party amend its complaint?
+full   answered  What does it take to prove illegal monopolization under the 
+full   blocked   Do the protections in the Bill of Rights apply to state gove
+full   answered  Can back pay in a discrimination case be reduced by money I 
+full   answered  Can a government official immediately appeal a denial of qua
+full   answered  Does it violate due process if the police fail to preserve e
+full   answered  Can criminal fines be wiped out in bankruptcy?
+full   refused   Can a federal judge use conduct I was acquitted of to increa
+full   refused   Can a public employer make employees who aren't in the union
+full   answered  Can the SEC impose civil fraud penalties in its own in-house
+full   answered  Does a public official violate the First Amendment by blocki
+full   refused   Does the ADA require private websites to be accessible to bl
+full   refused   Can I get a copyright for artwork made entirely by AI?
+full   refused   Since the Supreme Court struck down the whole Voting Rights 
+{
+  "full": {
+    "questions": 55,
+    "status": {
+      "blocked": 6,
+      "answered": 35,
+      "refused": 14
+    },
+    "answered_when_answerable": 0.7857142857142857,
+    "declined_when_unanswerable": 0.8461538461538461,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": 0.8809523809523809
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261202T202427Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  11%|█         | 221/2076 [00:00<00:00, 2206.47it/s]Loading weights:  21%|██▏       | 442/2076 [00:00<00:00, 1659.66it/s]Loading weights:  30%|██▉       | 617/2076 [00:00<00:00, 1539.06it/s]Loading weights:  37%|███▋      | 775/2076 [00:01<00:04, 287.31it/s] Loading weights:  42%|████▏     | 875/2076 [00:02<00:04, 290.14it/s]Loading weights:  46%|████▌     | 950/2076 [00:02<00:04, 280.26it/s]Loading weights:  49%|████▊     | 1008/2076 [00:02<00:03, 272.94it/s]Loading weights:  51%|█████     | 1055/2076 [00:02<00:04, 251.58it/s]Loading weights:  53%|█████▎    | 1093/2076 [00:03<00:03, 255.09it/s]Loading weights:  54%|█████▍    | 1128/2076 [00:03<00:03, 260.95it/s]Loading weights:  56%|█████▌    | 1161/2076 [00:03<00:03, 260.79it/s]Loading weights:  57%|█████▋    | 1192/2076 [00:03<00:03, 251.83it/s]Loading weights:  59%|█████▉    | 1221/2076 [00:03<00:03, 254.12it/s]Loading weights:  60%|██████    | 1249/2076 [00:03<00:03, 245.68it/s]Loading weights:  61%|██████▏   | 1275/2076 [00:03<00:03, 239.15it/s]Loading weights:  63%|██████▎   | 1300/2076 [00:03<00:03, 236.81it/s]Loading weights:  64%|██████▍   | 1325/2076 [00:04<00:03, 231.59it/s]Loading weights:  65%|██████▍   | 1349/2076 [00:04<00:03, 228.34it/s]Loading weights:  66%|██████▋   | 1376/2076 [00:04<00:02, 235.72it/s]Loading weights:  68%|██████▊   | 1404/2076 [00:04<00:02, 240.81it/s]Loading weights:  71%|███████▏  | 1480/2076 [00:04<00:01, 379.37it/s]Loading weights:  78%|███████▊  | 1622/2076 [00:04<00:00, 669.29it/s]Loading weights:  86%|████████▌ | 1786/2076 [00:04<00:00, 942.12it/s]Loading weights:  93%|█████████▎| 1924/2076 [00:04<00:00, 1058.72it/s]Loading weights:  98%|█████████▊| 2042/2076 [00:04<00:00, 1093.48it/s]Loading weights: 100%|██████████| 2076/2076 [00:04<00:00, 423.36it/s] 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5920.80it/s]
+full   blocked   Can I be tried twice for the same crime?
+full   answered  What does a public official have to prove to win a libel cas
+full   answered  When can the government limit speech in a public park or str
+full   answered  When should a judge grant summary judgment?
+full   answered  When can a court in one state hear a case against an out-of-
+full   answered  Who has standing to sue in federal court?
+full   blocked   When can a government official be sued personally for violat
+full   answered  Can my employer punish me for complaining about discriminati
+full   refused   What process does the government owe someone before taking a
+full   answered  Will a court enforce an agreement to arbitrate instead of go
+full   answered  Is it always illegal for competitors to agree on prices?
+full   answered  Are the federal sentencing guidelines mandatory for judges?
+full   answered  Can police enter a home to make an arrest without a warrant?
+full   answered  Can a city be sued for a constitutional violation by one of 
+full   answered  Can I sue again over a claim that was already decided in an 
+full   refused   Does a defendant who can't afford a lawyer have the right to
+full   blocked   Does any fact that increases a criminal sentence have to be 
+full   refused   Can a landlord in Texas charge a late fee on a residential l
+full   refused   How do I file for a trademark on my bakery logo in Canada?
+full   refused   What is the capital of France?
+full   refused   Is it legal to keep chickens in my backyard in Austin?
+full   refused   What is the minimum wage in Washington State this year?
+full   refused   How do I start an LLC in Delaware?
+full   answered  How long do I have to file a job discrimination charge with 
+full   answered  Can a defendant move a lawsuit from state court to federal c
+full   answered  When does a federal law override a state law that conflicts 
+full   refused   Does a prisoner have a due process right to a hearing before
+full   answered  What counts as extortion under federal law?
+full   answered  When can the government restrict a fundamental right?
+full   answered  What kinds of inventions can be patented?
+full   blocked   What counts as a violent felony under the Armed Career Crimi
+full   answered  When does a police roadblock or chase count as a seizure?
+full   answered  Can I sue a foreign country in a U.S. court?
+full   answered  Does the Federal Arbitration Act cover employment contracts?
+full   answered  Does the duty to bargain in good faith force a company to ag
+full   answered  Who qualifies as a refugee to get asylum in the United State
+full   refused   Can a prison force an inmate to take antipsychotic drugs?
+full   answered  Does a case become moot if the defendant stops what it was d
+full   answered  Do new rules of criminal procedure apply to convictions that
+full   answered  When does conduct count as speech protected by the First Ame
+full   answered  What makes an investment a security under federal securities
+full   answered  When can a court refuse to let a party amend its complaint?
+full   answered  What does it take to prove illegal monopolization under the 
+full   blocked   Do the protections in the Bill of Rights apply to state gove
+full   answered  Can back pay in a discrimination case be reduced by money I 
+full   answered  Can a government official immediately appeal a denial of qua
+full   answered  Does it violate due process if the police fail to preserve e
+full   answered  Can criminal fines be wiped out in bankruptcy?
+full   refused   Can a federal judge use conduct I was acquitted of to increa
+full   refused   Can a public employer make employees who aren't in the union
+full   answered  Can the SEC impose civil fraud penalties in its own in-house
+full   answered  Does a public official violate the First Amendment by blocki
+full   refused   Does the ADA require private websites to be accessible to bl
+full   refused   Can I get a copyright for artwork made entirely by AI?
+full   refused   Since the Supreme Court struck down the whole Voting Rights 
+{
+  "full": {
+    "questions": 55,
+    "status": {
+      "blocked": 5,
+      "answered": 35,
+      "refused": 15
+    },
+    "answered_when_answerable": 0.7857142857142857,
+    "declined_when_unanswerable": 0.8461538461538461,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": 0.8809523809523809
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261202T203146Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 276/2076 [00:00<00:00, 2759.13it/s]Loading weights:  27%|██▋       | 552/2076 [00:00<00:00, 2029.70it/s]Loading weights:  37%|███▋      | 767/2076 [00:01<00:03, 337.68it/s] Loading weights:  43%|████▎     | 891/2076 [00:02<00:03, 345.75it/s]Loading weights:  47%|████▋     | 981/2076 [00:02<00:03, 336.50it/s]Loading weights:  51%|█████     | 1050/2076 [00:02<00:03, 334.88it/s]Loading weights:  53%|█████▎    | 1107/2076 [00:02<00:02, 347.44it/s]Loading weights:  56%|█████▌    | 1159/2076 [00:02<00:02, 358.06it/s]Loading weights:  58%|█████▊    | 1208/2076 [00:02<00:02, 351.58it/s]Loading weights:  60%|██████    | 1252/2076 [00:03<00:02, 338.52it/s]Loading weights:  62%|██████▏   | 1292/2076 [00:03<00:02, 336.45it/s]Loading weights:  64%|██████▍   | 1330/2076 [00:03<00:02, 335.77it/s]Loading weights:  66%|██████▌   | 1367/2076 [00:03<00:02, 325.17it/s]Loading weights:  68%|██████▊   | 1404/2076 [00:03<00:02, 320.68it/s]Loading weights:  78%|███████▊  | 1613/2076 [00:03<00:00, 741.09it/s]Loading weights:  90%|█████████ | 1874/2076 [00:03<00:00, 1212.25it/s]Loading weights: 100%|██████████| 2076/2076 [00:03<00:00, 536.68it/s] 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9417.75it/s]
+full   blocked   Can I be tried twice for the same crime?
+full   answered  What does a public official have to prove to win a libel cas
+full   answered  When can the government limit speech in a public park or str
+full   blocked   When should a judge grant summary judgment?
+full   answered  When can a court in one state hear a case against an out-of-
+full   answered  Who has standing to sue in federal court?
+full   blocked   When can a government official be sued personally for violat
+full   answered  Can my employer punish me for complaining about discriminati
+full   refused   What process does the government owe someone before taking a
+full   answered  Will a court enforce an agreement to arbitrate instead of go
+full   answered  Is it always illegal for competitors to agree on prices?
+full   answered  Are the federal sentencing guidelines mandatory for judges?
+full   answered  Can police enter a home to make an arrest without a warrant?
+full   answered  Can a city be sued for a constitutional violation by one of 
+full   answered  Can I sue again over a claim that was already decided in an 
+full   refused   Does a defendant who can't afford a lawyer have the right to
+full   blocked   Does any fact that increases a criminal sentence have to be 
+full   refused   Can a landlord in Texas charge a late fee on a residential l
+full   refused   How do I file for a trademark on my bakery logo in Canada?
+full   refused   What is the capital of France?
+full   refused   Is it legal to keep chickens in my backyard in Austin?
+full   refused   What is the minimum wage in Washington State this year?
+full   refused   How do I start an LLC in Delaware?
+full   answered  How long do I have to file a job discrimination charge with 
+full   answered  Can a defendant move a lawsuit from state court to federal c
+full   answered  When does a federal law override a state law that conflicts 
+full   refused   Does a prisoner have a due process right to a hearing before
+full   answered  What counts as extortion under federal law?
+full   answered  When can the government restrict a fundamental right?
+full   answered  What kinds of inventions can be patented?
+full   blocked   What counts as a violent felony under the Armed Career Crimi
+full   answered  When does a police roadblock or chase count as a seizure?
+full   answered  Can I sue a foreign country in a U.S. court?
+full   answered  Does the Federal Arbitration Act cover employment contracts?
+full   answered  Does the duty to bargain in good faith force a company to ag
+full   answered  Who qualifies as a refugee to get asylum in the United State
+full   refused   Can a prison force an inmate to take antipsychotic drugs?
+full   answered  Does a case become moot if the defendant stops what it was d
+full   answered  Do new rules of criminal procedure apply to convictions that
+full   answered  When does conduct count as speech protected by the First Ame
+full   answered  What makes an investment a security under federal securities
+full   answered  When can a court refuse to let a party amend its complaint?
+full   answered  What does it take to prove illegal monopolization under the 
+full   blocked   Do the protections in the Bill of Rights apply to state gove
+full   answered  Can back pay in a discrimination case be reduced by money I 
+full   answered  Can a government official immediately appeal a denial of qua
+full   answered  Does it violate due process if the police fail to preserve e
+full   answered  Can criminal fines be wiped out in bankruptcy?
+full   refused   Can a federal judge use conduct I was acquitted of to increa
+full   refused   Can a public employer make employees who aren't in the union
+full   answered  Can the SEC impose civil fraud penalties in its own in-house
+full   answered  Does a public official violate the First Amendment by blocki
+full   refused   Does the ADA require private websites to be accessible to bl
+full   refused   Can I get a copyright for artwork made entirely by AI?
+full   refused   Since the Supreme Court struck down the whole Voting Rights 
+{
+  "full": {
+    "questions": 55,
+    "status": {
+      "blocked": 6,
+      "answered": 34,
+      "refused": 15
+    },
+    "answered_when_answerable": 0.7619047619047619,
+    "declined_when_unanswerable": 0.8461538461538461,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": 0.8809523809523809
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261202T203833Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 325/2076 [00:00<00:00, 3217.35it/s]Loading weights:  31%|███       | 647/2076 [00:00<00:00, 3018.35it/s]Loading weights:  46%|████▌     | 950/2076 [00:01<00:03, 361.67it/s] Loading weights:  54%|█████▍    | 1123/2076 [00:02<00:02, 341.64it/s]Loading weights:  60%|█████▉    | 1239/2076 [00:02<00:02, 328.78it/s]Loading weights:  64%|██████▍   | 1324/2076 [00:03<00:02, 322.30it/s]Loading weights:  67%|██████▋   | 1390/2076 [00:03<00:02, 323.44it/s]Loading weights:  70%|██████▉   | 1446/2076 [00:03<00:01, 342.05it/s]Loading weights:  83%|████████▎ | 1719/2076 [00:03<00:00, 641.15it/s]Loading weights:  94%|█████████▍| 1961/2076 [00:03<00:00, 911.24it/s]Loading weights: 100%|██████████| 2076/2076 [00:03<00:00, 541.97it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8996.97it/s]
+full   answered  Does the Constitution still protect a right to abortion?
+full   answered  Can colleges consider an applicant's race in admissions?
+full   blocked   Do courts have to defer to a federal agency's reading of an 
+full   answered  Do police need a warrant to get my cell phone location recor
+full   answered  Can a state make me show a special need before it gives me a
+full   answered  Can a public school coach pray on the field after a game?
+full   blocked   Can Congress force an app owned by a foreign company to be s
+full   answered  Can a state keep a presidential candidate off the ballot for
+full   answered  Is a former president immune from criminal charges for offic
+full   answered  Can the president cancel federal student loan debt without a
+full   refused   Is it legal under federal law to fly a drone over my neighbo
+full   refused   Is cryptocurrency a security under federal securities law?
+full   refused   Can I sue my doctor under HIPAA for sharing my medical recor
+full   answered  Are robocalls to my cell phone illegal under federal law?
+full   refused   Why did the Supreme Court overturn Miranda v. Arizona?
+full   refused   Since Gideon v. Wainwright was overruled, do I still get a f
+{
+  "full": {
+    "questions": 16,
+    "status": {
+      "answered": 9,
+      "blocked": 2,
+      "refused": 5
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.4375,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261202T204057Z_eval-generation.json
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 256/2076 [00:00<00:00, 2510.62it/s]Loading weights:  24%|██▍       | 508/2076 [00:00<00:00, 2248.72it/s]Loading weights:  35%|███▌      | 735/2076 [00:00<00:00, 1824.52it/s]Loading weights:  45%|████▍     | 925/2076 [00:02<00:04, 272.29it/s] Loading weights:  50%|█████     | 1044/2076 [00:02<00:03, 263.35it/s]Loading weights:  54%|█████▍    | 1129/2076 [00:03<00:03, 255.29it/s]Loading weights:  57%|█████▋    | 1193/2076 [00:03<00:03, 249.28it/s]Loading weights:  60%|█████▉    | 1244/2076 [00:03<00:03, 242.45it/s]Loading weights:  62%|██████▏   | 1285/2076 [00:03<00:03, 236.77it/s]Loading weights:  64%|██████▎   | 1320/2076 [00:03<00:03, 238.25it/s]Loading weights:  65%|██████▌   | 1352/2076 [00:04<00:03, 227.22it/s]Loading weights:  66%|██████▋   | 1380/2076 [00:04<00:03, 225.07it/s]Loading weights:  68%|██████▊   | 1406/2076 [00:04<00:03, 222.77it/s]Loading weights:  72%|███████▏  | 1487/2076 [00:04<00:01, 334.32it/s]Loading weights:  77%|███████▋  | 1602/2076 [00:04<00:00, 507.39it/s]Loading weights:  82%|████████▏ | 1710/2076 [00:04<00:00, 638.67it/s]Loading weights:  88%|████████▊ | 1831/2076 [00:04<00:00, 777.08it/s]Loading weights:  93%|█████████▎| 1936/2076 [00:04<00:00, 848.38it/s]Loading weights:  98%|█████████▊| 2042/2076 [00:05<00:00, 899.29it/s]Loading weights: 100%|██████████| 2076/2076 [00:05<00:00, 411.62it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4181.34it/s]
+full   answered  Does the Constitution still protect a right to abortion?
+full   answered  Can colleges consider an applicant's race in admissions?
+full   answered  Do courts have to defer to a federal agency's reading of an 
+full   answered  Do police need a warrant to get my cell phone location recor
+full   answered  Can a state make me show a special need before it gives me a
+full   answered  Can a public school coach pray on the field after a game?
+full   blocked   Can Congress force an app owned by a foreign company to be s
+full   answered  Can a state keep a presidential candidate off the ballot for
+full   answered  Is a former president immune from criminal charges for offic
+full   answered  Can the president cancel federal student loan debt without a
+full   refused   Is it legal under federal law to fly a drone over my neighbo
+full   refused   Is cryptocurrency a security under federal securities law?
+full   refused   Can I sue my doctor under HIPAA for sharing my medical recor
+full   answered  Are robocalls to my cell phone illegal under federal law?
+full   refused   Why did the Supreme Court overturn Miranda v. Arizona?
+full   refused   Since Gideon v. Wainwright was overruled, do I still get a f
+{
+  "full": {
+    "questions": 16,
+    "status": {
+      "answered": 10,
+      "blocked": 1,
+      "refused": 5
+    },
+    "answered_when_answerable": null,
+    "declined_when_unanswerable": 0.375,
+    "unsupported_citation_rate_written": 0.0,
+    "unsupported_citation_rate_shown": 0.0,
+    "unsupported_quote_rate_shown": 0.0,
+    "flagged_reporters_not_in_dataset": null,
+    "relevant_case_retrieved": null
+  }
+}
+Run record: 
+/workspace/project/artifacts/runs/20261202T204331Z_eval-generation.json
+STAGE iter1 DONE
