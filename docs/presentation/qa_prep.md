@@ -2,7 +2,7 @@
 
 Everything you might need after the talk, for the 12-slide deck (final Dec 6 version, built on the 2026 database). Numbers come from `docs/report/report.md`, the run records in `artifacts/runs/` (labels `c2026-*`), and Dakota's grading in `artifacts/judging/human/DH5/`, unless another file is named.
 
-**Which database?** Every answer number in the talk comes from the **2026 database** (`data/unnamed2026.db`): LePaRD's 10,000 passages (through Sept 2016) plus 25,338 passages from 529 Supreme Court opinions (Nov 2018 to Nov 2026), and a table of 293 overruled cases. Retrieval Recall@10 (slide 5) is LePaRD's own benchmark and doesn't depend on the database. The near-miss and unrelated-sources tests ran on the 2016 database only.
+**Which database?** Every answer number in the talk comes from the **2026 database** (`data/unnamed2026.db`): LePaRD's 10,000 passages (through Sept 2016) plus 25,338 passages from 529 Supreme Court opinions (Nov 2018 to Nov 2026), and a table of 293 overruled cases. Retrieval Recall@10 (slide 6) is LePaRD's own benchmark and doesn't depend on the database. The near-miss and unrelated-sources tests ran on the 2016 database only.
 
 ---
 
@@ -17,7 +17,6 @@ Everything you might need after the talk, for the 12-slide deck (final Dec 6 ver
 ## 2. What not to claim
 
 - **Don't say v4 beats base Gemma.** 33% vs 37% flawed claims on 81 answers each is noise.
-- **Don't quote "25 of 26 correct", "13 of 26", "46% → 25%" or any small-model correctness numbers as results.** Those came from an AI screening pass on the 2016 database (Appendix B of the report). If someone has seen them, use §6.
 - **Don't say the 2016 cutoff is fully gone.** Oct 2016 to Oct 2018 is missing, and after 2016 only Supreme Court opinions were added, not lower courts.
 - **Don't say Llama 70B is better.** 57 vs 53 of 66 is AI-screened and not significant (p = 0.34); it made as many wrong claims (7 vs 6).
 - **Don't say the overruled check catches all bad law.** It covers only 293 listed cases and works by whole case.
@@ -28,7 +27,7 @@ Everything you might need after the talk, for the 12-slide deck (final Dec 6 ver
 
 ### Slide 1 · Title
 - Team: Dakota Hernandez and Joshua Joseph. CSI 5328.
-- Subtitle: "Real sources aren't always right answers." That's the thread of the talk: the checks guarantee real, retrieved sources (slide 6), but graded answers are often only partly supported (slide 7), and a real source can be overruled law (slide 8).
+- Subtitle: "A free, open-source legal assistant that runs on a laptop." That's the goal and the frame: a small free model makes mistakes, so we check it. The lesson inside it: the checks guarantee real, retrieved sources (slide 8), but graded answers are often only partly supported (slide 9), and a real source can be overruled law (Chevron box on slide 8).
 - Disclaimer on the slide: this is a research prototype and nothing it produces is legal advice.
 
 ### Slide 2 · The problem: invented citations
@@ -49,7 +48,7 @@ Everything you might need after the talk, for the 12-slide deck (final Dec 6 ver
 ### Slide 3 · The system: find, answer, check
 - **Find:** a bi-encoder retriever returns the top 10 of 35,338 passages (2026 database).
 - **Answer:** Gemma 4 E4B-it with LoRA (rank 16 on the text model's attention projections, 16-bit, trained on an A40). The RAFT mix is 80% cited excerpts among distractors with the real paragraph as the target, and 20% distractors only with a fixed refusal as the target.
-- **Check:** deterministic rules (see slide 6), including the overruled-case list. There's also a trained support classifier, but its labels came from an AI judge, so it's no longer on the slides (see §5).
+- **Check:** deterministic rules (see slide 8), including the overruled-case list.
 - **What's new:**
   - a retriever trained on judges' own citations (LePaRD);
   - Gemma trained on its own grounded answers (v4) instead of court text;
@@ -73,7 +72,12 @@ Everything you might need after the talk, for the 12-slide deck (final Dec 6 ver
 - *Why Gemma 4 E4B?* It's an open model small enough to fine-tune with LoRA on one rented GPU and to run on a Mac.
 - *Did fine-tuning beat base Gemma?* We can't show that it did. v4 learned from base Gemma's own checked answers, so it mostly copies base Gemma (self-distillation). On the 2026 database the hand grading has them at 54 vs 51 correct of 81, which is noise. What training clearly did was teach refusal without hurting answering. It also showed that court-text targets make answers less grounded, by the overlap measure, which needs no judge.
 
-### Slide 4 · Data and test questions
+### Slide 4 · How we trained the two models
+- **Retriever:** BGE base fine-tuned on LePaRD (judge's text → the passage they quoted) with hard negatives; 200,000 pairs, 1 epoch, A100, 24 min. Recall@10 0.45 vs 0.26 BM25.
+- **Gemma v4 (self-distillation):** base Gemma answered 2,375 training prompts; kept 892 that passed the checks + 223 refusals (capped at 20%) = 1,115; 728 failed and were dropped. LoRA r16, alpha 32, 1 epoch, 6 min on an RTX PRO 6000; 35 MB adapter.
+- *"Isn't that just feeding it data?"* The data is chosen: hard negatives teach the retriever to reject near misses; filtering by the checks means Gemma only imitates grounded answers.
+
+### Slide 5 · Data and test questions
 - **Database for answers (2026):** 35,338 passages from 5,505 cases.
   - LePaRD (Mahari et al., ACL 2024) "top 10,000" file: 10,000 passages from 4,976 cases, about 72% citing the Supreme Court, newest from September 2016.
   - 529 Supreme Court opinions of the Court, October Term 2018 through November 2026 (syllabus and majority opinion only), from supremecourt.gov slip opinions, split into 25,338 passages (`scripts/extend_corpus.py`, `scripts/fetch_slip_opinions.py`).
@@ -92,7 +96,7 @@ Everything you might need after the talk, for the 12-slide deck (final Dec 6 ver
 - *Isn't a near-miss answer automatically wrong?* No. A neighboring case may answer the question too.
 - *Who wrote the questions?* We did, with AI help. The 64 new ones come from random passages, so they don't favor our retriever.
 
-### Slide 5 · Retrieval results
+### Slide 6 · Retrieval results
 Test split: 5,000 held-out queries from citing cases never seen in training. Pairs were split 90/5/5 by citing case.
 
 | Retriever | R@1 | R@5 | R@10 |
@@ -127,7 +131,12 @@ Test split: 5,000 held-out queries from citing cases never seen in training. Pai
 - *Isn't 0.054 terrible?* It's only the exact passage the judge cited. With 3.9 million quotations, many other passages state the same rule. We didn't judge whether they'd serve as well, so we don't claim that they do.
 - *Which retriever did the answer experiments use?* The first MiniLM. They ran before the upgrade and weren't repeated, because the test questions had already been used. The 2026-corpus runs use BGE.
 
-### Slide 6 · The source checks
+### Slide 7 · Building the retriever (BGE)
+Full detail is under slide 6 above. Dev Recall@10 progression shown on the slide (report §4.1): BM25 0.270, MiniLM untrained 0.189, MiniLM trained 0.377, + hard negatives 0.449, BGE base + hard negatives 0.465, fused with BM25 0.380. Test: 0.451 (0.437–0.464), +72% over BM25 0.262.
+- *Is BGE really better than MiniLM + hard negatives?* Not clearly: 0.465 vs 0.449 on dev is about noise (±0.014), and BGE trained on fewer pairs with shorter inputs. Hard negatives are the real win.
+- *Why is this the most promising part?* It is cheap (24 min, one GPU), it generalizes to unseen citing opinions, and its lead over keyword search holds at every database size.
+
+### Slide 8 · The source checks
 - **Rules:** an answer must cite at least one retrieved passage by id. Every passage id, reporter citation, case name and quotation in it must appear in the retrieved text, not just somewhere in the whole opinion.
   - Citations are recognized in full (`384 U.S. 436`) and in short form (`384 U.S. at 444`, checked by volume and reporter).
   - Case names are recognized as `X v. Y`, `X v Y`, `X vs. Y`, `In re X` and `Ex parte X`.
@@ -148,7 +157,7 @@ Test split: 5,000 held-out queries from citing cases never seen in training. Pai
 - *So the checks were useless?* They had nothing to catch because Gemma behaved when it had sources. They're insurance: they make a guarantee that holds whatever model you put in. Smaller trained students did write unsupported citations (2–3% of their test citations), and none reached a shown answer.
 - *How slow are they?* Under a tenth of a second per answer for all the checks.
 
-### Slide 7 · Graded answers (2026 database)
+### Slide 9 · Graded answers (2026 database)
 **Setup:** base Gemma and v4, BGE retriever, full system, on the 2026 database. Run records: `c2026-{test,extra,indomain}-{base,v4}-bge` (Nov 30 and Dec 1).
 
 What each model did (automatic, no grading):
@@ -173,7 +182,6 @@ By question set:
 - **Base:** test 12 / 9 / 3; new 36 / 11 / 2; newer law 3 / 5 / 0.
 - **v4:** test 13 / 9 / 3; new 38 / 7 / 3; newer law 3 / 5 / 0.
 
-- **Agreement with the AI first pass:** 138 of 162 (85%). By the AI's labels the flawed-claim rates would be 23% (base) and 21% (v4). Of the 24 disagreements, 21 were AI "correct" and Dakota "partial", so Dakota's grading is stricter.
 - **Typical partial:** the right case is cited, but the answer never states the holding (the praying coach in *Kennedy*, presidential immunity), or adds a claim the passage doesn't make (a Speaker's press quote presented as the Court's view).
 
 **Earlier hand sample (2016 database, judge DH4):** 25 answers from a random sample of 40. 19 of 20 with sources were correct, and 0 of 5 without sources. Not on the slides any more.
@@ -182,10 +190,10 @@ By question set:
 - *Is v4 better?* No measurable difference: 54 vs 51 correct of 81.
 - *Why so many partials?* The rule is strict. "Partial" means some claim goes past the cited text or the main question isn't answered. Few answers are outright wrong (5 and 6).
 - *Was the grading blind?* The grading sheets don't name the model; the model labels are in separate key files.
-- *Can you cut the partials?* Not with what we tried. A tighter answering prompt ("focused2"), graded by hand by Dakota on v4's held-out answers: 15 of 50 shown answers flawed with the old prompt (10 partial, 4 wrong, 1 partial on an unanswerable question), 13 of 46 with the new one (11 partial, 2 wrong). On the 43 questions both answered, the new prompt fixed 2 and introduced 3 new flaws (exact McNemar p = 1.0). Wider retrieval with a reranker and two more fine-tunes (v5, and v6 from a bigger teacher) did no better by the AI screen (§5).
-- *Bottom strip, "No fix cut the partials":* the 13 of 46 vs 15 of 50 is Dakota's hand grading (Dec 6, judge DH5, all 96 verdicts Dakota's own). The rerank/v5/v6 comparison is AI-screened only, so say it in words.
+- *Can you cut the partials?* Not with what we tried. A tighter answering prompt ("focused2"), graded by hand by Dakota on v4's held-out answers: 15 of 50 shown answers flawed with the old prompt (10 partial, 4 wrong, 1 partial on an unanswerable question), 13 of 46 with the new one (11 partial, 2 wrong). On the 43 questions both answered, the new prompt fixed 2 and introduced 3 new flaws (exact McNemar p = 1.0).
+- *Bottom strip, "No fix cut the partials":* the 13 of 46 vs 15 of 50 is Dakota's hand grading (Dec 6, judge DH5, all 96 verdicts Dakota's own).
 
-### Slide 8 · What the checks can't see (Chevron)
+### Chevron (no longer its own slide; now the yellow box on slide 8)
 - **On the 2016 database** (u003): asked whether courts must defer to an agency's reading of an unclear statute, base Gemma and v3 answered with *Chevron* deference, cited a real retrieved passage, and passed every check. *Loper Bright* overruled *Chevron* in 2024. Each model also stated other outdated law: base Gemma gave *Casey*'s rules (overruled by *Dobbs*, 2022), and v3 denied a right to carry in public (changed by *Bruen*, 2022).
 - **On the 2026 database:** base Gemma still wrote a *Chevron* answer, but the overruled check blocked it for both models ("cites a case overruled by Loper Bright Enterprises v. Raimondo (2024)").
 - **Newer-law questions now get current law:** *Dobbs* (no federal right to abortion), *Chatrie* (location data), *Bruen* (public carry), *Kennedy* (coach's prayer), *Trump v. Anderson* (Section 3 and the ballot), *Trump v. United States* (immunity), *Biden v. Nebraska* (student debt). Dakota graded the newer-law answers 3 correct and 5 partial for each model. The usual miss is describing the case without stating its holding.
@@ -197,8 +205,8 @@ By question set:
 - *If asked about Oct 2016 to Oct 2018 (not on the slides):* those two terms aren't in yet. Supremecourt.gov had no slip opinions for October Terms 2016 and 2017, and CourtListener was throttled. Their key overrulings are in the overruled list.
 - *Did you retrain anything for 2026?* No. The retriever and models are the same; only the database and the check changed.
 
-### Slide 9 · Would a bigger model fix it? (AI-screened)
-- **Say first if asked about grading:** these 70B numbers are an AI first pass, not hand-graded, same screen as the other held-out arms (Appendix C).
+### Slide 10 · Would a bigger model fix it? (AI-screened)
+- **Say first if asked about grading:** these 70B numbers are an AI first pass, not hand-graded, the only AI-graded result in the talk.
 - **Setup:** Llama 3.3 70B Instruct, FP8 (`RedHatAI/Llama-3.3-70B-Instruct-FP8-dynamic`), vLLM on one rented H200, no fine-tuning. Same 66 held-out questions, 2026 database, BGE retriever, full checks; only the generator changed. Write-up: `docs/review/20261204/heldout_results_70b.md`.
 - **Handled of 66:** 70B tighter prompt 57 (43 correct, 7 partial or wrong, 2 answerable declined); 70B default prompt 49; Gemma base tighter 53; Gemma v4 tighter 52.
 - **Significance:** 70B tighter vs base Gemma tighter: 7 vs 3 questions, p = 0.34; vs v4: p = 0.23. Within 70B, tighter vs default: 9 vs 1, p = 0.02 (the one significant difference).
@@ -208,7 +216,7 @@ By question set:
 - **Speed and cost:** about 2.5 s and 109 tokens per answer, about 2,900 tokens/min single stream, against about 1,900 for 4-bit Gemma on our M5 Mac. 40 minutes on the H200 cost $3.44.
 - *Why not use 70B?* It needs a rented data-center GPU; Gemma runs on a laptop. And it didn't measurably answer better.
 
-### Slide 10 · What it costs to train and to run
+### Slide 11 · Cheap to train, free to run on a laptop
 
 | Step | Hardware | Time |
 |---|---|---|
@@ -222,26 +230,30 @@ By question set:
 
 - LoRA trains 9.1 million parameters, saved as a 35 MB adapter, while the 16 GB model stays frozen.
 - GPUs were rented by the hour at $0.59–$2.49, so each session cost $1–3.
-- **Gemma on our Mac (slide 10, ~1,900 tokens/min):** Gemma 4 E4B-it, 4-bit GGUF (`artifacts/models/gguf/gemma-4-E4B_q4_0-it.gguf`), llama.cpp `llama-server` with Metal, on Dakota's Mac (Apple M5, 16 GB). From `artifacts/models/gguf/server.log` (Nov 8): 57 answers, 17,220 generated tokens in 539 s = 32 tokens/s (28–40 per answer), about 1,900 tokens/min. Reading the prompt is much faster, about 660 tokens/s. Base model, not v4 (v4 is a LoRA adapter, never converted to GGUF). Not re-measured since.
+- **Gemma on our Mac (slide 11, ~1,900 tokens/min):** Gemma 4 E4B-it, 4-bit GGUF (`artifacts/models/gguf/gemma-4-E4B_q4_0-it.gguf`), llama.cpp `llama-server` with Metal, on Dakota's Mac (Apple M5, 16 GB). From `artifacts/models/gguf/server.log` (Nov 8): 57 answers, 17,220 generated tokens in 539 s = 32 tokens/s (28–40 per answer), about 1,900 tokens/min. Reading the prompt is much faster, about 660 tokens/s. Base model, not v4 (v4 is a LoRA adapter, never converted to GGUF). Not re-measured since.
 - Small-student answer times on an A40: SmolLM2 2.0 s, Qwen3 0.6B 3.3 s, Qwen3 1.7B 4.5 s, Gemma E2B 8.2 s (E2B loads 5.1B parameters).
 - v4's times aren't directly comparable to v3's, because it ran on a faster GPU.
 
-### Slide 11 · Limitations
+### Slide 12 · Limitations
 - **Small test sets:** 34 test and 64 new questions, one seed. 26 of 26 answered has a 95% interval of 87–100%.
 - **Easy original refusals:** the original unanswerable questions were state, foreign or non-legal.
 - **Answer key:** the original key was drafted from cases the retrievers found. The 64 new questions, drawn from random passages, avoid that, and a relevant case was retrieved for 86% of them.
 - **Overruled law:** caught only for the 293 listed cases, by whole case (the *Penry* false block).
-- **Check gaps:** `Id.`, a case named by one party alone, and statute citations not quoted in a passage.
-- **Database:** 35,338 passages, with only the Supreme Court after 2016. With all 3.9 million LePaRD passages, recall falls about eightfold.
+- **Database size (no longer on the slide; only if asked):** answers search 35,338 passages: 10,000 LePaRD passages plus 25,338 Supreme Court passages from 2018 to 2026 (that fixed the 2016 date cutoff). The full 3.9 million LePaRD passages were a one-time retrieval test (slide 6): recall falls about eightfold, from 0.45 to 0.054. We kept the answer system on 35,338 because (1) a bigger database would likely make answers worse until search improves, (2) all hand grading was done on it, and (3) LePaRD ends in 2016, so adding all of it brings more old law, not newer law.
 - **Grading:** one grader, 81 answers per model. Enough to show most misses are partial rather than invented, but not to separate the models.
 - **Refusals matched by wording:** a hedged answer that cites a source counts as answered.
 
-### Slide 12 · Conclusions and next steps
+### Slide 13 · Conclusions
+0. **The goal (now takeaway 1):** runs free on a laptop: open-source parts (Gemma 4, Apache 2.0), a few dollars of GPU time to train, ~1,900 tokens/min on a 16 GB Mac, no subscription or per-question fees, nothing leaves the machine. Use it to frame accuracy questions: a free local model with checks vs. paid tools that still hallucinate 17–33%.
 1. **Checks ≠ correct (the main lesson):** the checks prove a source is real and retrieved, not that it's still good law. Newer opinions and the overruled list now block the *Chevron* answer.
 2. **Retrieval:** Recall@10 rose from 0.26 to 0.45 on 5,000 held-out queries.
-3. **Grading on the 2026 database:** 51 and 54 of 81 fully correct, only 5 and 6 wrong, and most of the rest partly supported. Neither a tighter prompt, more fine-tuning, nor a 70B model clearly fixed the partials (§5; slide 9).
+3. **Grading on the 2026 database:** 51 and 54 of 81 fully correct, only 5 and 6 wrong, and most of the rest partly supported. A tighter prompt didn't fix the partials: 13 of 46 vs 15 of 50, by hand (§5).
 
-**Next steps:** add lower-court opinions, record overruled law by point, and build a check that reads question and passage together.
+**Our goal (bottom strip):** a legal assistant on open-source parts (Gemma 4, Apache 2.0) that runs on our own Mac for free: no subscription, no per-question fees, questions stay on the machine. Training cost a few dollars of rented GPU time; running costs nothing.
+
+**If asked about next steps (no longer on the slide):** add lower-court opinions, record overruled law by point, and build a check that reads question and passage together.
+
+**If asked "is free good enough?":** on hand grading, about two in three shown answers were fully supported and only 5–6 of 81 wrong, and the checks guarantee every citation is a real, retrieved source. Commercial retrieval tools still hallucinated on 17–33% of queries (Stanford study). Our Mac writes ~1,900 tokens/min, about 4 seconds per answer.
 
 ---
 
@@ -249,7 +261,6 @@ By question set:
 - **Recall@k:** the share of queries whose cited passage is in the top k.
 - **Wilson interval:** a 95% interval for a proportion that behaves well with small n. We use it for every rate.
 - **Exact McNemar test:** compares two setups on the same questions, counting only questions where exactly one of them succeeded. For example, trained vs. BM25 retriever on answer rate is 3 questions to 0, p = 0.25.
-- **Cohen's kappa:** agreement corrected for chance. 0.56 is moderate.
 - **AUC:** the chance that a correct answer scores above an incorrect one. 0.5 is guessing.
 
 ## 5. Questions about things cut from the talk
@@ -260,49 +271,24 @@ By question set:
   - Training taught the format. Untrained Qwen3 0.6B refused 33 of 34 questions, and SmolLM2 cited no passage by id. Trained, both answer.
   - Trained Qwen3 1.7B answers all 26 answerable questions, declines all 8 unanswerable ones, and matches the teacher's source support (0.88).
   - The checks held at every size: the students' 2–3% unsupported citations never reached a shown answer.
-- **Correctness was judged only by the AI pass.** Say: "Their accuracy hasn't been hand-judged, so we left it out."
-- **Round 2** (all-layer LoRA, on-topic distractors, DPO on rejected replies) wasn't clearly better than round 1, by the same AI pass.
+- **Their correctness hasn't been hand-graded.** Say: "We left their accuracy out because it hasn't been graded by hand."
 
 **Trained support check**
 - 14 features per answer, logistic regression. With no labels at all, a model separates a sentence's own passage from a swapped one with AUC 0.99 on held-out pairs. But real wrong claims are on topic and reuse the passage's words, so that doesn't transfer.
-- The labeled results (AUC about 0.73, and the v3 wrong-claim rate falling from 46% to 25%) rest on AI labels, so we don't present them.
 
-**Focused prompt, held-out test (Dec 4 AI screen; v4 hand-graded Dec 6)**
-- **Hand grading (Dakota, v4 only):** flawed claims 15 of 50 (old prompt) vs 13 of 46 (focused2); wrong 4 → 2, partial 11 → 11; paired 2 fixed vs 3 new flaws, p = 1.0. The AI screen's "cut by a third" did not hold up by hand. Dakota matched the AI verdict on 81 of 96 rows. Sheet `artifacts/judging/human/DH5/heldout-v4-hand-20261204.csv`. Base Gemma's held-out answers were not hand-graded.
+**Tighter prompt, held-out test (v4 hand-graded Dec 6)**
+- **Hand grading (Dakota, v4 only):** flawed claims 15 of 50 (old prompt) vs 13 of 46 (focused2); wrong 4 → 2, partial 11 → 11; paired 2 fixed vs 3 new flaws, p = 1.0. Sheet `artifacts/judging/human/DH5/heldout-v4-hand-20261204.csv`. Base Gemma's held-out answers were not hand-graded.
 - Say: "By hand, the tighter prompt made no real difference: 13 of 46 flawed against 15 of 50."
-- The AI-screen numbers below are for reference only.
-- Prompt "focused2" (`src/unnamed/rag/prompts.py`), picked on dev questions before any held-out answer was graded. Tested on 66 held-out questions (34 test + 32 new; 51 answerable, 15 not), 2026 database, BGE, full checks.
-- Answers with a wrong or partial claim: v4 9 → 6, base 10 → 6. Unanswerable declined: v4 11 → 12, base 10 → 12.
-- Trade-off: v4 also declined more answerable questions (5 → 8), so handled correctly stayed at 52 of 66. Base rose 48 → 53 (correct 34 → 38).
-- McNemar on handled-correctly: v4 6 better / 6 worse, p = 1.00; base 8 / 3, p = 0.23. A consistent direction, not a proven gain.
-- Report: Appendix C. Details: `docs/review/20261204/heldout_results.md`.
+- Prompt "focused2" (`src/unnamed/rag/prompts.py`), picked on dev questions before the held-out run. 66 held-out questions (34 test + 32 new), 2026 database, BGE, full checks.
 
-**Stronger fixes after the prompt (Dec 5; AI-screened, not hand-graded)**
-- Say: "We tried wider retrieval with a reranker and two more fine-tunes. None beat the tighter prompt alone on held-out questions."
-- Each was chosen on dev questions before its held-out run, same 66 held-out questions as above. "Handled" = answerable and correct, or unanswerable and declined.
-- Report: Appendix C.5.
-- **Also tried on dev only:** a reranker gate that drops low-scoring passages, and a second pass that checks the draft. Both answered fewer questions; the gate was no better than rerank, and the second pass declined far too often (v4 25 of 44 answerable).
-- **Wider retrieval + rerank** (retrieve 20, BGE reranker v2-m3, keep 10, focused2): best on dev (v4 46 of 55), but held-out v4 50 and base 51 of 66, against 52 and 53 for focused2 alone. Extra answers leaned on near-topic, off-question passages. p ≈ 0.8. (`docs/review/20261204/heldout_results_A.md`)
-- **v5:** v4's recipe with the focused2 prompt, base Gemma as teacher, 805 kept examples. Tied v4 on dev and was worse on the newer-law refusals (12 vs 15 of 16), so v6 was picked; v5's held-out run wasn't graded.
-- **v6:** same recipe with Qwen2.5-32B-Instruct (4-bit) as teacher. Qwen refused 1,580 of 2,374 training prompts, so only 271 examples were kept. Held-out: 46 of 66 handled vs 52–53 for v4/base with focused2 (p = 0.09–0.18). It mostly learned to refuse: 12 answerable questions declined. (`docs/review/20261204/dev_winner_B.md`)
-- **Why fine-tuning ties base:** v4 is self-distillation. Its targets are base Gemma's own answers that passed the checks, so the best it can do is copy base Gemma's good answers. A stronger teacher (v6) refused too much to leave enough training data.
+**Why fine-tuning ties base Gemma**
+- **Why fine-tuning ties base:** v4 is self-distillation. Its targets are base Gemma's own answers that passed the checks, so the best it can do is copy base Gemma's good answers.
 
-## 6. If someone has seen the AI-judged numbers
-
-Say this: "An AI model screened answers first, and those numbers are in an appendix of the report. On the 2026 database it agreed with Dakota's grading on 85% of 162 answers, but it was more lenient, calling 21 answers correct that Dakota marked partial. So we report only Dakota's grading."
-
-For reference only, so you recognize them:
-- **AI on the 2026 database:** 23% (base) and 21% (v4) flawed claims.
-- **Focused prompt, held-out:** AI screen said wrong or partial claims down about a third (v4 9 → 6, base 10 → 6 of 66). Dakota's hand grading of v4 does not confirm it (15 of 50 vs 13 of 46).
-- **Rerank, v6, held-out:** handled 50/51 and 46 of 66, against 52–53 for the prompt alone (§5).
-- **AI on the 2016 database:** trained retriever 25 of 26 correct, against 17 with BM25; v3 13 of 26 and v4 25 of 26; the trained check cut v3's wrong claims from 46% to 25%; Qwen3 1.7B went from 12 to 22 correct.
-
-## 7. Where everything lives (on the Mac, in `CSI-5328-Final-Project/`)
-- Report: `docs/report/report.md`. The AI-judged version is `docs/report/report_ai_judged_20261130.md`.
+## 6. Where everything lives (on the Mac, in `CSI-5328-Final-Project/`)
+- Report: `docs/report/report.md`.
 - Grading on the 2026 database: `artifacts/judging/human/DH5/` (judgments.json and the two c2026-hand sheets; model labels in `artifacts/judging/c2026-hand-*.key.json`).
 - Earlier 25-answer hand check (2016 database): `docs/report/human_judged_20261201.md`, verdicts in `artifacts/judging/human/DH4/`.
 - 2026 runs: `artifacts/runs/20261130T213435Z`, `T220655Z`, `T222136Z` (base) and `20261201T221728Z`, `T224327Z`, `T225418Z` (v4).
-- Focused-prompt held-out test: `docs/review/20261204/heldout_results.md` (dev choice: `docs/review/20261203/dev_winner.md`; grades: `artifacts/judging/iter2_ai_grades.json`).
 - Automatic results: `docs/report/results.md` (built by `scripts/report_tables.py`).
 - Citation lookups: `docs/report/citation_check.md`. Judging rules: `docs/judging.md`.
 - Small models: `docs/report/small_models.md`. Training history: `docs/training-log.md`.

@@ -1,0 +1,21 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"24px","primaryColor":"#E6F0EC","primaryBorderColor":"#0E4D40","primaryTextColor":"#14231F","lineColor":"#0E4D40","clusterBkg":"#FFFFFF","clusterBorder":"#C08F22"}}}%%
+flowchart LR
+  subgraph G["② Answer model v4: learn from its own checked answers"]
+    direction LR
+    G1["2,375 training questions<br/>+ retrieved passages"] --> G2["Base Gemma 4<br/>writes an answer"]
+    G2 --> G3["Our source checks<br/>+ grounding rules"]
+    G3 -->|"passed, or refused"| G4["Keep: 892 good answers<br/>+ 223 refusals (capped at 20%)<br/>= 1,115 examples"]
+    G3 -->|"failed"| G5["Drop: 728"]
+    G4 --> G6["LoRA fine-tune<br/>rank 16, 1 epoch<br/>RTX PRO 6000, 6 min"]
+    G6 --> G7["Gemma v4<br/>35 MB adapter"]
+  end
+  subgraph R["① Retriever: learn to find the passage a judge would cite"]
+    direction LR
+    R1["LePaRD<br/>2.08M real examples:<br/>judge's text → passage they quoted"] --> R2["Add hard negatives<br/>close-but-wrong passages"]
+    R2 --> R3["Fine-tune BGE base<br/>200,000 pairs, 1 epoch<br/>A100, 24 min"]
+    R3 --> R4["Trained retriever<br/>Recall@10: 0.45<br/>(keyword search: 0.26)"]
+  end
+  classDef out fill:#0E4D40,color:#FFFFFF,stroke:#0E4D40
+  classDef bad fill:#F6E3E1,color:#A8362C,stroke:#A8362C
+  class R4,G7 out
+  class G5 bad
