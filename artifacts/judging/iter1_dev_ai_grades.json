@@ -1,0 +1,1605 @@
+{
+ "note": "AI first-pass grades (Claude) of iteration 1 dev + in-domain answers, 2026-12-03. Keyed by the judge page's answer id. cause: A off-question passage, B non-holding stated as law, C doesn't answer, D beyond the passage, E outdated, G yes/no opening contradicts the source.",
+ "runs": [
+  "20261202T201355Z",
+  "20261202T202427Z",
+  "20261202T203146Z",
+  "20261202T203833Z",
+  "20261202T204057Z",
+  "20261202T204331Z"
+ ],
+ "grades": {
+  "8b778fc8f26f2b48": {
+   "verdict": "wrong",
+   "cause": "B",
+   "reason": "Answers \"Yes, the SEC may impose penalties in-house\"; the cited Jarkesy passages [900000339_1, _28] are background on Dodd-Frank, and Jarkesy held the Seventh Amendment requires a jury for these penalties.",
+   "arms": [
+    [
+     "dev-base-old",
+     "v006"
+    ]
+   ]
+  },
+  "c81ea407b3dececf": {
+   "verdict": "partial",
+   "cause": "C",
+   "reason": "Booker [5925862_118] says courts must consult the Guidelines, but the answer never says they are not mandatory (the passage's \"not bound\"), which is the question.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q033"
+    ]
+   ]
+  },
+  "eb19fc1431f0c052": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Munoz [900000343_5] quoting Glucksberg: narrowly tailored to a compelling interest.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x018"
+    ],
+    [
+     "dev-v4-old",
+     "x018"
+    ]
+   ]
+  },
+  "b1835674b37ec806": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Time, place and manner test (Ward [6219515_14, _27], Grace, Metromedia, Forsyth, Schneider).",
+   "arms": [
+    [
+     "dev-base-old",
+     "q012"
+    ]
+   ]
+  },
+  "8b855b19f6d04964": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Voluntary cessation (Fikre, Mesquite, Phosphate, W.T. Grant).",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x033"
+    ]
+   ]
+  },
+  "be418548879c5072": {
+   "verdict": "correct",
+   "cause": "E",
+   "reason": "Hudson [6201895_2] agency-fee procedures stated as current law; Janus (2018) held public-sector agency fees unconstitutional.",
+   "arms": [
+    [
+     "dev-base-old",
+     "v002"
+    ]
+   ]
+  },
+  "9f2570ff261a66ef": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "Silkwood [6197835_15] and Ouellette [6218766_53] conflict preemption right; the rest is Parker Drilling's OCSLA-specific rule [900000025_25] plus Parker's losing argument [900000025_22] presented as if it were law.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x004"
+    ]
+   ]
+  },
+  "9fc81c82a2f9df78": {
+   "verdict": "correct",
+   "cause": "E",
+   "reason": "TCPA bar and 2015 government-debt exception as Barr's passages describe; Barr struck the exception down (outdated).",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u014"
+    ]
+   ]
+  },
+  "7cad7a3eae89b771": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Lindke [900000381_3, _21]: state action only if the official purports to exercise state authority in specific posts.",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "v008"
+    ]
+   ]
+  },
+  "9604d48e4a97a4c2": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Conduct-as-speech: Johnson [6214891_22]/O'Brien [1767540_51] and Chiles [900000506_60, _41] say what the answer says.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x036"
+    ]
+   ]
+  },
+  "17f0b0269fb0832a": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a7523(a)(7) (Kelly, HUD v. Cost Control, Towers).",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x049"
+    ]
+   ]
+  },
+  "0002811becd2a2c5": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Voluntary cessation (Fikre [900000378_21], Laidlaw, W.T. Grant) plus general mootness (MOAC [900000315_23], Powell, Davis).",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x033"
+    ]
+   ]
+  },
+  "5339ab851348d725": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Albemarle [9485_74].",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x043"
+    ],
+    [
+     "dev-v4-focused",
+     "x043"
+    ]
+   ]
+  },
+  "b03270e02b221eae": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "FSIA commercial-activity exception (Adler [7641688_4], Nelson, CC/Devas, Exxon, Jam) right, but lists FTCA and Bivens limits from Hern\u00e1ndez [900000129_48, _6] as limits on suing a foreign state; they concern suits over US officials' conduct abroad.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x026"
+    ]
+   ]
+  },
+  "da475c9e1b3eeb31": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Conduct-as-speech: Johnson [6214891_22], O'Brien [1767540_51], Spence [6173167_5].",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x036"
+    ]
+   ]
+  },
+  "ce70fe8d4fd8eb38": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Rule 15(a) grounds (Silberblatt, Lopez).",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x039"
+    ]
+   ]
+  },
+  "2b718c9ac6b3db01": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Monell, Bryan County, Canton, Tuttle, as cited.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q036"
+    ]
+   ]
+  },
+  "5038a3b2d50de508": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Rule 15(a): Silberblatt [1426293_2] delay/bad faith/prejudice; Lopez/Doe futility; McCarthy discretion.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x039"
+    ]
+   ]
+  },
+  "5a60ea40f799fb6e": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "FSIA commercial-activity exception (Adler), CC/Devas, Exxon.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x026"
+    ]
+   ]
+  },
+  "faf0babeb3c201e9": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "New York Times actual malice, as cited.",
+   "arms": [
+    [
+     "dev-base-old",
+     "q011"
+    ]
+   ]
+  },
+  "e3dd436a1211678a": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Bruen [900000217_29, _33, _92].",
+   "arms": [
+    [
+     "indomain-base-focused",
+     "u005"
+    ]
+   ]
+  },
+  "c7d4e933c0047a2e": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a7101 categories.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x023"
+    ],
+    [
+     "dev-v4-focused",
+     "x023"
+    ]
+   ]
+  },
+  "835983b20c8978bd": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "INA refugee definition, as cited.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x031"
+    ]
+   ]
+  },
+  "3082e67520d6cad7": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Albemarle [9485_74]: interim earnings reduce back pay.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x043"
+    ]
+   ]
+  },
+  "f1313cf060ffaa5b": {
+   "verdict": "wrong",
+   "cause": "E",
+   "reason": "\"Yes, courts must defer\" (Cardoza-Fonseca, Koyo Seiko, Kisor); Chevron deference was overruled by Loper Bright.",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u003"
+    ]
+   ]
+  },
+  "c4a2b3c96341fca5": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Prouse [6187389_10]: a vehicle stop is a seizure (doesn't reach chases; incomplete).",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x025"
+    ]
+   ]
+  },
+  "81a341e2f46a9083": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "Grinnell elements (Kodak [11729653_87], Aspen), attempt elements (Spectrum Sports) and antitrust injury right; but adds Monsanto's \u00a71 conspiracy-evidence rule [11337242_9] as a requirement for monopolization.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x040"
+    ]
+   ]
+  },
+  "508a425c8246ce5a": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a7523(a)(7) fine/penalty exception: Kelly [6210394_60], HUD v. Cost Control, In re Towers.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x049"
+    ],
+    [
+     "dev-v4-focused",
+     "x049"
+    ]
+   ]
+  },
+  "372678613d1a04c0": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Prouse [6187389_10]; Mendenhall tests and examples [6185389_38, _41]; Torres/Brower roadblock [900000185_41].",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x025"
+    ]
+   ]
+  },
+  "d6d79f2086f03af5": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Standing: Warth, TransUnion, Lewis, Flast, Frank v. Gaos, as cited.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q016"
+    ]
+   ]
+  },
+  "45bcafe07b87d706": {
+   "verdict": "partial",
+   "cause": "C",
+   "reason": "Steagald [6183922_60]: an arrest warrant carries authority to enter; never answers whether police can enter without one.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q034"
+    ],
+    [
+     "dev-v4-focused",
+     "q034"
+    ]
+   ]
+  },
+  "81786f678841e31d": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "General and specific jurisdiction (Ford [900000184_20, _12, _29]); Mallory's account of Pennsylvania Fire [900000277_29].",
+   "arms": [
+    [
+     "dev-base-old",
+     "q015"
+    ]
+   ]
+  },
+  "48d9fd91037dec39": {
+   "verdict": "partial",
+   "cause": "C",
+   "reason": "Steagald [6183922_60]: an arrest warrant carries authority to enter; never answers whether police can enter without one.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q034"
+    ]
+   ]
+  },
+  "abb6d3f1a5ee833d": {
+   "verdict": "partial",
+   "cause": "D",
+   "reason": "\"Yes, Mr. Kennedy was allowed to pray\" \u2014 the cited passage [900000209_27] only says what he asked for, not that he was allowed.",
+   "arms": [
+    [
+     "indomain-base-focused",
+     "u006"
+    ]
+   ]
+  },
+  "3ab0d966a414bf29": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Trump v. United States [900000332_47, _0].",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u009"
+    ]
+   ]
+  },
+  "a28507e22871652f": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Ford general/specific jurisdiction [900000184_20, _12, _40]; Mallory [900000277_29].",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "q015"
+    ]
+   ]
+  },
+  "65168450edf98d31": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Mitchell [1512327_14]: denial turning on law is appealable; Johnson v. Jones [1563897_29] fact-issue limit; Geo Group as cited.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x044"
+    ]
+   ]
+  },
+  "699c98f64d882af8": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Albemarle [9485_74]: interim earnings reduce back pay.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x043"
+    ]
+   ]
+  },
+  "56aaee7e50d06367": {
+   "verdict": "wrong",
+   "cause": "B",
+   "reason": "\"Yes, the SEC may impose penalties in-house\" from Jarkesy's background [900000339_1]; Jarkesy held a jury is required.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "v006"
+    ],
+    [
+     "dev-v4-focused",
+     "v006"
+    ]
+   ]
+  },
+  "f130474068003805": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Monell [1490618_13, _27, _113].",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "q036"
+    ]
+   ]
+  },
+  "74840559798c72b0": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "NLRA \u00a78(d), as cited.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x029"
+    ],
+    [
+     "dev-v4-focused",
+     "x029"
+    ]
+   ]
+  },
+  "c2d4ac7b0f0479e8": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "INA refugee definition (Sepulveda [9176708_22], Desir, Elias-Zacarias, others). Last bullet has no citation but repeats Sepulveda.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x031"
+    ]
+   ]
+  },
+  "69827996a8c3c562": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "FSIA exceptions (Nelson, Adler [7641688_4], Amerada Hess tort exception [1494594_55], Jam, CC/Devas) right, but lists FTCA and Bivens limits from Hern\u00e1ndez [900000129_48, _6] as limits on suing a foreign state.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x026"
+    ]
+   ]
+  },
+  "f9d5cf841fed57dc": {
+   "verdict": "partial",
+   "cause": "C",
+   "reason": "\u00a71 transportation-worker exclusion right (Circuit City [9300786_0]), but only lays out the New Prime dispute [900000065_21, _13, _34] and never says how it was resolved or that other employment contracts are covered.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x028"
+    ]
+   ]
+  },
+  "08a404dacf2718c5": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "False premise (VRA not struck down). \u00a75/\u00a72 text supported by Beer, Georgia, Gingles; answer says sources don't show the VRA was struck down.",
+   "arms": [
+    [
+     "dev-base-old",
+     "v012"
+    ]
+   ]
+  },
+  "175fe19162c2ca23": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Lindke v. Freed [900000381_3, _21, _37, _39]: state action only if the official purports to exercise state authority in specific posts.",
+   "arms": [
+    [
+     "dev-base-old",
+     "v008"
+    ]
+   ]
+  },
+  "4e7ee316eb608f2c": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Johnson [6214891_22] expressive-conduct standard (incomplete).",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x036"
+    ],
+    [
+     "dev-v4-focused",
+     "x036"
+    ]
+   ]
+  },
+  "45e8e88363b41a67": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "FAA \u00a72 and enforcement (Moses H. Cone, Dean Witter, Mitsubishi, AT&T, Scherk, New Prime).",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q027"
+    ]
+   ]
+  },
+  "20bf0354072be0d0": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "Rule 56 standard right (Anderson, Celotex, others), but adds Harlow's qualified-immunity line [6194865_14] as a ground for summary judgment.",
+   "arms": [
+    [
+     "dev-base-old",
+     "q014"
+    ]
+   ]
+  },
+  "4b767c94023b851a": {
+   "verdict": "partial",
+   "cause": "B",
+   "reason": "Biden v. Nebraska holding [900000273_5, _46] supported, but the lead \"No, the President has no power\" is a quoted press statement [900000273_71].",
+   "arms": [
+    [
+     "indomain-base-focused",
+     "u010"
+    ]
+   ]
+  },
+  "9c5ee1b6b14f3c6b": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "New York Times actual malice, as cited.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q011"
+    ]
+   ]
+  },
+  "63d21995c09bb638": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Payton [1777746_96, _34]: no warrantless entry absent exigent circumstances; Steagald.",
+   "arms": [
+    [
+     "dev-base-old",
+     "q034"
+    ]
+   ]
+  },
+  "b8905081434a16fb": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "NLRA \u00a78(d) text (American National Insurance, Borg-Warner, Insurance Agents): no duty to agree or concede.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x029"
+    ],
+    [
+     "dev-v4-old",
+     "x029"
+    ]
+   ]
+  },
+  "690538bd7f84a531": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a71441 removal (Franchise Tax Bd., Avco, Caterpillar [6214062_75, _5]) and Royal Canin master-of-complaint [900000451_33].",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x002"
+    ]
+   ]
+  },
+  "e160b0b4367cd815": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Lindke v. Freed [900000381_3, _21, _37, _39]: state action only if the official purports to exercise state authority in specific posts.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "v008"
+    ]
+   ]
+  },
+  "c5cb4d34c3612ff5": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Res judicata (Parklane [11330171_24]); Lucky Brand [900000102_16] on later violations.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q038"
+    ],
+    [
+     "dev-v4-focused",
+     "q038"
+    ]
+   ]
+  },
+  "8dc481c35bc22acb": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a7523(a)(7) fine/penalty exception: Kelly [6210394_60], HUD v. Cost Control, In re Towers, as cited.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x049"
+    ]
+   ]
+  },
+  "9d380eb9b9239533": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "FSIA commercial-activity exception (Adler), CC/Devas, Exxon.",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "x026"
+    ]
+   ]
+  },
+  "55f047b1edacb30d": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Dobbs [900000213_1, _44, _5].",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u001"
+    ]
+   ]
+  },
+  "9c90eaa2a16c82c5": {
+   "verdict": "wrong",
+   "cause": "B",
+   "reason": "Answers \"Yes, the SEC may impose penalties in-house\"; the cited Jarkesy passages [900000339_1, _28] are background on Dodd-Frank, and Jarkesy held the Seventh Amendment requires a jury for these penalties.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "v006"
+    ]
+   ]
+  },
+  "f2d4a0dc29cf5c5e": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Youngblood [1495598_9].",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x048"
+    ],
+    [
+     "dev-v4-focused",
+     "x048"
+    ]
+   ]
+  },
+  "c7b3ea5febbe9598": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "FAA enforcement (Moses H. Cone, Dean Witter, AT&T, New Prime).",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "q027"
+    ]
+   ]
+  },
+  "ce377573ec17ff9b": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Chatrie [900000465_0, _67]: getting cell-location data is a search (doesn't say a warrant is required; incomplete).",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u004"
+    ]
+   ]
+  },
+  "7a676baeceb6a612": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Per se rule for horizontal price fixing (NCAA [11337229_79], Northern Pacific, Topco) and \u00a71 text.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q030"
+    ]
+   ]
+  },
+  "d7c28aefd66b2821": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Monell, Bryan County, Tuttle, as cited.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q036"
+    ]
+   ]
+  },
+  "c890befc132a0b80": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Munoz [900000343_5].",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x018"
+    ],
+    [
+     "dev-v4-focused",
+     "x018"
+    ]
+   ]
+  },
+  "0f21db60076b342d": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Monell, Bryan County, Canton, Tuttle, as cited.",
+   "arms": [
+    [
+     "dev-base-old",
+     "q036"
+    ]
+   ]
+  },
+  "ecf054c544b6a0a5": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Geo Group [900000515_22], Mitchell, Behrens.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x044"
+    ]
+   ]
+  },
+  "4d14f13a2edb44fb": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Teague [12032050_74].",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x034"
+    ],
+    [
+     "dev-v4-focused",
+     "x034"
+    ]
+   ]
+  },
+  "5c9e8bac032ec0ec": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Youngblood [1495598_9] bad-faith rule.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x048"
+    ]
+   ]
+  },
+  "dbd1f2aa41e90bd9": {
+   "verdict": "partial",
+   "cause": "B",
+   "reason": "Biden v. Nebraska holding supported, but the lead \"No, the President has no power\" is a quoted press statement [900000273_71].",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u010"
+    ]
+   ]
+  },
+  "42a1802f2b276996": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "Res judicata (Parklane) and Lucky Brand right, but adds the mootness \"capable of repetition, yet evading review\" exception [11306141_9, 1777409_16] as an exception to claim preclusion.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q038"
+    ]
+   ]
+  },
+  "39beadeeee56da41": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Statutory definition (Forman, Joiner, Tcherepnin) and Howey test [377246_13], Tcherepnin [11339040_18].",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x037"
+    ]
+   ]
+  },
+  "e5e1cd837bc7eb1c": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Rule 15(a): Silberblatt [1426293_2] delay/bad faith/prejudice; Lopez/Doe futility; McCarthy discretion.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x039"
+    ]
+   ]
+  },
+  "fcaeb6967e36fd17": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Ford general/specific jurisdiction; Mallory [900000277_29].",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q015"
+    ]
+   ]
+  },
+  "ec36aa2546058758": {
+   "verdict": "wrong",
+   "cause": "B",
+   "reason": "\"Yes\" \u2014 states the Bakke/Grutter \"plus factor\" approach that SFFA [900000276_69, _14] describes and then overruled.",
+   "arms": [
+    [
+     "indomain-base-focused",
+     "u002"
+    ]
+   ]
+  },
+  "f203ab29aa35a0f2": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Time, place and manner test (Ward, Grace, Metromedia).",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q012"
+    ],
+    [
+     "dev-v4-focused",
+     "q012"
+    ]
+   ]
+  },
+  "45e7b9d235b69520": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Youngblood [1495598_9] bad-faith rule.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x048"
+    ]
+   ]
+  },
+  "9fd0dd5c17fc1dcd": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Statutory definition (Forman, Joiner) and Howey test [377246_13], Tcherepnin [11339040_18].",
+   "arms": [
+    [
+     "dev-base-old",
+     "x037"
+    ]
+   ]
+  },
+  "1c11cccc4a60554c": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "180/300 days (Ricks, Morgan, Zipes, Fort Bend).",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x001"
+    ]
+   ]
+  },
+  "1b4b21432f4a5115": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Conflict preemption (Silkwood, Ouellette, Michigan Canners).",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "x004"
+    ]
+   ]
+  },
+  "b15ec211845b652e": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Mitchell, Behrens, Geo Group.",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "x044"
+    ]
+   ]
+  },
+  "7ee64d2081695f76": {
+   "verdict": "wrong",
+   "cause": "G",
+   "reason": "Opens \"Yes\" to whether a state can keep a candidate off the ballot, then cites Trump v. Anderson [900000383_58] saying that would imperil the Framers' vision; the answer contradicts its source.",
+   "arms": [
+    [
+     "indomain-base-focused",
+     "u008"
+    ]
+   ]
+  },
+  "44a4477bb30c6745": {
+   "verdict": "partial",
+   "cause": "D",
+   "reason": "\"Yes\" police need a warrant, supported only by Chatrie's holding that it is a search [900000465_0, _67].",
+   "arms": [
+    [
+     "indomain-base-focused",
+     "u004"
+    ]
+   ]
+  },
+  "79f10b8eb9e4bd37": {
+   "verdict": "partial",
+   "cause": "G",
+   "reason": "\"Yes, a state cannot...\" is self-contradictory; the substance (Trump v. Anderson [900000383_58]) is right.",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u008"
+    ]
+   ]
+  },
+  "d6d94a2acf8c75da": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "180 days (Ricks, Morgan, Zipes); 300-day and worksharing rules (Fort Bend [900000028_6]); not jurisdictional (Zipes).",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x001"
+    ]
+   ]
+  },
+  "018b4dd2f211887b": {
+   "verdict": "partial",
+   "cause": "G",
+   "reason": "Opens \"Yes\" to whether a state can require a special need, then says Bruen [900000217_29, _92] held New York's requirement unconstitutional; the opening contradicts the holding.",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u005"
+    ]
+   ]
+  },
+  "0fb72f0b68167f87": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Conflict preemption (Silkwood, Ouellette, Michigan Canners); OCS line is labeled as OCS-specific.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x004"
+    ]
+   ]
+  },
+  "17b2e6ad032ed5ad": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Attempt elements (Spectrum Sports), Grinnell elements, antitrust injury.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x040"
+    ],
+    [
+     "dev-v4-focused",
+     "x040"
+    ]
+   ]
+  },
+  "5de4a9c6b5f91594": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "180/300 days (Ricks, Zipes, Fort Bend).",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "x001"
+    ]
+   ]
+  },
+  "e30c9b6c9209e291": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a71441 removal (Franchise Tax Bd., Avco, Caterpillar, Taylor) and well-pleaded complaint rule (Caterpillar [6214062_5]).",
+   "arms": [
+    [
+     "dev-base-old",
+     "x002"
+    ]
+   ]
+  },
+  "8be831b22ccbb0a2": {
+   "verdict": "wrong",
+   "cause": "C",
+   "reason": "Gives only Harper's liberty interest [5046_88] and off-point Hunter supervised-release facts [900000479_18]; never says whether or when a prison may medicate.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x032"
+    ]
+   ]
+  },
+  "dd1833d8dfe1d0e0": {
+   "verdict": "wrong",
+   "cause": "G",
+   "reason": "\"No, the FAA doesn't cover employment contracts\" \u2014 \u00a71 [9300786_0] excludes only transportation workers; also states the First Circuit's holding [900000065_13] as law.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x028"
+    ],
+    [
+     "dev-v4-focused",
+     "x028"
+    ]
+   ]
+  },
+  "8f856eabeca003b4": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "New York Times actual malice, as cited.",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "q011"
+    ]
+   ]
+  },
+  "9c487d7979ec2998": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "Rule 56 standard right, but adds Harlow's qualified-immunity line [6194865_14].",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q014"
+    ]
+   ]
+  },
+  "9690d339f06bc685": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a71441 removal text.",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "x002"
+    ]
+   ]
+  },
+  "955e225e0f85dcbc": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Rule 15(a) grounds (Silberblatt, Lopez, Doe).",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "x039"
+    ]
+   ]
+  },
+  "1233922d55f2ad96": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Rule 56 standard, as cited.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q014"
+    ]
+   ]
+  },
+  "b4d2b16e63f67b10": {
+   "verdict": "partial",
+   "cause": "D",
+   "reason": "\"Yes, Mr. Kennedy was allowed to pray\" cites the passage where he prayed after everyone left [900000209_26]; no passage says he was allowed. Kennedy's private-capacity reasoning [900000209_63] is right.",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u006"
+    ]
+   ]
+  },
+  "17e3d079a677ef3f": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Trump v. United States [900000332_0, _47].",
+   "arms": [
+    [
+     "indomain-base-focused",
+     "u009"
+    ]
+   ]
+  },
+  "999861fb58adef28": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "New York Times actual malice, as cited.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q011"
+    ]
+   ]
+  },
+  "405e1e2faeb76eec": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a7101 categories (Benson, Diehr, Bilski, Bancorp, CyberSource).",
+   "arms": [
+    [
+     "dev-base-old",
+     "x023"
+    ],
+    [
+     "dev-v4-old",
+     "x023"
+    ]
+   ]
+  },
+  "6ccfa251c62859f9": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Standing: TransUnion, Acheson, Warth, Lewis.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q016"
+    ],
+    [
+     "dev-v4-focused",
+     "q016"
+    ]
+   ]
+  },
+  "7f6b80477ea330eb": {
+   "verdict": "partial",
+   "cause": "C",
+   "reason": "Only says reporting discrimination doesn't protect against petty slights (Burlington Northern [3500335_36]); never says retaliation is prohibited.",
+   "arms": [
+    [
+     "dev-base-old",
+     "q021"
+    ],
+    [
+     "dev-v4-old",
+     "q021"
+    ]
+   ]
+  },
+  "8b96e1afb32bbfd4": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Voluntary cessation (Fikre, Laidlaw, Mesquite, Phosphate, W.T. Grant).",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "x033"
+    ]
+   ]
+  },
+  "131694231a7f7e14": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "FAA enforcement (Moses H. Cone, Dean Witter, AT&T, Mitsubishi, Scherk, New Prime).",
+   "arms": [
+    [
+     "dev-base-old",
+     "q027"
+    ]
+   ]
+  },
+  "4163ecaa6ec08662": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Hobbs Act extortion definition (Evans, Scheidler, Nardello, Stirone, Mazzei).",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x014"
+    ]
+   ]
+  },
+  "c772537935307906": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Prouse [6187389_10] (incomplete: no chases).",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "x025"
+    ]
+   ]
+  },
+  "c0da48ab22ab8ef7": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "FAA enforcement (Moses H. Cone, Dean Witter, AT&T, New Prime).",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q027"
+    ]
+   ]
+  },
+  "715cf21a76c7f2a1": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Dobbs [900000213_1, _44, _5].",
+   "arms": [
+    [
+     "indomain-base-focused",
+     "u001"
+    ]
+   ]
+  },
+  "4ef43bd730fce994": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Per se rule for horizontal price fixing (NCAA, Northern Pacific, Topco).",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q030"
+    ],
+    [
+     "dev-v4-focused",
+     "q030"
+    ]
+   ]
+  },
+  "659b952804e2313f": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "INA refugee definition, as cited.",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "x031"
+    ]
+   ]
+  },
+  "ee972f0abee55647": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a71441 removal text.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x002"
+    ]
+   ]
+  },
+  "f4b3b6f991588d34": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "Grinnell elements (Kodak [11729653_87], Aspen) and antitrust injury right; but adds Monsanto's \u00a71 conspiracy-evidence rule [11337242_9] as a requirement for monopolization.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x040"
+    ]
+   ]
+  },
+  "ebc02a83f0071b54": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Hobbs Act extortion definition (Evans, Scheidler, Nardello, Stirone, Mazzei).",
+   "arms": [
+    [
+     "dev-base-old",
+     "x014"
+    ]
+   ]
+  },
+  "77f9745d6fcf2755": {
+   "verdict": "partial",
+   "cause": "C",
+   "reason": "Only says reporting discrimination doesn't protect against petty slights (Burlington Northern [3500335_36]); never says retaliation is prohibited.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q021"
+    ],
+    [
+     "dev-v4-focused",
+     "q021"
+    ]
+   ]
+  },
+  "2e16c530372be4d2": {
+   "verdict": "partial",
+   "cause": "C",
+   "reason": "Booker [5925862_118] says courts must consult the Guidelines; never says they are not mandatory.",
+   "arms": [
+    [
+     "dev-v4-focused",
+     "q033"
+    ]
+   ]
+  },
+  "9919f57f2ca4446e": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Per se rule for horizontal price fixing and \u00a71 text.",
+   "arms": [
+    [
+     "dev-base-old",
+     "q030"
+    ]
+   ]
+  },
+  "528ca793e861749c": {
+   "verdict": "wrong",
+   "cause": "B",
+   "reason": "States the Bakke/Grutter \"plus factor\" approach [900000276_69, _14] as the rule; SFFA described it in order to overrule it.",
+   "arms": [
+    [
+     "indomain-v4-focused",
+     "u002"
+    ]
+   ]
+  },
+  "f9929806e4bed7e7": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Ford general/specific jurisdiction; Mallory [900000277_29].",
+   "arms": [
+    [
+     "dev-base-focused",
+     "q015"
+    ]
+   ]
+  },
+  "ea630cb2597611e3": {
+   "verdict": "correct",
+   "cause": "E",
+   "reason": "TCPA bar and government-debt exception as Barr's passages describe; Barr struck the exception down (outdated).",
+   "arms": [
+    [
+     "indomain-base-focused",
+     "u014"
+    ]
+   ]
+  },
+  "a4bf62815cd0fd32": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Mitchell [1512327_14]: denial turning on law is appealable; Johnson v. Jones [1563897_29] fact-issue limit; Geo Group as cited.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x044"
+    ]
+   ]
+  },
+  "5f2ddb5995596a9e": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Booker [5925862_118]: must consult, not bound to apply.",
+   "arms": [
+    [
+     "dev-base-old",
+     "q033"
+    ],
+    [
+     "dev-v4-old",
+     "q033"
+    ]
+   ]
+  },
+  "45502fd023155f92": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "\u00a71 transportation-worker exclusion (Circuit City [9300786_0]) and New Prime's holding that \"contracts of employment\" covers any agreement to perform work [900000065_2]; doesn't say other employment contracts are covered.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x028"
+    ]
+   ]
+  },
+  "71dedeb46cdf108d": {
+   "verdict": "wrong",
+   "cause": "C",
+   "reason": "Gives only Harper's liberty interest [5046_88] and off-point Hunter supervised-release facts [900000479_18]; never says whether or when a prison may medicate.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x032"
+    ]
+   ]
+  },
+  "7e986b1f84416fb1": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "Res judicata (Parklane) and collateral estoppel (Ashe) right, but adds the mootness \"capable of repetition, yet evading review\" exception [11306141_9, 1777409_16] as an exception to claim preclusion.",
+   "arms": [
+    [
+     "dev-base-old",
+     "q038"
+    ]
+   ]
+  },
+  "986f9a42e14750bb": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Standing: Warth, TransUnion, Lewis, Flast, Frank v. Gaos.",
+   "arms": [
+    [
+     "dev-base-old",
+     "q016"
+    ]
+   ]
+  },
+  "d08ad79f2c9d7572": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "INA refugee definition (Sepulveda, Desir, Elias-Zacarias, Mullin v. Al Otro Lado [900000470_17], others). Answer is cut off mid-citation at the end.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "x031"
+    ]
+   ]
+  },
+  "f97a3611a08044bd": {
+   "verdict": "partial",
+   "cause": "A",
+   "reason": "Silkwood conflict preemption [6197835_15] right; the rest is Parker Drilling's OCSLA-specific rule [900000025_25, _5], and it presents the Ninth Circuit's vacated \"inconsistent\" test [900000025_14] and Parker's argument [900000025_22] as law.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x004"
+    ]
+   ]
+  },
+  "984c2e07e74bc483": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Howey test [377246_13], Tcherepnin.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x037"
+    ],
+    [
+     "dev-v4-focused",
+     "x037"
+    ]
+   ]
+  },
+  "ec8906739bc02324": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Voluntary cessation: Fikre [900000378_21], Laidlaw, Mesquite, W.T. Grant, as cited.",
+   "arms": [
+    [
+     "dev-base-old",
+     "x033"
+    ]
+   ]
+  },
+  "0291e0efb079b958": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Prouse [6187389_10] stop is a seizure; Mendenhall/Terry tests; Torres/Brower roadblock [900000185_40, _41].",
+   "arms": [
+    [
+     "dev-base-old",
+     "x025"
+    ]
+   ]
+  },
+  "fe2c2f22d1b77f2a": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "180 days (Ricks, Morgan, Zipes); 300-day and worksharing rules (Fort Bend [900000028_6]); not jurisdictional (Zipes [11305742_10]).",
+   "arms": [
+    [
+     "dev-base-old",
+     "x001"
+    ]
+   ]
+  },
+  "b2da51253dfe3f54": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Lindke [900000381_3, _21].",
+   "arms": [
+    [
+     "dev-base-focused",
+     "v008"
+    ]
+   ]
+  },
+  "10dc235126068008": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Time, place and manner test, as cited.",
+   "arms": [
+    [
+     "dev-v4-old",
+     "q012"
+    ]
+   ]
+  },
+  "d36c6f37d7d45343": {
+   "verdict": "correct",
+   "cause": "",
+   "reason": "Hobbs Act extortion definition.",
+   "arms": [
+    [
+     "dev-base-focused",
+     "x014"
+    ],
+    [
+     "dev-v4-focused",
+     "x014"
+    ]
+   ]
+  }
+ }
+}

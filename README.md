@@ -10,24 +10,24 @@ Legal question answering that refuses to hallucinate. CSI-5328 final project.
 The system finds real passages, answers only from them, and refuses when the evidence is
 missing. The proposal is in [docs/proposal/](docs/proposal/).
 
-```mermaid
-flowchart LR
-    Q["Question"] --> R["Find passages<br/>trained retriever"]
-    R --> G["Write answer<br/>trained Gemma 4"]
-    G --> C["Check sources<br/>citations and quotes"]
-    C --> A["Result<br/>answer or refusal"]
-    L[("LePaRD")] -.trains.-> R
-    K[("CLERC")] -.trains.-> G
-```
+![Pipeline](docs/figures/pipeline.png)
 
-- **Retriever** — fine-tuned on LePaRD to find the passage a judge cited.
-- **Gemma 4** — trained on CLERC to answer from passages, and to refuse when the right passage
-  is missing.
-- **Source checks** — deterministic; reject any citation or quote not in the retrieved text.
-- **Support check** — trained; blocks an answer that doesn't say what its cited passages say.
+![Training](docs/figures/training.png)
 
-The checks prove a source is real and was retrieved, not that it is still good law. The
-passages end in 2016, so each answer is shown with the year of its newest source.
+The figures are TikZ (`docs/figures/*.tex`); rebuild with `pdflatex` and
+`pdftoppm -r 300 -png -singlefile`.
+
+- **Retriever** — BGE base, fine-tuned on LePaRD (200,000 citing pairs plus close-but-wrong
+  passages) to find the passage a judge cited. Returns the top 10 of 35,338 passages.
+- **Database (2026)** — LePaRD's 10,000 most-cited passages (to 2016) plus 25,338 passages
+  from 529 Supreme Court opinions (Nov 2018 to Nov 2026), and a list of 293 overruled cases.
+- **Gemma 4 E4B (v4)** — LoRA-trained on base Gemma's own answers that stayed grounded
+  (1,115 examples); answers only from the retrieved passages, citing their ids, or refuses.
+- **Source checks** — deterministic: every cited passage id, reporter citation, case name and
+  quotation must be in the retrieved text, and no cited passage may come from an overruled
+  case. An answer that fails any check is not shown.
+
+The checks prove a source is real and was retrieved, not that the answer is right.
 
 ## Evaluation
 

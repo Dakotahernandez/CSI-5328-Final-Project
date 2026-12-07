@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, computed_field
 
 from unnamed.rag.generate import Generator
-from unnamed.rag.prompts import NO_SOURCES_PROMPT, build_prompt
+from unnamed.rag.prompts import NO_SOURCES_PROMPT, build_prompt, build_verify_prompt
 from unnamed.rag.results import SearchResult
 from unnamed.verify.checks import CheckProblem, check_answer
 from unnamed.verify.overruled import overruled_problems
@@ -84,6 +84,7 @@ def answer_question(
     supported: Callable[[str, str, list[SearchResult]], bool] | None = None,
     overruled: Mapping[str, str] | None = None,
     prompt_style: str = "default",
+    verify: bool = False,
 ) -> AnswerResult:
     """``retrieve=None`` is the baseline that answers with no sources.
 
@@ -119,6 +120,12 @@ def answer_question(
     raw = generator.generate(prompt)
     if retrieve is not None and _is_refusal(raw, refusal, marker_pattern):
         return result("refused", refusal, raw, sources)
+    if verify and retrieve is not None:
+        ids = set(re.findall(r"\d+(?:_\d+)?", raw))
+        cited = [s for s in sources if s.passage_id in ids] or sources
+        raw = generator.generate(build_verify_prompt(question, raw, cited, refusal))
+        if _is_refusal(raw, refusal, marker_pattern):
+            return result("refused", refusal, raw, sources)
     report = check_answer(raw, sources, marker_pattern)
     # Recorded in every arm, like the other problems, so it can be counted; it blocks
     # only where the checks are on.

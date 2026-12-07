@@ -40,7 +40,9 @@ class ServerGenerator:
         request = urllib.request.Request(
             f"{self._cfg.server_url.rstrip('/')}/v1/chat/completions",
             data=json.dumps(body).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            # A proxied server (RunPod, behind Cloudflare) refuses the default
+            # Python-urllib User-Agent with 403.
+            headers={"Content-Type": "application/json", "User-Agent": "unnamed-eval/1.0"},
         )
         try:
             with urllib.request.urlopen(request, timeout=self._cfg.timeout_seconds) as response:

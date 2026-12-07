@@ -886,10 +886,18 @@ def _retrieve_for(cfg: Config, conn: Any) -> Any:
     from unnamed.rag.retriever import build_retriever
 
     retriever = build_retriever(cfg, conn)
+    gate = None
+    if cfg.retrieval.rerank_model:
+        from unnamed.rag.rerank import RelevanceGate
+
+        gate = RelevanceGate(
+            cfg.retrieval.rerank_model, cfg.retrieval.rerank_min_score, cfg.retrieval.rerank_keep
+        )
 
     def retrieve(question: str, top_k: int | None = None) -> Any:
         hits = retriever.search(question, top_k or cfg.retrieval.top_k)
-        return build_results(conn, hits)
+        results = build_results(conn, hits)
+        return gate.filter(question, results) if gate else results
 
     return retrieve
 
@@ -968,6 +976,7 @@ def ask_cmd(
                 supported=_support_check(cfg),
                 overruled=overruled_for(cfg, conn),
                 prompt_style=cfg.generation.prompt,
+                verify=cfg.generation.verify,
             )
         except GeneratorError as exc:
             console.print(f"[red]{escape(str(exc))}[/red]")
@@ -1129,6 +1138,7 @@ def eval_generation(
                 ),
                 overruled=overruled_for(cfg, conn),
                 prompt_style=cfg.generation.prompt,
+                verify=cfg.generation.verify,
             )
         except GeneratorError as exc:
             console.print(f"[red]{escape(str(exc))}[/red]")

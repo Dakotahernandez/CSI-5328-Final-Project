@@ -1,0 +1,1505 @@
+{
+  "run_id": "20261202T204331Z_eval-generation",
+  "command": "eval generation",
+  "created_at": "2026-12-02T20:43:31.195833+00:00",
+  "unnamed_version": "0.1.0",
+  "seed": 42,
+  "git_commit": "8adb84e",
+  "git_dirty": true,
+  "retriever": "/workspace/project/artifacts/models/retriever_bge_hn",
+  "generator": {
+    "backend": "transformers",
+    "model": "google/gemma-4-E4B-it",
+    "adapter": "artifacts/models/generator_v4"
+  },
+  "config_sources": [
+    "/workspace/project/config/default.yaml",
+    "/workspace/project/config/experiments/corpus2026.yaml"
+  ],
+  "config": {
+    "seed": 42,
+    "paths": {
+      "data_raw": "/workspace/project/data/raw",
+      "data_processed": "/workspace/project/data/processed",
+      "database": "/workspace/project/data/unnamed2026.db",
+      "artifacts": "/workspace/project/artifacts",
+      "vectors": "/workspace/project/artifacts/vectors2026",
+      "models": "/workspace/project/artifacts/models",
+      "runs": "/workspace/project/artifacts/runs"
+    },
+    "data": {
+      "lepard_rows": "top_10000_data.csv.gz"
+    },
+    "embedding": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "device": "auto"
+    },
+    "retrieval": {
+      "mode": "dense",
+      "top_k": 10,
+      "stopwords": [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "for",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "such",
+        "that",
+        "the",
+        "their",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "to",
+        "was",
+        "will",
+        "with",
+        "what",
+        "who",
+        "whom",
+        "which",
+        "when",
+        "where",
+        "why",
+        "how",
+        "do",
+        "does",
+        "did",
+        "can",
+        "could",
+        "should",
+        "would",
+        "may",
+        "might",
+        "must"
+      ],
+      "dense_model": "artifacts/models/retriever_bge_hn",
+      "rerank_model": null,
+      "rerank_min_score": 0.5
+    },
+    "generation": {
+      "backend": "transformers",
+      "server_url": "http://127.0.0.1:8081",
+      "timeout_seconds": 600.0,
+      "adapter": "artifacts/models/generator_v4",
+      "merge_adapter": true,
+      "model": "google/gemma-4-E4B-it",
+      "max_new_tokens": 768,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "quantize_4bit": false,
+      "prompt": "focused",
+      "verify": false
+    },
+    "verify": {
+      "citation_markers": {
+        "enabled": true,
+        "pattern": "(?<!\\w)\\[(\\d+(?:_\\d+)?)\\](?!\\w)"
+      },
+      "support_check": {
+        "enabled": false,
+        "model": "artifacts/models/support_check/model.joblib"
+      },
+      "overruled": {
+        "enabled": true,
+        "include_partial": false
+      }
+    },
+    "train": {
+      "retriever": {
+        "min_query_chars": 20,
+        "dev_fraction": 0.05,
+        "test_fraction": 0.05,
+        "max_train_pairs": 500000,
+        "max_dev_pairs": 5000,
+        "max_test_pairs": 5000,
+        "epochs": 1.0,
+        "batch_size": 128,
+        "learning_rate": 2e-05,
+        "warmup_ratio": 0.1,
+        "output": "artifacts/models/retriever",
+        "base_model": null,
+        "max_seq_length": null,
+        "hard_negatives": false,
+        "negatives_from": "artifacts/models/retriever",
+        "negative_ranks": [
+          5,
+          30
+        ]
+      },
+      "generator": {
+        "quantize_4bit": false,
+        "oracle_fraction": 0.8,
+        "min_answer_words": 25,
+        "context": "question",
+        "targets": "court",
+        "min_support": 0.6,
+        "examples": null,
+        "save_each_epoch": false,
+        "sources": 5,
+        "source_chars": 800,
+        "context_chars": 1500,
+        "max_examples": null,
+        "refusal": "The sources do not support an answer.",
+        "max_length": 2560,
+        "lora_layers": "attention",
+        "hard_distractors": 0.0,
+        "similar_passages": null,
+        "dpo_beta": 0.1,
+        "dpo_sft_weight": 1.0,
+        "dpo_learning_rate": 5e-05,
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "epochs": 1.0,
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "learning_rate": 0.0002,
+        "warmup_ratio": 0.05,
+        "save_steps": 50,
+        "output": "artifacts/models/generator"
+      }
+    },
+    "eval": {
+      "questions_path": "data/eval/questions.jsonl",
+      "split_seed_fraction": 0.4,
+      "recall_at_k": [
+        1,
+        5,
+        10
+      ],
+      "generation_sample": 1000
+    }
+  },
+  "results": {
+    "label": "indomain-v4-focused",
+    "split": "test",
+    "questions": "data/eval/questions_indomain.jsonl",
+    "sources": "retrieved",
+    "model": "google/gemma-4-E4B-it",
+    "adapter": "artifacts/models/generator_v4",
+    "seconds": 84.6,
+    "seconds_per_answer": 5.29,
+    "summary": {
+      "full": {
+        "questions": 16,
+        "status": {
+          "answered": 10,
+          "blocked": 1,
+          "refused": 5
+        },
+        "answered_when_answerable": null,
+        "declined_when_unanswerable": 0.375,
+        "unsupported_citation_rate_written": 0.0,
+        "unsupported_citation_rate_shown": 0.0,
+        "unsupported_quote_rate_shown": 0.0,
+        "flagged_reporters_not_in_dataset": null,
+        "relevant_case_retrieved": null
+      }
+    },
+    "items": [
+      {
+        "question_id": "u001",
+        "question": "Does the Constitution still protect a right to abortion?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "No, the Constitution does not confer a right to abortion [900000213_1]. The Constitution makes no reference to abortion, and no such right is implicitly protected by any constitutional provision, including the Due Process Clause of the Fourteenth Amendment [900000213_44]. The Fourteenth Amendment does not protect the right to an abortion because the right is not \"deeply rooted in this Nation's history and tradition\" and not \"implicit in the concept of ordered liberty\" [900000213_44]. Furthermore, until the latter part of the 20th century, there was no support in American law for a constitutional right to obtain an abortion [900000213_5].",
+        "raw_answer": "No, the Constitution does not confer a right to abortion [900000213_1]. The Constitution makes no reference to abortion, and no such right is implicitly protected by any constitutional provision, including the Due Process Clause of the Fourteenth Amendment [900000213_44]. The Fourteenth Amendment does not protect the right to an abortion because the right is not \"deeply rooted in this Nation's history and tradition\" and not \"implicit in the concept of ordered liberty\" [900000213_44]. Furthermore, until the latter part of the 20th century, there was no support in American law for a constitutional right to obtain an abortion [900000213_5].",
+        "citations": 4,
+        "unsupported_citations": 0,
+        "quotes": 2,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000213_84",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "Neither respondents nor the Solicitor General disputes the fact that by 1868 the vast majority of States criminalized abortion at all stages of pregnancy. See Brief for Petitioners 12–13; see also Brief for American Historical Association et al. as Amici Curiae 27–28, and nn. 14–15 (conceding that 26 out of 37 States prohibited abortion before quickening); Tr. of Oral Arg. 74–75 (respondents' counsel conceding the same). Instead, respondents are forced to argue that it “does [not] matter that some States prohibited abortion at the time Roe was decided or when the Fourteenth Amendment was adopted.” Brief for Respondents 20. But that argument fies in the face of the standard we have applied in determining whether an asserted right that is nowhere mentioned in the Constitution is nevertheless protected by the Fourteenth Amendment."
+          },
+          {
+            "passage_id": "900000213_52",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "We therefore turn to the question that the Casey plurality did not consider, and we address that question in three steps. First, we explain the standard that our cases have used in determining whether the Fourteenth Amendment's reference to “liberty” protects a particular right. Second, we examine whether the right at issue in this case is rooted in our Nation's history and tradition and whether it is an essential component of what we have described as “ordered liberty.” Finally, we consider whether a right to obtain an abortion is part of a broader entrenched right that is supported by other precedents."
+          },
+          {
+            "passage_id": "900000213_5",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "Thus, historical inquiries are essential whenever the Court is asked to recognize a new component of the “liberty” interest protected by the Due Process Clause. In interpreting what is meant by “liberty,” the Court must guard against the natural human tendency to confuse what the Fourteenth Amendment protects with the Court's own ardent views about the liberty that Americans should enjoy. For this reason, the Court has been “reluctant” to recognize rights that are not mentioned in the Constitution. Collins v. Harker Heights, 503 U. S. 115, 125. Guided by the history and tradition that map the essential components of the Nation's concept of ordered liberty, the Court fnds the Fourteenth Amendment clearly does not protect the right to an abortion. Until the latter part of the 20th century, there was no support in American law for a constitutional right to obtain an abortion. No state constitutional provision had recognized such a right. Until a few years before Roe, no federal or state court had recognized such a right. Nor had any scholarly treatise. Indeed, abortion had long been a crime in every single State."
+          },
+          {
+            "passage_id": "900000213_58",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "Alexandria Women's Health Clinic, 506 U. S. 263, 273–274 (1993) (internal quotation marks omitted). Accordingly, laws regulating or prohibiting abortion are not subject to heightened scrutiny. Rather, they are governed by the same standard of review as other health and safety measures.18 With this new theory addressed, we turn to Casey's bold assertion that the abortion right is an aspect of the “liberty” protected by the Due Process Clause of the Fourteenth Amendment. 505 U. S., at 846; Brief for Respondents 17; Brief for United States 21–22."
+          },
+          {
+            "passage_id": "900000213_68",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "On occasion, when the Court has ignored the “[a]ppropriate limits” imposed by “ `respect for the teachings of history,' ” Moore, 431 U. S., at 503 (plurality opinion), it has fallen into the freewheeling judicial policymaking that characterized discredited decisions such as Lochner v. New York, 198 U. S. 45 (1905). The Court must not fall prey to such an unprincipled approach. Instead, guided by the history and tradition that map the essential components of our Nation's concept of ordered liberty, we must ask what the Fourteenth Amendment means by the term “liberty.” When we engage in that inquiry in the present case, the clear answer is that the Fourteenth Amendment does not protect the right to an abortion.22 B Until the latter part of the 20th century, there was no support in American law for a constitutional right to obtain an abortion. No state constitutional provision had recognized such a right. Until a few years before Roe was handed down, no federal or state court had recognized such a right. Nor had any scholarly treatise of which we are aware."
+          },
+          {
+            "passage_id": "900000213_1",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "Before this Court, petitioners defend the Act on the grounds that Roe and Casey were wrongly decided and that the Act is constitutional because it satisfes rational-basis review. Held: The Constitution does not confer a right to abortion; Roe and Casey are overruled; and the authority to regulate abortion is returned to the people and their elected representatives. Pp. 234–302."
+          },
+          {
+            "passage_id": "900000213_44",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "half-measures” are available and that we must either reaffrm or overrule Roe and Casey. Brief for Respondents 50. We hold that Roe and Casey must be overruled. The Constitution makes no reference to abortion, and no such right is implicitly protected by any constitutional provision, including the one on which the defenders of Roe and Casey now chiefy rely—the Due Process Clause of the Fourteenth Amendment. That provision has been held to guarantee some rights that are not mentioned in the Constitution, but any such right must be “deeply rooted in this Nation's history and tradition” and “implicit in the concept of ordered liberty.” Washington v. Glucksberg, 521 U. S. 702, 721 (1997) (internal quotation marks omitted)."
+          },
+          {
+            "passage_id": "900000213_98",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "What sharply distinguishes the abortion right from the rights recognized in the cases on which Roe and Casey rely is something that both those decisions acknowledged: Abortion destroys what those decisions call “potential life” and what the law at issue in this case regards as the life of an “unborn human being.” See Roe, 410 U. S., at 159 (abortion is “inherently different”); Casey, 505 U. S., at 852 (abortion is “a unique act”). None of the other decisions cited by Roe and Casey involved the critical moral question posed by abortion. They are therefore inapposite. They do not support the right to obtain an abortion, and by the same token, our conclusion that the Constitution does not confer such a right does not undermine them in any way."
+          },
+          {
+            "passage_id": "900000213_201",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "A Under our precedents, rational-basis review is the appropriate standard for such challenges. As we have explained, procuring an abortion is not a fundamental constitutional right because such a right has no basis in the Constitution's text or in our Nation's history. See supra, at 234–263."
+          },
+          {
+            "passage_id": "900000213_53",
+            "case": "Dobbs v. Jackson Women’s Health Organization",
+            "cite": "597 U.S. 215",
+            "text": "A Constitutional analysis must begin with “the language of the instrument,” Gibbons v. Ogden, 9 Wheat. 1, 186–189 (1824), which offers a “fxed standard” for ascertaining what our founding document means, 1 J. Story, Commentaries on the Constitution of the United States § 399, p. 383 (1833). The Constitution makes no express reference to a right to obtain an abortion, and therefore those who claim that it protects such a right must show that the right is somehow implicit in the constitutional text."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u002",
+        "question": "Can colleges consider an applicant's race in admissions?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The role of race had to be cabined, operating only as \"a `plus' in a particular applicant's fle\" [900000276_69]. Even when race was considered, it had to be weighed in a manner \"fexible enough to consider all pertinent elements of diversity in light of the particular qualifcations of each applicant\" [900000276_69]. A university could not use race to foreclose an individual from all consideration [900000276_14].",
+        "raw_answer": "The role of race had to be cabined, operating only as \"a `plus' in a particular applicant's fle\" [900000276_69]. Even when race was considered, it had to be weighed in a manner \"fexible enough to consider all pertinent elements of diversity in light of the particular qualifcations of each applicant\" [900000276_69]. A university could not use race to foreclose an individual from all consideration [900000276_14].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 2,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000276_69",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "The role of race had to be cabined. It could operate only as “a `plus' in a particular applicant's fle.” Id., at 317. And even then, race was to be weighed in a manner “fexible enough to consider all pertinent elements of diversity in light of the particular qualifcations of each applicant.” Ibid. Justice Powell derived this approach from what he called the “illuminating example” of the admissions system then used by Harvard College. Id., at 316. Under that system, as described by Harvard in a brief it had fled with the Court, “the race of an applicant may tip the balance in his favor just as geographic origin or a life [experience] may tip the balance in other candidates' cases.” Ibid. (internal quotation marks omitted). Harvard continued: “A farm boy from Idaho can bring something to Harvard College that a Bostonian cannot offer. Similarly, a black student can usually bring something that a white person cannot offer.” Ibid. (internal quotation marks omitted). The result, Harvard proclaimed, was that “race has been”—and should be—“a factor in some admission decisions.” Ibid. (internal quotation marks omitted)."
+          },
+          {
+            "passage_id": "900000276_86",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "First, our cases have stressed that an individual's race may never be used against him in the admissions process. Here, however, the First Circuit found that Harvard's consideration of race has led to an 11.1% decrease in the number of Asian-Americans admitted to Harvard. 980 F. 3d, at 170, n. 29. And the District Court observed that Harvard's “policy of considering applicants' race . . . overall results in fewer Asian American and white students being admitted.” 397 F. Supp. 3d, at 178."
+          },
+          {
+            "passage_id": "900000276_2",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "legacy status, recruited athlete status, fnancial aid eligibility, and race. In the Harvard admissions process, “race is a determinative tip for” a signifcant percentage “of all admitted African American and Hispanic applicants.”"
+          },
+          {
+            "passage_id": "900000276_99",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "its head. Their admissions programs “effectively assure[ ] that race will always be relevant . . . and that the ultimate goal of eliminating” race as a criterion “will never be achieved.” Croson, 488 U. S., at 495 (internal quotation marks omitted)."
+          },
+          {
+            "passage_id": "900000276_88",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "Yet, at the same time, respondents also maintain that the demographics of their admitted classes would meaningfully change if race-based admissions were abandoned. And they acknowledge that race is determinative for at least some—if not many—of the students they admit. See, e. g., Tr. of Oral Arg. in No. 20–1199, at 67; 567 F. Supp. 3d, at 633. How else but “negative” can race be described if, in its absence, members of some racial groups would be admitted in greater numbers than they otherwise would have been?"
+          },
+          {
+            "passage_id": "900000276_72",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "The Court's analysis tracked Justice Powell's in many respects. As for compelling interest, the Court held that “[t]he Law School's educational judgment that such diversity is essential to its educational mission is one to which we defer.” Id., at 328. In achieving that goal, however, the Court made clear—just as Justice Powell had—that the law school was limited in the means that it could pursue. The school could not “establish quotas for members of certain racial groups or put members of those groups on separate admissions tracks.” Id., at 334. Neither could it “insulate applicants who belong to certain racial or ethnic groups from the competition for admission.” Ibid. Nor still could it desire “some specifed percentage of a particular group merely because of its race or ethnic origin.” Id., at 329–330 (quoting Bakke, 438 U. S., at 307 (opinion of Powell, J.))."
+          },
+          {
+            "passage_id": "900000276_85",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "S. 244, 270 (2003) (internal quotation marks omitted). The programs at issue here do not satisfy that standard.5 B The race-based admissions systems that respondents employ also fail to comply with the twin commands of the Equal Protection Clause that race may never be used as a “negative” and that it may not operate as a stereotype."
+          },
+          {
+            "passage_id": "900000276_14",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "Justice Powell found that interest to be “a constitutionally permissible goal for an institution of higher education,” which was entitled as a matter of academic freedom “to make its own judgments as to . . . the selection of its student body.” 438 U. S., at 311–312. But a university's freedom was not unlimited—“[r]acial and ethnic distinctions of any sort are inherently suspect,” Justice Powell explained, and antipathy toward them was deeply “rooted in our Nation's constitutional and demographic history.” Id., at 291. Accordingly, a university could not employ a two-track quota system with a specifc number of seats reserved for individuals from a preferred ethnic group. Id., at 315. Neither still could a university use race to foreclose an individual from all consideration. Id., at 318. Race could only operate as “a `plus' in a particular applicant's fle,” and even then it had to be weighed in a manner “fexible enough to consider all pertinent elements of diversity in light of the particular qualifcations of each applicant.” Id., at 317. Pp. 208–210."
+          },
+          {
+            "passage_id": "900000276_112",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "Fisher II also recognized the “enduring challenge” that race-based admissions systems place on “the constitutional promise of equal treatment.” 579 U. S., at 388. The Court thus reaffrmed the “continuing obligation” of universities “to satisfy the burden of strict scrutiny.” Id., at 379. To drive the point home, Fisher II limited itself just as Grutter had—in duration. The Court stressed that its decision did “not necessarily mean the University may rely on that same policy” going forward. 579 U. S., at 388 (emphasis added); see also Fisher I, 570 U. S., at 313 (recognizing that “Grutter . . . approved the plan at issue upon concluding that it . . . was limited in time”). And the Court openly acknowledged that its decision offered limited “prospective guidance.” Fisher II, 579 U. S., at 379.9 The principal dissent wrenches our case law from its context, going to lengths to ignore the parts of that law it does not like. The serious reservations that Bakke, Grutter, and Fisher had about racial preferences go unrecognized. The unambiguous requirements of the Equal Protection Clause— “the most rigid,” “searching” scrutiny it entails—go without note. Fisher I, 570 U. S., at 310."
+          },
+          {
+            "passage_id": "900000276_117",
+            "case": "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College",
+            "cite": "600 U.S. 181",
+            "text": "For the reasons provided above, the Harvard and UNC admissions programs cannot be reconciled with the guarantees of the Equal Protection Clause. Both programs lack suffciently focused and measurable objectives warranting the use of race, unavoidably employ race in a negative manner, involve racial stereotyping, and lack meaningful end points. We have never permitted admissions programs to work in that way, and we will not do so today."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u003",
+        "question": "Do courts have to defer to a federal agency's reading of an unclear statute?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Yes, if the statute is silent or ambiguous with respect to the specific issue, the court must defer to the agency's interpretation if it is based on a permissible construction of the statute [1131295_99]. Furthermore, a court must defer to an agency’s reasonable interpretation of a statute even if the court might have preferred another [10532992_19]. The agency's reading must also fall \"within the bounds of reasonable interpretation\" [900000005_53].",
+        "raw_answer": "Yes, if the statute is silent or ambiguous with respect to the specific issue, the court must defer to the agency's interpretation if it is based on a permissible construction of the statute [1131295_99]. Furthermore, a court must defer to an agency’s reasonable interpretation of a statute even if the court might have preferred another [10532992_19]. The agency's reading must also fall \"within the bounds of reasonable interpretation\" [900000005_53].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000335_29",
+            "case": "Loper Bright Enterprises v. Raimondo",
+            "cite": "603 U.S. 369",
+            "text": "After determining that a case satisfes the various preconditions we have set for Chevron to apply, a reviewing court must frst assess “whether Congress has directly spoken to the precise question at issue.” Id., at 842. If, and only if, congressional intent is “clear,” that is the end of the inquiry. Ibid. But if the court determines that “the statute is silent or ambiguous with respect to the specifc issue” at hand, the court must, at Chevron's second step, defer to the agency's interpretation if it “is based on a per- W. Merrill by Joseph D. Kearney; and for Sen. Sheldon Whitehouse et al. by Erwin Chemerinsky."
+          },
+          {
+            "passage_id": "900000335_96",
+            "case": "Loper Bright Enterprises v. Raimondo",
+            "cite": "603 U.S. 369",
+            "text": "The dissent proves the point. It tells us that a court should reach Chevron's second step when it fnds, “at the end of its interpretive work,” that “Congress has left an ambiguity or gap.” Post, at 449. (The Government offers a similar test. See Brief for Respondents in No. 22–1219, pp. 7, 10, 14; Tr. of Oral Arg. 113–114, 116.) That is no guide at all. Once more, the basic nature and meaning of a statute does not change when an agency happens to be involved. Nor does it change just because the agency has happened to offer its interpretation through the sort of procedures necessary to obtain deference, or because the other preconditions for Chevron happen to be satisfed. The statute still has a best meaning, necessarily discernible by a court deploying its full interpretive toolkit. So for the dissent's test to have any meaning, it must think that in an agency case (unlike in any other), a court should give up on its “interpretive work” before it has identifed that best meaning. But how does a court know when to do so? On that point, the dissent leaves a gap of its own."
+          },
+          {
+            "passage_id": "10532992_19",
+            "case": "Koyo Seiko Co. v. United States",
+            "cite": "36 F.3d 1565",
+            "text": "Rather, a court must defer to an agency’s reasonable interpretation of a statute even if the court might have preferred another."
+          },
+          {
+            "passage_id": "39585_41",
+            "case": "Thomas Jefferson University v. Shalala",
+            "cite": "512 U.S. 504",
+            "text": "In other words, we must defer to the Secretary’s interpretation unless an “alternative reading is compelled by the regulation’s plain language or by other indications of the Secretary’s intent at the time of the regulation’s promulgation."
+          },
+          {
+            "passage_id": "6209106_7",
+            "case": "Chevron U. S. A. Inc. v. Natural Resources Defense Council, Inc.",
+            "cite": "467 U.S. 837",
+            "text": "If the intent of Congress is clear, that is the end of the matter; for the court, as well as the agency, must give effect to the unambiguously expressed intent of Congress."
+          },
+          {
+            "passage_id": "1131295_27",
+            "case": "Immigration & Naturalization Service v. Cardoza-Fonseca",
+            "cite": "480 U.S. 421",
+            "text": "If the intent of Congress is clear, that is the end of the matter; for the court, as well as the agency, must give effect to the unambiguously expressed intent of Congress."
+          },
+          {
+            "passage_id": "900000335_76",
+            "case": "Loper Bright Enterprises v. Raimondo",
+            "cite": "603 U.S. 369",
+            "text": "Courts, after all, routinely confront statutory ambiguities in cases having nothing to do with Chevron—cases that do not involve agency interpretations or delegations of authority. Of course, when faced with a statutory ambiguity in such a case, the ambiguity is not a delegation to anybody, and a court is not somehow relieved of its obligation to independently interpret the statute. Courts in that situation do not throw up their hands because “Congress's instructions have” supposedly “run out,” leaving a statutory “gap.” Post, at 449 (opinion of Kagan, J.). Courts instead understand that such statutes, no matter how impenetrable, do— in fact, must—have a single, best meaning. That is the whole point of having written statutes; “every statute's meaning is fxed at the time of enactment.” Wisconsin Central Ltd. v. United States, 585 U. S. 274, 284 (2018) (emphasis deleted). So instead of declaring a particular party's reading “permissible” in such a case, courts use every tool at their disposal to determine the best reading of the statute and resolve the ambiguity."
+          },
+          {
+            "passage_id": "900000005_53",
+            "case": "Kisor v. Wilkie",
+            "cite": "588 U.S. 558",
+            "text": "If genuine ambiguity remains, moreover, the agency's reading must still be “reasonable.” Thomas Jefferson, 512 U. S., at 515. In other words, it must come within the zone of ambiguity the court has identifed after employing all its interpretive tools. (Note that serious application of those tools therefore has use even when a regulation turns out to be truly ambiguous. The text, structure, history, and so forth at least establish the outer bounds of permissible interpretation.) Some courts have thought (perhaps because of Seminole Rock's “plainly erroneous” formulation) that at this stage of the analysis, agency constructions of rules receive greater deference than agency constructions of statutes. See, e. g., Ohio Dept. of Medicaid v. Price, 864 F. 3d 469, 477 (CA6 2017). But that is not so. Under Auer, as under Chevron, the agency's reading must fall “within the bounds of reasonable interpretation.” Arlington v. FCC, 569 U. S. 290, 296 (2013). And let there be no mistake: That is a requirement an agency can fail."
+          },
+          {
+            "passage_id": "6216290_6",
+            "case": "K Mart Corp. v. Cartier, Inc.",
+            "cite": "486 U.S. 281",
+            "text": "“If the statute is clear and unambiguous ‘that is the end of the matter, for the court, as well as the agency, must give effect to the unambiguously expressed intent of Congress."
+          },
+          {
+            "passage_id": "1131295_99",
+            "case": "Immigration & Naturalization Service v. Cardoza-Fonseca",
+            "cite": "480 U.S. 421",
+            "text": "Rather, if the statute is silent or ambiguous with respect to the specific issue, the question for the court is whether the agency’s answer is based on a permissible construction of the statute."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u004",
+        "question": "Do police need a warrant to get my cell phone location records from my phone company?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Police conducted a Fourth Amendment search when they acquired Chatrie's location data from Google because an individual has a reasonable expectation of privacy in his cell-phone location information [900000465_0]. When the government \"accesses historical cell phone\" location information—Location History as much as CSLI—it \"conducts a search under the Fourth Amendment\" [900000465_67].",
+        "raw_answer": "Police conducted a Fourth Amendment search when they acquired Chatrie's location data from Google because an individual has a reasonable expectation of privacy in his cell-phone location information [900000465_0]. When the government \"accesses historical cell phone\" location information—Location History as much as CSLI—it \"conducts a search under the Fourth Amendment\" [900000465_67].",
+        "citations": 2,
+        "unsupported_citations": 0,
+        "quotes": 2,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000465_20",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "B In the last decade, Google's Location History data has also served another function, though this one unknown to most users: That data, as obtained through a geofence warrant, can enable law enforcement offcers to solve hard-to-solve crimes. Such a warrant, as earlier described, seeks information about the cell phones located in the vicinity of a crime scene at around the time the crime was committed. See supra, at 610–611. The goal, put simply, is to fnd out who was there and so who might have done it. (There are usually better ways to investigate an already-known suspect— like seeking only his location data.) And the mechanism is to use the offender's cell phone as an identifying device. The warrant specifes a timeframe and maps an area (with the geofence as its perimeter), and demands information about the cell phones—and their users—present within it. There is some uncertainty about how often the technique in fact works. See Brief for Orin S. Kerr as Amicus Curiae ceived 982; and two years after that, more than 11,000."
+          },
+          {
+            "passage_id": "900000465_26",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "The warrant application went on to describe the three-step process that the police would follow to obtain the location information sought. At step one, Google would produce anonymized location data for all cell phones within the geofence in the hour between 4:20 and 5:20 p.m. (30 minutes before to 30 minutes after the robbery). At step two, police offcers would “attempt to narrow down the list [of devices] by reviewing the time stamped location coordinates for each [device] and comparing that against the known time and location information that is specifc to this crime.” 2 App. 136. For that narrowed list, Google would provide additional (but still anonymized) data—cell-phone locations both inside and outside the geofence during a two-hour period (so now from 3:50 to 5:50 p.m.). Finally, at step three, police would again “attempt to narrow down the list by comparing this additional information regarding travel and time against the known time and location information that is specifc to this crime.” Id., at 137. And Google would then turn over identifying information for each user on the fnal list, including his name and phone number."
+          },
+          {
+            "passage_id": "900000465_0",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "Held: Police offcers conducted a Fourth Amendment search when they acquired Chatrie's location data from Google because an individual has a reasonable expectation of privacy in his cell-phone location information. Pp. 619–641."
+          },
+          {
+            "passage_id": "900000465_10",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "In recent years, law enforcement offcers have employed so-called geofence warrants to obtain information that technology companies collect about their users' cell-phone locations. Suppose that investigators know a crime was committed at a particular place and time, but do not have a suspect. They may draw a “geofence”—a virtual perimeter—around the crime scene and get a warrant compelling a company to hand over data about the cell phones located in that area near the time of the crime. Following a process specifed in the warrant, the company will turn over the celltor General, by Dana Nessel, Attorney General of Michigan, and Ann M. Sherman, Solicitor General, and by the Attorneys General for their respective jurisdictions as follows: Steve Marshall of Alabama, Stephen J. Cox of Alaska, Kris Mayes of Arizona, Tim Griffn of Arkansas, Brian L. Schwalb of the District of Columbia, Chris Carr of Georgia, Kwame Raoul of Illinois, Theodore E. Rokita of Indiana, Kris Kobach of Kansas, Liz Murrill of Louisiana, Anthony G. Brown of Maryland, Aaron M. Frey of Maine, Keith Ellison of Minnesota, Lynn Fitch of Mississippi, Catherine Hanaway of Missouri, Austin Knudsen of Montana, Michael T."
+          },
+          {
+            "passage_id": "900000465_71",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "Maryland v. Garrison, 480 U. S. 79, 84 (1987). That requirement typically looks to such matters as the geographic and durational expanse of the search. See id., at 84–85; Karo, 468 U. S., at 718. And it too must take account of “particular factual contexts,” including in surveillance cases the nature of the technology to be used. Gates, 462 U. S., at 232; see, e. g., Karo, 468 U. S., at 718; see generally Kerr Brief 17–20. The warrant issued here, as described earlier, was an uncommon, multi-step one. See supra, at 616–617. The frst step it laid out authorized police offcers to obtain location data for all cell phones inside the designated geofence within a one-hour timeframe. The second step entitled the offcers to obtain additional data (two hours, both inside and outside the geofence) for a subset of those phones—of the offcers' own choosing. And the third step enabled them to obtain personal identifying information (including names, email addresses, and phone numbers) for a further subset—again of their selection."
+          },
+          {
+            "passage_id": "900000465_14",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "Today, we consider how the Fourth Amendment applies to that use of a geofence warrant. Answering that question in full would mean deciding whether the police conducted a Fourth Amendment “search” when they acquired the cellphone data leading to Chatrie's arrest and, if so, whether that search was reasonable given the features of the warrant they employed. We decide the frst part of that inquiry today, concluding that the police conducted a search when they gained access to Location History data. An individual has a reasonable expectation of privacy in records about his cell phone's location, and police intrude on that constitutionally protected interest when they demand the information— even though for only a limited time, and from a third-party tech company. We leave to the Court of Appeals the further question whether, given the warrant issued, the search here was reasonable, meaning that each of its steps was properly described with particularity and found to be supported by probable cause."
+          },
+          {
+            "passage_id": "900000465_37",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "Contrary to the Government's view, an individual has a legitimate expectation of privacy in the information Location History collects about his cell phone's— meaning his own—movements. The police invade that expectation, and thus conduct a search, when they acquire that information, even though for only a limited period of time and even though via a third-party tech company."
+          },
+          {
+            "passage_id": "900000465_36",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "the Fourth Amendment was adopted.” Kyllo v. United States, 533 U. S. 27, 34 (2001). So in one decision, we rejected a “mechanical interpretation” of the Fourth Amendment to hold that the use of a thermal imager to detect heat coming from a person's home was a search in the constitutional sense. Id., at 35. And in another, we held that the search of a cell phone incident to arrest could not proceed without a warrant (even though the search of a handbag could) because of the phone's “vast quantities of personal information.” Riley, 573 U. S., at 386. Most recently, in Carpenter v. United States, this Court held that accessing a form of cell-phone location information other than Location History is a Fourth Amendment search given individuals' reasonable expectations of privacy. See 585 U. S., at 310–313. We begin with Carpenter in considering the Government's front-line position here: that no warrant was needed to get Location History data from Google (although the police “prophylactically secured” one) because no Fourth Amendment search ever took place. See Brief for United States 14. We then explain why the result we reached in Carpenter once again follows."
+          },
+          {
+            "passage_id": "900000465_67",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "* * * For all those reasons, we hold that police offcers invade a cell-phone user's reasonable expectation of privacy when they access his Location History. It does not matter if the time period scrutinized was only two hours. Nor does it matter that the materials obtained were handed over by a third-party tech company. When the government “accesses historical cell phone” location information—Location History as much as CSLI—it “conducts a search under the Fourth Amendment.” Carpenter, 585 U. S., at 300."
+          },
+          {
+            "passage_id": "900000465_30",
+            "case": "Chatrie v. United States",
+            "cite": "609 U.S. 605",
+            "text": "A divided panel of the Court of Appeals of the Fourth Circuit affrmed, but on different reasoning. The majority held that the government did not conduct a search and therefore did not need a warrant. That was so, the majority reasoned, because Chatrie “did not have a reasonable expectation of privacy in two hours' worth of Location History data voluntarily exposed to Google.” 107 F. 4th 319, 325 (2024). Judge Wynn dissented, arguing that “the police intrusion into Chatrie's Location History data” was “a search that triggered the Fourth Amendment's protections,” and that the warrant issued was “so lacking in particularity and probable cause that it was invalid.” Id., at 339, 362, and n. 12. After granting rehearing en banc, the Fourth Circuit affrmed in a one-sentence per curiam. See 136 F. 4th 100, Amendment when they acquired Chatrie's location data from Google? We hold that they did because an individual has a legitimate expectation of privacy in his cell-phone location data. Second, did the multi-step geofence warrant issued here make that search reasonable?"
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u005",
+        "question": "Can a state make me show a special need before it gives me a license to carry a gun in public?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Yes, the State of New York's licensing regime violates the Constitution because it requires an applicant to demonstrate a special need for self-defense to obtain a public-carry license [900000217_29]. New York courts have held that an applicant shows proper cause only if he can \"demonstrate a special need for self-protection distinguishable from that of the general community\" [900000217_33]. The Court concluded that respondents failed to meet their burden to identify an American tradition justifying New York's proper-cause requirement, and that the proper-cause requirement is unconstitutional under Heller's text-and-history standard [900000217_92].",
+        "raw_answer": "Yes, the State of New York's licensing regime violates the Constitution because it requires an applicant to demonstrate a special need for self-defense to obtain a public-carry license [900000217_29]. New York courts have held that an applicant shows proper cause only if he can \"demonstrate a special need for self-protection distinguishable from that of the general community\" [900000217_33]. The Court concluded that respondents failed to meet their burden to identify an American tradition justifying New York's proper-cause requirement, and that the proper-cause requirement is unconstitutional under Heller's text-and-history standard [900000217_92].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000217_29",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. Bruen",
+            "cite": "597 U.S. 1",
+            "text": "Wolff; for Second Amendment Law Professors by Donald B. Verrilli, Jr., David H. Fry, and Justin P. Raphael; for Patrick J. Charles by John M. Grenfell, Thomas V. Loran III, and Francine T. Radford; for Neal Goldfarb by Mr. Goldfarb, The parties nevertheless dispute whether New York's licensing regime respects the constitutional right to carry handguns publicly for self-defense. In 43 States, the government issues licenses to carry based on objective criteria. But in six States, including New York, the government further conditions issuance of a license to carry on a citizen's showing of some additional special need. Because the State of New York issues public-carry licenses only when an applicant demonstrates a special need for self-defense, we conclude that the State's licensing regime violates the Constitution."
+          },
+          {
+            "passage_id": "900000217_160",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. Bruen",
+            "cite": "597 U.S. 1",
+            "text": "* * * At the end of this long journey through the Anglo-American history of public carry, we conclude that respondents have not met their burden to identify an American tradition justifying the State's proper-cause requirement. The Second Amendment guaranteed to “all Americans” the right to bear commonly used arms in public subject to certain reasonable, well-defned restrictions. Heller, 554 U. S., at 581. Those restrictions, for example, limited the intent for which one could carry arms, the manner by which one carried arms, or the exceptional circumstances under which one could not carry arms, such as before justices of the peace and other government offcials. Apart from a few late-19th-century outlier jurisdictions, American governments simply have not broadly prohibited the public carry of commonly used frearms for personal defense. Nor, subject to a few late-intime outliers, have American governments required lawabiding, responsible citizens to “demonstrate a special need for self-protection distinguishable from that of the general community” in order to carry arms in public. Klenosky, 75 App. Div. 2d, at 793, 428 N. Y. S. 2d, at 257."
+          },
+          {
+            "passage_id": "900000217_32",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. Bruen",
+            "cite": "597 U.S. 1",
+            "text": "A license applicant who wants to possess a frearm at home (or in his place of business) must convince a “licensing offcer”—usually a judge or law enforcement offcer—that, among other things, he is of good moral character, has no history of crime or mental illness, and that “no good cause exists for the denial of the license.” §§ 400.00(1)(a)–(n) (West Cum. Supp. 2022). If he wants to carry a frearm outside his home or place of business for self-defense, the applicant must obtain an unrestricted license to “have and carry” a concealed “pistol or revolver.” § 400.00(2)(f). To secure that license, the applicant must prove that “proper cause exists” to issue it. Ibid. If an applicant cannot make that showing, he can receive only a “restricted” license for public carry, which allows him to carry a frearm for a limited purpose, such as hunting, target shooting, or employment. See, e. g., In re O'Brien, 87 N. Y. 2d 436, 438–439, 663 N. E. 2d 316, 316–317 (1996); Babernitz v. Police Dept. of City of New York, 65 App. Div. 2d 320, 324, 411 N. Y. S. 2d 309, 311 (1978); In re O'Connor, 154 Misc. 2d 694, 696–698, 585 N. Y. S. 2d 1000, 1003 (Westchester Cty. 1992)."
+          },
+          {
+            "passage_id": "900000217_19",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. Bruen",
+            "cite": "597 U.S. 1",
+            "text": "(vi) After reviewing the Anglo-American history of public carry, the Court concludes that respondents have not met their burden to identify an American tradition justifying New York's proper-cause requirement. Apart from a few late-19th-century outlier jurisdictions, American governments simply have not broadly prohibited the public carry of commonly used frearms for personal defense. Nor have they generally required law-abiding, responsible citizens to “demonstrate a special need for self-protection distinguishable from that of the general community” to carry arms in public. Klenosky, 75 App. Div. 2d, at 793, 428 N. Y. S. 2d, at 257. P. 70."
+          },
+          {
+            "passage_id": "900000471_12",
+            "case": "Wolford v. Lopez",
+            "cite": "609 U.S. 185",
+            "text": "For years, the State of Hawaii made it almost impossible to obtain a license to carry a frearm. Four years ago, how- Gentner F. Drummond of Oklahoma, Alan Wilson of South Carolina, Marty J. Jackley of South Dakota, Jonathan Skrmetti of Tennessee, Ken Paxton of Texas, Derek Brown of Utah, John B. McCuskey of West Virginia, and Keith G. Kautz of Wyoming; for the Association of New Jersey Rife & Pistol Clubs, Inc., et al. by Daniel L. Schmutter; for The Buckeye Institute by David C. Tryon; for the California Gun Rights Foundation et al. by Bradley A. Benbrook and Stephen M. Duvernay; for the Claremont Institute's Center for Constitutional Jurisprudence by John C. Eastman and Alexander Haberbush; for the Firearms Policy Coalition by David H. Thompson, Peter A. Patterson, William V. Bergstrom, and Cody J. Wisniewski; for Gun Owners of America et al. by Robert J. Olson, William J. Olson, Jeremiah L. Morgan, John I. Harris III, and Mike Boos; for the Liberty Justice Center by Ryan Morrison; for the National African American Gun Association, Inc., by Stephen P. Halbrook; for the National Association for Gun Rights by Barry K."
+          },
+          {
+            "passage_id": "900000217_92",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. Bruen",
+            "cite": "597 U.S. 1",
+            "text": "Nor is there any such historical tradition limiting public carry only to those law-abiding citizens who demonstrate a special need for self-defense.9 We conclude that respondents have failed to meet their burden to identify an American tradition justifying New York's proper-cause requirement. Under Heller's text-and-history standard, the proper-cause requirement is therefore unconstitutional."
+          },
+          {
+            "passage_id": "900000217_81",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. Bruen",
+            "cite": "597 U.S. 1",
+            "text": "Nash and Koch allege that they were denied unrestricted licenses because they had not “demonstrate[d] a special need for self-defense that distinguished [them] from the general public.” App. 123, 125. If those allegations are proven true, then it simply does not matter whether licensing offcers have applied the proper-cause standard differently to other concealed-carry license applicants; Nash's and Koch's constitutional rights to bear arms in public for self-defense were still violated."
+          },
+          {
+            "passage_id": "900000217_33",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. Bruen",
+            "cite": "597 U.S. 1",
+            "text": "No New York statute defnes “proper cause.” But New York courts have held that an applicant shows proper cause only if he can “demonstrate a special need for self-protection distinguishable from that of the general community.” E. g., In re Klenosky, 75 App. Div. 2d 793, 428 N. Y. S. 2d 256, 257 (1980). This “special need” standard is demanding. For example, living or working in an area “ `noted for criminal activity' ” does not suffce. In re Bernstein, 85 App. Div. 2d 574, 445 N. Y. S. 2d 716, 717 (1981). Rather, New York courts generally require evidence “of particular threats, attacks or other extraordinary danger to personal safety.” In re Martinek, 294 App. Div. 2d 221, 222, 743 N. Y. S. 2d 80, the District of Columbia have “may issue” licensing laws, under which authorities have discretion to deny concealedcarry licenses even when the applicant satisfes the statutory criteria, usually because the applicant has not demonstrated N. H. Rev. Stat. Ann. § 159:6 (Cum. Supp. 2021); N. M. Stat. Ann. § 29–19– cause or suitability for the relevant license."
+          },
+          {
+            "passage_id": "900000217_20",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. Bruen",
+            "cite": "597 U.S. 1",
+            "text": "(c) The constitutional right to bear arms in public for self-defense is not “a second-class right, subject to an entirely different body of rules than the other Bill of Rights guarantees.” McDonald, 561 U. S., at 780 (plurality opinion). The exercise of other constitutional rights does not require individuals to demonstrate to government offcers some special need. The Second Amendment right to carry arms in public for selfdefense is no different. New York's proper-cause requirement violates the Fourteenth Amendment by preventing law-abiding citizens with ordinary self-defense needs from exercising their right to keep and bear arms in public. Pp. 70–71."
+          },
+          {
+            "passage_id": "900000217_148",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. Bruen",
+            "cite": "597 U.S. 1",
+            "text": "interpreted Texas' State Constitution to protect not only military-style weapons but rather all arms “as are commonly kept, according to the customs of the people, and are appropriate for open and manly use in self-defense.” Id., at 458. On that understanding, the court recognized that, in addition to “holster pistol[s],” the right to bear arms covered the carry of “such pistols at least as are not adapted to being carried concealed.” Id., at 458–459. Nonetheless, after expanding the scope of frearms that warranted state constitutional protection, Duke held that requiring any pistol-bearer to have “ `reasonable grounds for fearing an unlawful attack on [one's] person' ” was a “legitimate and highly proper” regulation of handgun carriage. Id., at 456, 459–460. Duke thus concluded that the 1871 statute “appear[ed] to have respected the right to carry a pistol openly when needed for self-defense.” Id., at 459."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u006",
+        "question": "Can a public school coach pray on the field after a game?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Yes, Mr. Kennedy was allowed to say a brief prayer of thanks at the 50-yard line after a game [900000209_26]. Mr. Kennedy sought only the opportunity to \"wai[t] until the game is over and the players have left the feld and then wal[k] to mid-feld to say a short, private, personal prayer\" [900000209_27]. Furthermore, the timing and circumstances of Mr. Kennedy's prayers suggested they were not delivered as an address to the team, but instead in his capacity as a private citizen [900000209_63].",
+        "raw_answer": "Yes, Mr. Kennedy was allowed to say a brief prayer of thanks at the 50-yard line after a game [900000209_26]. Mr. Kennedy sought only the opportunity to \"wai[t] until the game is over and the players have left the feld and then wal[k] to mid-feld to say a short, private, personal prayer\" [900000209_27]. Furthermore, the timing and circumstances of Mr. Kennedy's prayers suggested they were not delivered as an address to the team, but instead in his capacity as a private citizen [900000209_63].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000209_83",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "The District did not discipline Mr. Kennedy for engaging in prayer while presenting locker-room speeches to students. That tradition predated Mr. Kennedy at the school. Ibid. And he willingly ended it, as the District has acknowledged. Id., at 77, 170. He also willingly ended his practice of postgame religious talks with his team. Id., at 70, 77, 170–172. The only prayer Mr. Kennedy sought to continue was the kind he had “started out doing” at the beginning of his tenure—the prayer he gave alone. Id., at 293–294. He made clear that he could pray “while the kids were doing the fght song” and “take a knee by [him]self and give thanks and continue on.” Id., at 294. Mr. Kennedy even considered it “acceptable” to say his “prayer while the players were walking to the locker room” or “bus,” and then catch up with his team. Id., at 280, 282; see also id., at 59 (proposing the team leave the feld for the prayer). In short, Mr. Kennedy did not seek to direct any prayers to students or require anyone else to participate. His plan was to wait to pray until athletes were occupied, and he “told everybody” that's what he wished “to do.” Id., at 292."
+          },
+          {
+            "passage_id": "900000209_21",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "I A Joseph Kennedy began working as a football coach at Bremerton High School in 2008 after nearly two decades of service in the Marine Corps. App. 167. Like many other football players and coaches across the country, Mr. Kennedy made it a practice to give “thanks through prayer on the laincy et al. by Jonathan K. Youngwood and David Elbaum; for the Freedom From Religion Foundation et al. by Patrick Elliott; for the Lambda Legal Defense and Education Fund, Inc., et al. by Thomas A. Zaccaro, Jennifer C. Pizer, Stephen B. Kinnaird, and Gregory R. Nevins; for Members of the U. S. House of Representatives by Asim M. Bhansali; for the National Education Association et al. by Alice O'Brien, Jason Walta, Rhonda Weingarten, and David J. Strom; for Psychology and Neuroscience Scholars by Mark W. Mosier; for Religious and Denominational Organizations et al. by Gregory M. Lipper; for the Washington State Charter Schools Association et al. by Christopher A. Brook; for the Washington State School Directors' Association by Douglas Hallward-Driemeier and Samuel L. Brenner; for Robert D. Kamenshine by Mr. Kamenshine, pro se; and for Jo Ann Magistro et al. by Bruce P. Merenstein."
+          },
+          {
+            "passage_id": "900000209_23",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "Initially, Mr. Kennedy prayed on his own. See ibid. But over time, some players asked whether they could pray alongside him. 991 F. 3d 1004, 1010 (CA9 2021); App. 169. Mr. Kennedy responded by saying, “ `This is a free country. You can do what you want.' ” Ibid. The number of players who joined Mr. Kennedy eventually grew to include most of the team, at least after some games. Sometimes team members invited opposing players to join. Other times Mr. Kennedy still prayed alone. See ibid. Eventually, Mr. Kennedy began incorporating short motivational speeches with his prayer when others were present. See App., at 170. Separately, the team at times engaged in pregame or postgame prayers in the locker room. It seems this practice was a “school tradition” that predated Mr. Kennedy's tenure. Ibid. Mr. Kennedy explained that he “never told any student that it was important they participate in any religious activity.” Ibid. In particular, he “never pressured or encouraged any student to join” his postgame midfeld prayers. Ibid."
+          },
+          {
+            "passage_id": "900000209_26",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "After receiving the District's September 17 letter, Mr. Kennedy ended the tradition, predating him, of offering locker-room prayers. Id., at 40–41, 77, 170–172. He also ended his practice of incorporating religious references or prayer into his postgame motivational talks to his team on the feld. See ibid. Mr. Kennedy further felt pressured to abandon his practice of saying his own quiet, on-feld postgame prayer. See id., at 172. Driving home after a game, however, Mr. Kennedy felt upset that he had “broken [his] commitment to God” by not offering his own prayer, so he turned his car around and returned to the feld. Ibid. By that point, everyone had left the stadium, and he walked to the 50-yard line and knelt to say a brief prayer of thanks. See ibid."
+          },
+          {
+            "passage_id": "900000209_27",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "On October 14, through counsel, Mr. Kennedy sent a letter to school officials informing them that, because of his “sincerely-held religious beliefs,” he felt “compelled” to offer a “post-game personal prayer” of thanks at midfeld. Id., at 62–63, 172. He asked the District to allow him to continue that “private religious expression” alone. Id., at 62. Consistent with the District's policy, see id., at 48, Mr. Kennedy explained that he “neither requests, encourages, nor discourages students from participating in” these prayers, id., at 64. Mr. Kennedy emphasized that he sought only the opportunity to “wai[t] until the game is over and the players have left the feld and then wal[k] to mid-feld to say a short, private, personal prayer.” Id., at 69. He “told everybody” that it would be acceptable to him to pray “when the kids went away from [him].” Id., at 292. He later clarifed that this meant he was even willing to say his “prayer while the players were walking to the locker room” or “bus,” and then catch up with his team. Id., at 280–282; see also id., at 59. However, Mr."
+          },
+          {
+            "passage_id": "900000209_63",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "The timing and circumstances of Mr. Kennedy's prayers confrm the point. During the postgame period when these prayers occurred, coaches were free to attend briefy to personal matters—everything from checking sports scores on their phones to greeting friends and family in the stands. App. 205; see Part I–B, supra. We fnd it unlikely that Mr. Kennedy was fulflling a responsibility imposed by his employment by praying during a period in which the District has acknowledged that its coaching staff was free to engage in all manner of private speech. That Mr. Kennedy offered his prayers when students were engaged in other activities like singing the school fght song further suggests that those prayers were not delivered as an address to the team, but instead in his capacity as a private citizen. Nor is it dispositive that Mr. Kennedy's prayers took place “within the offce” environment—here, on the feld of play. Garcetti, 547 U. S., at 421. Instead, what matters is whether Mr. Kennedy offered his prayers while acting within the scope of his duties as a coach. And taken together, both the substance of Mr."
+          },
+          {
+            "passage_id": "900000209_51",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "The contested exercise before us does not involve leading prayers with the team or before any other captive audience. Mr. Kennedy's “religious beliefs do not require [him] to lead any prayer . . . involving students.” Id., at 170. At the District's request, he voluntarily discontinued the school tradition of locker-room prayers and his postgame religious talks to students. The District disciplined him only for his decision to persist in praying quietly without his players after three games in October 2015. See Parts I–B and I– C, supra."
+          },
+          {
+            "passage_id": "900000209_31",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "When he bowed his head at midfeld after the game, “most [Bremerton] players were . . . engaged in the traditional singing of the school fght song to the audience.” Ibid. Though Mr. Kennedy was alone when he began to pray, players from the other team and members of the community joined him before he fnished his prayer. See id., at 82, 297."
+          },
+          {
+            "passage_id": "900000209_85",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "The District responds that, as a coach, Mr. Kennedy “wielded enormous authority and infuence over the students,” and students might have felt compelled to pray alongside him. Brief for Respondent 37. To support this argument, the District submits that, after Mr. Kennedy's suspension, a few parents told District employees that their sons had “participated in the team prayers only because they did not wish to separate themselves from the team.” App. 356."
+          },
+          {
+            "passage_id": "900000209_32",
+            "case": "Kennedy v. Bremerton School Dist.",
+            "cite": "597 U.S. 507",
+            "text": "This event spurred media coverage of Mr. Kennedy's dilemma and a public response from the District. The District placed robocalls to parents to inform them that public access to the feld is forbidden; it posted signs and made announcements at games saying the same thing; and it had the Bremerton Police secure the feld in future games. Id., at 100– 101, 354–355. Subsequently, the District superintendent explained in an October 20 email to the leader of a state association of school administrators that “the coach moved on from leading prayer with kids, to taking a silent prayer at the 50 yard line.” Id., at 83. The offcial with whom the superintendent corresponded acknowledged that the “use of a silent prayer changes the equation a bit.” Ibid. On October 21, the superintendent further observed to a state offcial that “[t]he issue is quickly changing as it has shifted from leading prayer with student athletes, to a coaches [sic] right to conduct” his own prayer “on the 50 yard line.” Id., at 88. On October 23, shortly before that evening's game, the District wrote Mr. Kennedy again."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u007",
+        "question": "Can Congress force an app owned by a foreign company to be sold or banned?",
+        "answerable": false,
+        "arm": "full",
+        "status": "blocked",
+        "answer": null,
+        "raw_answer": "Yes, the Act provides that TikTok can avoid its prohibitions by undergoing a \"qualified divestiture\"—one the President determines will result, among other things, in the application \"no longer being controlled by a foreign adversary\" [900000449_0]. The prohibitions prevent China from gathering data from U.S. TikTok users unless and until a qualified divestiture severs China's control [900000449_58].",
+        "citations": 2,
+        "unsupported_citations": 0,
+        "quotes": 2,
+        "unsupported_quotes": 1,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [
+          {
+            "kind": "quote",
+            "text": "qualified divestiture"
+          }
+        ],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000449_0",
+            "case": "TikTok Inc. v. Garland",
+            "cite": "604 U.S. 56",
+            "text": "Government offcials in the United States have taken repeated actions to address national security concerns regarding the relationship between China and TikTok. Against that backdrop, Congress enacted— with broad bipartisan support—the Protecting Americans from Foreign Adversary Controlled Applications Act, 138 Stat. 955. The Act makes it unlawful for any entity to provide certain services to “distribute, maintain, or update” a “foreign adversary controlled application” in the United States. § 2(a)(1). Such applications expressly include any application that is “operated, directly or indirectly,” by “ByteDance Ltd.” or “TikTok.” § 2(g)(3)(A). The Act's prohibitions as to those applications are effective beginning January 19, 2025. See § 2(a)(2). The Act provides, however, that TikTok can avoid the Act's prohibitions by undergoing a “qualifed divestiture”—one the President determines will result, among other things, in the application “no longer being controlled by a foreign adversary.” § 2(g)(6)(A)."
+          },
+          {
+            "passage_id": "900000449_29",
+            "case": "TikTok Inc. v. Garland",
+            "cite": "604 U.S. 56",
+            "text": "The Act provides two means by which an application may be designated a “foreign adversary controlled application.” First, the Act expressly designates any application that is “operated, directly or indirectly,” by “ByteDance Ltd.” or “TikTok,” or any subsidiary or successor thereof."
+          },
+          {
+            "passage_id": "900000449_58",
+            "case": "TikTok Inc. v. Garland",
+            "cite": "604 U.S. 56",
+            "text": "The challenged provisions meet this standard. The provisions clearly serve the Government's data collection interest “in a direct and effective way.” Ward, 491 U. S., at 800. The prohibitions account for the fact that, absent a qualifed divestiture, TikTok's very operation in the United States implicates the Government's data collection concerns, while the requirements that make a divestiture “qualifed” ensure that those concerns are addressed before TikTok resumes U. S. operations. Neither the prohibitions nor the divestiture requirement, moreover, is “substantially broader than necessary to achieve” this national security objective. Ibid. Rather than ban TikTok outright, the Act imposes a conditional ban. The prohibitions prevent China from gathering data from U. S. TikTok users unless and until a qualifed divestiture severs China's control."
+          },
+          {
+            "passage_id": "900000275_20",
+            "case": "Abitron Austria GmbH v. Hetronic Int’l, Inc.",
+            "cite": "600 U.S. 412",
+            "text": "Here, neither provision at issue provides an express statement of extraterritorial application or any other clear indication that it is one of the “rare” provisions that nonetheless applies abroad. Both simply prohibit the use “in commerce,” under congressionally prescribed conditions, of protected trademarks when that use “is likely to cause confusion.” §§ 1114(1)(a), 1125(a)(1)."
+          },
+          {
+            "passage_id": "900000449_31",
+            "case": "TikTok Inc. v. Garland",
+            "cite": "604 U.S. 56",
+            "text": "The Act's prohibitions take effect 270 days after an application is designated a foreign adversary controlled application. § 2(a)(2). Because the Act itself designates applications operated by “ByteDance, Ltd.” and “TikTok,” prohibitions as to those applications take effect 270 days after the Act's enactment—January 19, 2025."
+          },
+          {
+            "passage_id": "900000449_8",
+            "case": "TikTok Inc. v. Garland",
+            "cite": "604 U.S. 56",
+            "text": "Petitioners argue that the Act is content based on its face because it excludes from the defnition of “covered company” any company that operates an application “whose primary purpose is to allow users to post product reviews, business reviews, or travel information and reviews.” § 2(g)(2)(B). But that exclusion does not apply to the Act's specifc designation of TikTok as a covered application. §§ 2(g)(3)(A)–(B). As such, the exclusion is not within the scope of petitioners' as-applied challenge. Pp. 71–72."
+          },
+          {
+            "passage_id": "900000449_7",
+            "case": "TikTok Inc. v. Garland",
+            "cite": "604 U.S. 56",
+            "text": "(2) The challenged provisions are facially content neutral. They impose TikTok-specifc prohibitions due to a foreign adversary's control over the platform and make divestiture a prerequisite for the platform's continued operation in the United States. They do not target speech based upon its content, or regulate speech based on its function or purpose. Nor do they impose a content-based restriction, penalty, or burden."
+          },
+          {
+            "passage_id": "900000449_18",
+            "case": "TikTok Inc. v. Garland",
+            "cite": "604 U.S. 56",
+            "text": "As of January 19, the Protecting Americans from Foreign Adversary Controlled Applications Act will make it unlawful for companies in the United States to provide services to distribute, maintain, or update the social media platform Tik- Tok, unless U. S. operation of the platform is severed from Chinese control. Petitioners are two TikTok operating entities and a group of U. S. TikTok users. We consider whether the Act, as applied to petitioners, violates the First Amendment."
+          },
+          {
+            "passage_id": "900000449_30",
+            "case": "TikTok Inc. v. Garland",
+            "cite": "604 U.S. 56",
+            "text": "§ 2(g)(3)(A). Second, the Act establishes a general designation framework for any application that is both (1) operated by a “covered company” that is “controlled by a foreign adversary,” and (2) “determined by the President to present a signifcant threat to the national security of the United States,” following a public notice and reporting process. § 2(g)(3)(B). In broad terms, the Act defnes “covered company” to include a company that operates an application that enables users to generate, share, and view content and has more than 1,000,000 monthly active users. § 2(g)(2)(A). The Act excludes from that defnition a company that operates an application “whose primary purpose is to allow users to post product reviews, business reviews, or travel information and reviews.” § 2(g)(2)(B)."
+          },
+          {
+            "passage_id": "900000275_30",
+            "case": "Abitron Austria GmbH v. Hetronic Int’l, Inc.",
+            "cite": "600 U.S. 412",
+            "text": "This conclusion follows from the text and context of § 1114(1)(a) and § 1125(a)(1). Both provisions prohibit the unauthorized use “in commerce” of a protected trademark when, among other things, that use “is likely to cause confusion.” §§ 1114(1)(a), 1125(a)(1). In other words, Congress proscribed the use of a mark in commerce under certain conditions. This conduct, to be sure, must create a suffcient risk of confusion, but confusion is not a separate requirement; rather, it is simply a necessary characteristic of an offending use.5 Because Congress has premised liability on a specifc action (a particular sort of use in commerce), that specifc action would be the conduct relevant to any focus on offer today. See, e. g., WesternGeco, 585 U. S., at ––– – –––. In sum, as this case comes to us, “use in commerce” is the conduct relevant to any potential focus of § 1114(1)(a) and § 1125(a)(1) because Congress deemed a violation of either provision to occur each time a mark is used in commerce in the way Congress described, with no need for any actual confusion."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u008",
+        "question": "Can a state keep a presidential candidate off the ballot for taking part in an insurrection?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Yes, a state cannot take a Presidential candidate off the ballot under Section 3 because allowing Colorado to take a Presidential candidate off the ballot under Section 3 would imperil the Framers' vision of “a Federal Government directly responsible to the people” [900000383_58].",
+        "raw_answer": "Yes, a state cannot take a Presidential candidate off the ballot under Section 3 because allowing Colorado to take a Presidential candidate off the ballot under Section 3 would imperil the Framers' vision of “a Federal Government directly responsible to the people” [900000383_58].",
+        "citations": 1,
+        "unsupported_citations": 0,
+        "quotes": 1,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000083_45",
+            "case": "Chiafalo v. Washington",
+            "cite": "591 U.S. 578",
+            "text": "State election laws evolved to reinforce that development, ensuring that a State's electors would vote the same way as its citizens. As noted earlier, state legislatures early dropped out of the picture; by the mid-1800s, ordinary voters chose electors. See supra, at 584. Except that increasingly, they did not do so directly. States listed only presidential candidates on the ballot, on the understanding that electors would do no more than vote for the winner. Usually, the State could ensure that result by appointing electors chosen by the winner's party. But to remove any doubt, States began in the early 1900s to enact statutes requiring electors to pledge that they would squelch any urge to break ranks with voters. See supra, at 584–585. Washington's law, penalizing a pledge's breach, is only another in the same vein. It refects a tradition more than two centuries old. In that practice, electors are not free agents; they are to vote for the candidate whom the State's voters have chosen."
+          },
+          {
+            "passage_id": "900000383_55",
+            "case": "Trump v. Anderson",
+            "cite": "601 U.S. 100",
+            "text": "I Our Constitution leaves some questions to the States while committing others to the Federal Government. Federalism principles embedded in that constitutional structure decide this case. States cannot use their control over the ballot to “undermine the National Government.” U. S. Term Limits, Inc. v. Thornton, 514 U. S. 779, 810 (1995). That danger is even greater “in the context of a Presidential election.” Anderson v. Celebrezze, 460 U. S. 780, 794–795 (1983). State restrictions in that context “implicate a uniquely important national interest” extending beyond a State's “own borders.” Ibid. No doubt, States have signifcant “authority over presidential electors” and, in turn, Presidential elections. Chiafalo v. Washington, 591 U. S. 578, 588 (2020). That power, however, is limited by “other constitutional constraint[s],” including federalism principles. Id., at 589. The majority rests on such principles when it explains why Colorado cannot take petitioner off the ballot."
+          },
+          {
+            "passage_id": "10534871_97",
+            "case": "Nipper v. Smith",
+            "cite": "39 F.3d 1494",
+            "text": "Under section 2(b) of the Act, “[a] violation of [section 2(a) ] is established if, based on the totality of the circumstances, it is shown that the political processes leading to nomination or election in the State... are not equally open to participation by members of a class of citizens protected by [section 2(a) ] in that its members have less opportunity than other members of the electorate to participate in the political process and to elect representatives of their choice."
+          },
+          {
+            "passage_id": "900000383_63",
+            "case": "Trump v. Anderson",
+            "cite": "601 U.S. 100",
+            "text": "Section 3 serves an important, though rarely needed, role in our democracy. The American people have the power to vote for and elect candidates for national offce, and that is a great and glorious thing. The men who drafted and ratifed the Fourteenth Amendment, however, had witnessed an “insurrection [and] rebellion” to defend slavery. § 3. They wanted to ensure that those who had participated in that insurrection, and in possible future insurrections, could not return to prominent roles. Today, the majority goes beyond the necessities of this case to limit how Section 3 can bar an oathbreaking insurrectionist from becoming President. Although we agree that Colorado cannot enforce Section 3, we protest the majority's effort to use this case to defne the limits of federal enforcement of that provision. Because we would decide only the issue before us, we concur only in the judgment."
+          },
+          {
+            "passage_id": "900000279_55",
+            "case": "Moore v. Harper",
+            "cite": "600 U.S. 1",
+            "text": "We are asked to decide whether the Elections Clause carves out an exception to this basic principle. We hold that it does not. The Elections Clause does not insulate state legislatures from the ordinary exercise of state judicial review."
+          },
+          {
+            "passage_id": "900000083_4",
+            "case": "Chiafalo v. Washington",
+            "cite": "591 U.S. 578",
+            "text": "The Electors make an appeal to that kind of practice in asserting their right to independence, but “our whole experience as a Nation” points in the opposite direction. NLRB v. Noel Canning, 573 U. S. 513, 557. From the frst elections under the Constitution, States sent electors to the College to vote for pre-selected candidates, rather than to use their own judgment. The electors rapidly settled into that non-discretionary role. See Ray, 343 U. S., at 228–229. Ratifed at the start of the 19th century, the Twelfth Amendment both acknowledged and facilitated the Electoral College's emergence as a mechanism not for deliberation but for party-line voting. Courts and commentators throughout that century recognized the presidential electors as merely acting on other people's preferences. And state election laws evolved to reinforce that development, ensuring that a State's electors would vote the same way as its citizens. Washington's law is only another in the same vein. It refects a longstanding tradition in which electors are not free agents; they are to vote for the candidate whom the State's voters have chosen. Pp. 592–597."
+          },
+          {
+            "passage_id": "900000332_94",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "The President, meanwhile, plays no direct role in the process, nor does he have authority to control the state offcials who do. And the Framers, wary of “cabal, intrigue and corruption,” specifcally excluded from service as electors “all those who from situation might be suspected of too great devotion to the president in offce.” The Federalist No. 68, at 459 (A. Hamilton); see Art. II, § 1, cl. 2."
+          },
+          {
+            "passage_id": "900000464_9",
+            "case": "Watson v. Republican National Committee",
+            "cite": "609 U.S. 672",
+            "text": "Plaintiffs argue that Foster v. Love's defnition of “election” as the “combined actions of voters and offcials meant to make a fnal selection of an offceholder,” must mean the “combined actions” of ballot casting and receipt. 522 U. S. 67, 71. But Foster is not about ballot receipt and nowhere mentions it; Foster decides only that an election “may not be consummated prior to federal election day,” id., at 72, n. 4 (emphasis added), and specifcally refuses to “isolat[e] precisely what acts a State must cause to be done” on election day, id., at 72."
+          },
+          {
+            "passage_id": "900000383_58",
+            "case": "Trump v. Anderson",
+            "cite": "601 U.S. 100",
+            "text": "That provides a secure and suffcient basis to resolve this case. To allow Colorado to take a Presidential candidate off the ballot under Section 3 would imperil the Framers' vision of “a Federal Government directly responsible to the people.” U. S. Term Limits, 514 U. S., at 821. The Court should have started and ended its opinion with this conclusion."
+          },
+          {
+            "passage_id": "6203777_11",
+            "case": "Thornburg v. Gingles",
+            "cite": "478 U.S. 30",
+            "text": "No voting qualification or prerequisite to voting or standard, practice, or procedure shall be imposed or applied by any State or political subdivision in a manner which results in a denial or abridgement of the right of any citizen of the United States to vote on account of race or color, or in contravention of the guarantees set forth in section 4(f)(2), as provided in subsection (b)."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u009",
+        "question": "Is a former president immune from criminal charges for official acts?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "The President is absolutely immune from criminal prosecution for conduct within his exclusive sphere of constitutional authority [900000332_47]. The nature of the power requires that a former President have some immunity from criminal prosecution for official acts during his tenure in office, and with respect to the President's exercise of his core constitutional powers, this immunity must be absolute [900000332_0].",
+        "raw_answer": "The President is absolutely immune from criminal prosecution for conduct within his exclusive sphere of constitutional authority [900000332_47]. The nature of the power requires that a former President have some immunity from criminal prosecution for official acts during his tenure in office, and with respect to the President's exercise of his core constitutional powers, this immunity must be absolute [900000332_0].",
+        "citations": 2,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000332_40",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "They disagree, however, about whether a former President can be prosecuted for his offcial actions. Trump contends that just as a President is absolutely immune from civil damages liability for acts within the outer perimeter of his offcial responsibilities, Fitzgerald, 457 U. S., at 756, he must be absolutely immune from criminal prosecution for such acts. Brief for Petitioner 10. And Trump argues that the bulk of the indictment's allegations involve conduct in his offcial capacity as President. See Tr. of Oral Arg. 30–32. Although the Government agrees that some offcial actions are included in the indictment's allegations, see id., at 125, it maintains that a former President does not enjoy immunity from criminal prosecution for any actions, regardless of how they are characterized. See Brief for United States 9."
+          },
+          {
+            "passage_id": "900000332_37",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "We granted certiorari to consider the following question: “Whether and if so to what extent does a former President enjoy presidential immunity from criminal prosecution for conduct alleged to involve offcial acts during his tenure in offce.” 601 U. S. ––– (2024)."
+          },
+          {
+            "passage_id": "900000332_47",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "Congress cannot act on, and courts cannot examine, the President's actions on subjects within his “conclusive and preclusive” constitutional authority. It follows that an Act of Congress—either a specifc one targeted at the President or a generally applicable one—may not criminalize the President's actions within his exclusive constitutional power. Neither may the courts adjudicate a criminal prosecution that examines such Presidential actions. We thus conclude that the President is absolutely immune from criminal prosecution for conduct within his exclusive sphere of constitutional authority."
+          },
+          {
+            "passage_id": "900000332_0",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "(a) This case is the frst criminal prosecution in our Nation's history of a former President for actions taken during his Presidency. Determining whether and under what circumstances such a prosecution may proceed requires careful assessment of the scope of Presidential power under the Constitution. The nature of that power requires that a former President have some immunity from criminal prosecution for offcial acts during his tenure in offce. At least with respect to the President's exercise of his core constitutional powers, this immunity must be absolute. As for his remaining offcial actions, he is entitled to at least presumptive immunity. Pp. 605–616."
+          },
+          {
+            "passage_id": "900000078_49",
+            "case": "Trump v. Vance",
+            "cite": "591 U.S. 786",
+            "text": "Notably, the Solicitor General does not endorse this argument, perhaps because we have twice denied absolute immunity claims by Presidents in cases involving allegations of serious misconduct. See Clinton, 520 U. S., at 685; Nixon, 418 U. S., at 687. But even if a tarnished reputation were a cognizable impairment, there is nothing inherently stigmatizing about a President performing “the citizen's normal duty of . . . furnishing information relevant” to a criminal investigation. Branzburg v. Hayes, 408 U. S. 665, 691 (1972). Nor can we accept that the risk of association with persons or activities under criminal investigation can absolve a President of such an important public duty. Prior Presidents have weathered these associations in federal cases, supra, at 795–799, and there is no reason to think any attendant notoriety is necessarily greater in state court proceedings. To be sure, the consequences for a President's public standing will likely increase if he is the one under investigation."
+          },
+          {
+            "passage_id": "900000332_34",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "The District Court denied the motion to dismiss, holding that “former Presidents do not possess absolute federal criminal immunity for any acts committed while in offce.” 704 F. Supp. 3d 196, 220 (DC 2023). The District Court recognized that the President is immune from damages liability in civil cases, to protect against the chilling effect such exposure might have on the carrying out of his responsibilities. See Nixon v. Fitzgerald, 457 U. S. 731, 749–756 (1982). But it reasoned that “the possibility of vexatious post-Presidency litigation is much reduced in the criminal context” in light of “[t]he robust procedural safeguards attendant to federal criminal prosecutions.” 704 F. Supp. 3d, at 213–214. The District Court declined to decide whether the indicted conduct involved offcial acts. See id., at 220."
+          },
+          {
+            "passage_id": "900000332_100",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "C The essence of immunity “is its possessor's entitlement not to have to answer for his conduct” in court. Mitchell, 472 U. S., at 525. Presidents therefore cannot be indicted based on conduct for which they are immune from prosecution. As we have explained, the indictment here alleges at least some such conduct. See Part III–B–1, supra. On remand, the District Court must carefully analyze the indictment's remaining allegations to determine whether they too involve conduct for which a President must be immune from prosecution. And the parties and the District Court must ensure that suffcient allegations support the indictment's charges without such conduct."
+          },
+          {
+            "passage_id": "900000332_64",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "Forrester v. White, 484 U. S. 219, 229 (1988). The separation of powers does not bar a prosecution predicated on the President's unoffcial acts.2 Determining whether a former President is entitled to immunity from a particular prosecution requires applying the principles we have laid out to his conduct at issue. The frst step is to distinguish his offcial from unoffcial actions. In this case, however, no court has thus far considered how to draw that distinction, in general or with respect to the conduct alleged in particular."
+          },
+          {
+            "passage_id": "900000332_57",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "Criminally prosecuting a President for offcial conduct undoubtedly poses a far greater threat of intrusion on the authority and functions of the Executive Branch than simply seeking evidence in his possession, as in Burr and Nixon. The danger is akin to, indeed greater than, what led us to recognize absolute Presidential immunity from civil damages liability—that the President would be chilled from taking the “bold and unhesitating action” required of an independent Executive. Fitzgerald, 457 U. S., at 745. Although the President might be exposed to fewer criminal prosecutions than the range of civil damages suits that might be brought by various plaintiffs, the threat of trial, judgment, and imprisonment is a far greater deterrent. Potential criminal liability, and the peculiar public opprobrium that attaches to criminal proceedings, are plainly more likely to distort Presidential decisionmaking than the potential payment of civil damages."
+          },
+          {
+            "passage_id": "900000332_110",
+            "case": "Trump v. United States",
+            "cite": "603 U.S. 593",
+            "text": "The implication of Trump's theory is that a President who evades impeachment for one reason or another during his term in offce can never be held accountable for his criminal acts in the ordinary course of law. So if a President manages to conceal certain crimes throughout his Presidency, or if Congress is unable to muster the political will to impeach the President for his crimes, then they must forever remain impervious to prosecution."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u010",
+        "question": "Can the president cancel federal student loan debt without a new law from Congress?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "No, the President does not have the power for debt forgiveness; that has to be an act of Congress [900000273_71]. The HEROES Act allows the Secretary to \"waive or modify\" existing statutory or regulatory provisions applicable to financial assistance programs under the Education Act, but it does not allow the Secretary to rewrite that statute to the extent of canceling $430 billion of student loan principal [900000273_5]. The Court held that the Act allows the Secretary to \"waive or modify\" existing statutory or regulatory provisions applicable to financial assistance programs under the Education Act, not to rewrite that statute from the ground up [900000273_46].",
+        "raw_answer": "No, the President does not have the power for debt forgiveness; that has to be an act of Congress [900000273_71]. The HEROES Act allows the Secretary to \"waive or modify\" existing statutory or regulatory provisions applicable to financial assistance programs under the Education Act, but it does not allow the Secretary to rewrite that statute to the extent of canceling $430 billion of student loan principal [900000273_5]. The Court held that the Act allows the Secretary to \"waive or modify\" existing statutory or regulatory provisions applicable to financial assistance programs under the Education Act, not to rewrite that statute from the ground up [900000273_46].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 2,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000273_0",
+            "case": "Biden v. Nebraska",
+            "cite": "600 U.S. 477",
+            "text": "certiorari before judgment to the united states court of appeals for the eighth circuit No. 22–506. Argued February 28, 2023—Decided June 30, 2023 Title IV of the Higher Education Act of 1965 (Education Act) governs federal fnancial aid mechanisms, including student loans. 20 U. S. C. § 1070(a). The Act authorizes the Secretary of Education to cancel or reduce loans in certain limited circumstances. The Secretary may cancel a set amount of loans held by some public servants, see §§ 1078–10, 1087j, 1087ee. He may also forgive the loans of borrowers who have died or become “permanently and totally disabled,” § 1087(a)(1); borrowers who are bankrupt, § 1087(b); and borrowers whose schools falsely certify them, close down, or fail to pay lenders, § 1087(c). The issue presented in this case is whether the Secretary has authority under the Higher Education Relief Opportunities for Students Act of 2003 (HEROES Act) to depart from the existing provisions of the Education Act and establish a student loan forgiveness program that will cancel about $430 billion in debt principal and affect nearly all borrowers."
+          },
+          {
+            "passage_id": "900000273_17",
+            "case": "Biden v. Nebraska",
+            "cite": "600 U.S. 477",
+            "text": "Platkin of New Jersey, Raúl Torrez of New Mexico, eral student loans in 1958—up to a total of $1,000 per student each year. National Defense Education Act of 1958, 72 Stat. 1584. Outstanding federal student loans now total $1.6 trillion extended to 43 million borrowers. Letter from Congressional Budget Offce to Members of Congress, p. 3 (Sept. 26, 2022) (CBO Letter). Last year, the Secretary of Education established the frst comprehensive student loan forgiveness program, invoking the Higher Education Relief Opportunities for Students Act of 2003 (HEROES Act) for authority to do so. The Secretary's plan canceled roughly $430 billion of federal student loan balances, completely erasing the debts of 20 million borrowers and lowering the median amount owed by the other 23 million from $29,400 to $13,600. See ibid.; App. 243. Six States sued, arguing that the HEROES Act does not authorize the loan cancellation plan. We agree."
+          },
+          {
+            "passage_id": "900000273_71",
+            "case": "Biden v. Nebraska",
+            "cite": "600 U.S. 477",
+            "text": "“People think that the President of the United States has the power for debt forgiveness. He does not. He can postpone. He can delay. But he does not have that power. That has to be an act of Congress.” Press Conference, Offce of the Speaker of the House (July 28, 2021)."
+          },
+          {
+            "passage_id": "900000273_51",
+            "case": "Biden v. Nebraska",
+            "cite": "600 U.S. 477",
+            "text": "The Secretary's new “modifcations” of these provisions were not “moderate” or “minor.” Instead, they created a novel and fundamentally different loan forgiveness program. The new program vests authority in the Department of Education to discharge up to $10,000 for every borrower with income below $125,000 and up to $20,000 for every such borrower who has received a Pell Grant. 87 Fed. Reg. 61514. No prior limitation on loan forgiveness is left standing. Instead, every borrower within the specifed income cap automatically qualifes for debt cancellation, no matter their circumstances. The Department of Education estimates that the program will cover 98.5% of all borrowers. See Dept. of Ed., White House Fact Sheet: The Biden Administration's Plan for Student Debt Relief Could Beneft Tens of Millions of Borrowers in All Fifty States (Sept. 20, 2022). From a few narrowly delineated situations specifed by Congress, the Secretary has expanded forgiveness to nearly every borrower in the country."
+          },
+          {
+            "passage_id": "900000273_5",
+            "case": "Biden v. Nebraska",
+            "cite": "600 U.S. 477",
+            "text": "2. The HEROES Act allows the Secretary to “waive or modify” existing statutory or regulatory provisions applicable to fnancial assistance programs under the Education Act, but does not allow the Secretary to rewrite that statute to the extent of canceling $430 billion of student loan principal. Pp. 494–507."
+          },
+          {
+            "passage_id": "900000273_46",
+            "case": "Biden v. Nebraska",
+            "cite": "600 U.S. 477",
+            "text": "The Secretary asserts that the HEROES Act grants him the authority to cancel $430 billion of student loan principal. It does not. We hold today that the Act allows the Secretary to “waive or modify” existing statutory or regulatory provisions applicable to fnancial assistance programs under the Education Act, not to rewrite that statute from the ground up."
+          },
+          {
+            "passage_id": "900000273_7",
+            "case": "Biden v. Nebraska",
+            "cite": "600 U.S. 477",
+            "text": "The authority to “modify” statutes and regulations allows the Secretary to make modest adjustments and additions to existing provisions, not transform them. Prior to the COVID–19 pandemic, “modifcations” issued under the Act were minor and had limited effect. But the “modifcations” challenged here create a novel and fundamentally different loan forgiveness program. While Congress specifed in the Education Act a few narrowly delineated situations that could qualify a borrower for loan discharge, the Secretary has extended such discharge to nearly every borrower in the country. It is “highly unlikely that Congress” authorized such a sweeping loan cancellation program “through such a subtle device as permission to `modify.' ” Id., at 231."
+          },
+          {
+            "passage_id": "900000273_22",
+            "case": "Biden v. Nebraska",
+            "cite": "600 U.S. 477",
+            "text": "The Education Act specifes in detail the terms and conditions attached to federal loans, including applicable interest rates, loan fees, repayment plans, and consequences of default. See §§ 1077, 1080, 1087e, 1087dd. It also authorizes the Secretary to cancel or reduce loans, but only in certain limited circumstances and to a particular extent. Specifcally, the Secretary can cancel a set amount of loans held by some public servants—including teachers, members of the Armed Forces, Peace Corps volunteers, law enforcement and corrections offcers, frefghters, nurses, and librarians—who work in their professions for a minimum number of years. §§ 1078–10, 1087j, 1087ee. The Secretary can also forgive the loans of borrowers who have died or been “permanently and totally disabled,” such that they cannot “engage in any substantial gainful activity.” § 1087(a)(1). Bankrupt borrowers may have their loans forgiven. § 1087(b). And the Secretary is directed to discharge loans for borrowers falsely certifed by their schools, borrowers whose schools close down, and borrowers whose schools fail to pay loan proceeds they owe to lenders. § 1087(c)."
+          },
+          {
+            "passage_id": "900000273_68",
+            "case": "Biden v. Nebraska",
+            "cite": "600 U.S. 477",
+            "text": "M. Kantrowitz, Year in Review: Student Loan Forgiveness Legislation, Forbes, Dec. 24, 2020.8 And the discussion is not confned to the halls of Congress. Student loan cancellation “raises questions that are personal and emotionally charged, hitting fundamental issues about the structure of the economy.” J. Stein, Biden Student Debt Plan Fuels Broader Debate Over Forgiving Borrowers, Washington Post, Aug. 31, 2022."
+          },
+          {
+            "passage_id": "900000082_58",
+            "case": "Barr v. American Assn. of Political Consultants, Inc.",
+            "cite": "591 U.S. 610",
+            "text": "The Court's precedents further support severing the 2015 government-debt exception. The Court has long applied severability principles in cases like this one, where Congress added an unconstitutional amendment to a prior law."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u011",
+        "question": "Is it legal under federal law to fly a drone over my neighbor's yard?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000471_15",
+            "case": "Wolford v. Lopez",
+            "cite": "609 U.S. 185",
+            "text": "Bondy, ever, this Court held in New York State Rife & Pistol Assn., Inc. v. Bruen, 597 U. S. 1 (2022), that the Second and Fourteenth Amendments protect the right to carry handguns outside the home for self-defense. Hawaii responded by replacing its old law on carry permits with new laws that achieved a similar result. On a large portion of the land within the State's boundaries, possession of a frearm is now fatly prohibited. And the law now before us severely burdens the ability to carry a frearm in much of the rest of the State by prohibiting frearms on private property without the express and affrmative consent of the property owner."
+          },
+          {
+            "passage_id": "900000014_16",
+            "case": "Knick v. Township of Scott",
+            "cite": "588 U.S. 180",
+            "text": "I Petitioner Rose Mary Knick owns 90 acres of land in Scott Township, Pennsylvania, a small community just north of Scranton. Knick lives in a single-family home on the property and uses the rest of the land as a grazing area for horses and other farm animals. The property includes a small graveyard where the ancestors of Knick's neighbors are allegedly buried. Such family cemeteries are fairly common in Pennsylvania, where “backyard burials” have long been permitted."
+          },
+          {
+            "passage_id": "900000471_7",
+            "case": "Wolford v. Lopez",
+            "cite": "609 U.S. 185",
+            "text": "(1) Hawaii's argument that its “particular customs and laws,” Brief for Respondent 24, support the new default rule fails because the Second Amendment has the same meaning in all parts of the United States. The Second Amendment cannot give way to the “spirit of Aloha” in Hawaii, contra, State v. Wilson, 154 Haw. 8, 27, 543 P. 3d 440, 459, any more than it can yield to the spirit of the Big Apple (Bruen) or the Windy City (McDonald). Merely local attitudes can neither shrink nor infate the meaning of fundamental Bill of Rights guarantees that apply to the States through the Fourteenth Amendment. Pp. 205–207. (2) The State's colonial and early state law analogues consist almost entirely of laws that prohibited unauthorized hunting of deer or small game on someone else's private property. These laws—including a 1721 Pennsylvania law, 1722 New Jersey statute, 1728 Maryland statute, 1763 New York law, and 1771 New Jersey law—targeted unauthorized hunting and applied to land where game could be found, not retail establishments that residents frequent as part of their daily routines."
+          },
+          {
+            "passage_id": "900000242_48",
+            "case": "Shurtleff v. Boston",
+            "cite": "596 U.S. 243",
+            "text": "[Appendix to opinion of the Court follows this page.] The flagpoles outside Boston City Hall fly the American flag, the Commonwealth of Massachusetts flag, and the city flag, side by side, on an ordinary day. Source: Preservation Priorities, Boston Preservation Alliance (Feb. 3, 2022), https://boston-preservation. org/news-item/preservation-priorities-letter-mayor-wu"
+          },
+          {
+            "passage_id": "900000071_20",
+            "case": "United States v. Stitt",
+            "cite": "586 U.S. 27",
+            "text": "In Mathis, we considered an Iowa statute that covered “any building, structure, . . . land, water or air vehicle, or similar place adapted for overnight accommodation of persons [or used] for the storage or safekeeping of anything of value.” Iowa Code § 702.12 (2013). Courts have construed that statute to cover ordinary vehicles because they can be used for storage or safekeeping. See State v. Buss, 325 N. W. 2d 384 (Iowa 1982); Weaver v. Iowa, 949 F. 2d 1049 (CA8 1991). That is presumably why, as we wrote in our opinion, “all parties agree[d]” that Iowa's burglary statute “covers more conduct than generic burglary does.” Mathis, 579 U. S., at 507. The question before us was whether federal generic “burglary” includes within its scope a burglary statute that lists multiple, alternative means of satisfying one element, some of which fall within Taylor's generic defnition and some of which fall outside it. We held, in light of the parties' agreement that the Iowa statute covered some “outside” behavior (i. e., ordinary vehicles), that the statute did not count as a generic burglary statute."
+          },
+          {
+            "passage_id": "900000471_66",
+            "case": "Wolford v. Lopez",
+            "cite": "609 U.S. 185",
+            "text": "Hawaii's new default rule. They consist almost entirely of laws that prohibited unauthorized hunting of deer or small game on someone else's private property.15 The State's earliest analogue is a 1721 Pennsylvania law entitled “An Act to Prevent the Killing of Deer Out of Season, and Against Carrying of Guns and Hunting By Persons Not Qualifed.” This statute made it unlawful to “carry any gun or hunt on the improved or inclosed lands of any plantation, other than his own,” without securing “license or permission from the owner of such lands or plantation.” 1721 Pa. Laws, ch. 246, § 3, in 3 The Statutes at Large of Pennsylvania From 1682 to 1801, pp. 254–255 (J. Mitchell & H. Flanders eds. 1896). The law's stated purpose was to prevent “divers[e] abuses, damages and inconveniences” that “ha[d] ar[i]se[n] by persons carrying guns, and presuming to hunt on other people's lands.” § 2, at 255. As the Third Circuit observed, that law “appears to be primarily focused on preventing Pennsylvanians from hunting on their neighbors' land, not on restricting the right to publicly carry a gun.” Lara v. Commissioner Pa. State Police, 125 F. 4th 428, 443 (2025)."
+          },
+          {
+            "passage_id": "900000105_5",
+            "case": "New York State Rifle & Pistol Assn., Inc. v. City of New York",
+            "cite": "590 U.S. 336",
+            "text": "Briefs of amici curiae urging affrmance were fled for the State of New York et al. by Letitia James, Attorney General of New York, Barbara D. Underwood, Solicitor General, Anisha S. Dasgupta, Deputy Solicitor General, and Andrew W. Amend, Assistant Deputy Solicitor General, and by the Attorneys General for their respective jurisdictions as follows: William Tong of Connecticut, Karl A. Racine of the District of Columbia, Kwame Raoul of Illinois, Brian E. Frosh of Maryland, Maura Healey of Massachusetts, Dana Nessel of Michigan, Gurbir S. Grewal of New Jersey, enforcement of the rule insofar as the rule prevented their transport of frearms to a second home or shooting range outside of the city. The District Court and the Court of Appeals rejected petitioners' claim. See 883 F. 3d 45 (CA2 2018). We granted certiorari. 586 U. S. 1126 (2019). After we granted certiorari, the State of New York amended its frearm licensing statute, and the City amended the rule so that petitioners may now transport frearms to a second home or shooting range outside of the city, which is the precise relief that petitioners requested in the prayer for relief Ellen F."
+          },
+          {
+            "passage_id": "900000471_67",
+            "case": "Wolford v. Lopez",
+            "cite": "609 U.S. 185",
+            "text": "A 1722 New Jersey statute contains nearly identical language. See An Act to Prevent the Killing of Deer out of Season, and against Carrying of Guns and Hunting by Persons not Qualifed, 1722 N. J. Laws pp. 100–101 (no person shall “carry any [g]un, or [h]unt on the improved or inclosed [l]ands in any [p]lantatio[n] . . . other than his own”). And a 1728 Maryland statute and a 1763 New York law fall into the same category. The Maryland law, titled “An Act to Encourage the Destroying of Wolves, Crows, and Squirrels,” made it unlawful to “come to hunt with Guns or Dogs, within any Inclosed Grounds, Islands, Peninsula's, or Necks fenced across from Water to Water, without Leave or Licence from the Proprietors thereof, frst had and obtained.” 1728 Md. Laws p. 13. And the New York law, titled “An Act to Prevent Hunting with Fire-Arms in the City of New-York, and the Liberties Thereof,” made it unlawful to “carry, shoot, or discharge any Musket, Fowling-Piece, or other Fire-Arm whatsoever, into, upon, or through any Orchard, Garden, Corn-Field, or other inclosed Land whatsoever.” 1763 N. Y. Laws ch. 1233, § 1."
+          },
+          {
+            "passage_id": "900000471_4",
+            "case": "Wolford v. Lopez",
+            "cite": "609 U.S. 185",
+            "text": "Held: Hawaii's law prohibiting licensed concealed-carry permit holders from carrying handguns on private property open to the public without the property owner's express authorization violates the Second and Fourteenth Amendments. Pp. 201–212."
+          },
+          {
+            "passage_id": "900000333_65",
+            "case": "City of Grants Pass v. Johnson",
+            "cite": "603 U.S. 520",
+            "text": "Public-camping ordinances like those before us are nothing like the law at issue in Robinson. Rather than criminalize mere status, Grants Pass forbids actions like “occupy[ing] a campsite” on public property “for the purpose of maintaining a temporary place to live.” Grants Pass Municipal Code §§ 5.61.030, 5.61.010; App. to Pet. for Cert. 221a–222a. Under the city's laws, it makes no difference whether the charged defendant is homeless, a backpacker on vacation passing through town, or a student who abandons his dorm room to camp out in protest on the lawn of a municipal building. See Part I–C, supra; Blake v. Grants Pass, No. 1:18– cv–01823 (D Ore.), ECF Doc. 63–4, pp. 2, 16; Tr. of Oral Arg. 159. In that respect, the city's laws parallel those found in countless jurisdictions across the country. See Part I–A, supra. And because laws like these do not criminalize mere status, Robinson is not implicated.5 C If Robinson does not control this case, the plaintiffs and the dissent argue, we should extend it so that it does."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u012",
+        "question": "Is cryptocurrency a security under federal securities law?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "377246_39",
+            "case": "Securities & Exchange Commission v. W. J. Howey Co.",
+            "cite": "328 U.S. 293",
+            "text": "This definition also includes “securities” of a more variable character, designated by such descriptive terms as “certificate of interest or participation in any profit-sharing agreement,” “investment contract” and “in general, any interest or instrument commonly known as a ‘security."
+          },
+          {
+            "passage_id": "900000298_17",
+            "case": "Slack Technologies, LLC v. Pirani",
+            "cite": "598 U.S. 759",
+            "text": "The statute authorizes an individual to sue for a material misstatement or omission in a registration statement when he has acquired “such security.” The question we face is what this means. Does the term “such security” refer to a security issued pursuant to the allegedly misleading registration statement? Or can the term also sometimes encompass a security that was not issued pursuant to the allegedly misleading registration statement? Slack advances the frst interpretation; Mr. Pirani defends the second."
+          },
+          {
+            "passage_id": "900000363_11",
+            "case": "Coinbase v. Suski",
+            "cite": "602 U.S. 143",
+            "text": "I Coinbase, Inc., operates a cryptocurrency exchange platform. Respondents are users of Coinbase. To buy and sell cryptocurrency on the platform, users create accounts."
+          },
+          {
+            "passage_id": "541758_3",
+            "case": "United Housing Foundation, Inc. v. Forman",
+            "cite": "421 U.S. 837",
+            "text": "II\nSection 2 (1) of the Securities Act of 1933, 15 U. S. C. § 77b (1), defines a “security” as\n“any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, preorganization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a ‘security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing."
+          },
+          {
+            "passage_id": "6141654_23",
+            "case": "Securities & Exchange Commission v. C. M. Joiner Leasing Corp.",
+            "cite": "320 U.S. 344",
+            "text": "“The term'security’ means any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, pre-organization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a'security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing."
+          },
+          {
+            "passage_id": "900000298_2",
+            "case": "Slack Technologies, LLC v. Pirani",
+            "cite": "598 U.S. 759",
+            "text": "Resisting this conclusion, Mr. Pirani argues that the Court should read the phrase “such security” to include not only securities registered under a defective registration statement but also other securities that bear some sort of minimal relationship to a defective registration statement. Mr. Pirani contends that but for the existence of Slack's registration statement for the registered shares, its unregistered shares would not have been eligible for sale to the public. But Mr. Pirani does not explain what the limits of his rule would be, how the Court might derive them from § 11, or how any of this can be squared with the various contextual clues identifed which suggest that liability runs with registered shares alone. Mr. Pirani argues that if Congress wanted liability under § 11(a) to attach only to securities issued pursuant to a particular registration statement, it could have borrowed language from § 5 to achieve that result. On its own terms, that argument also shows that Congress could have written § 11(a) to explain more clearly that liability attaches to “any security” or “any security” bearing some specifed relationship to a registration statement. Finally, Mr."
+          },
+          {
+            "passage_id": "1107797_51",
+            "case": "Lampf v. Gilbertson",
+            "cite": "501 U.S. 350",
+            "text": "To use or employ, in connection with the purchase or sale of any security."
+          },
+          {
+            "passage_id": "11339040_6",
+            "case": "Tcherepnin v. Knight",
+            "cite": "389 U.S. 332",
+            "text": "The term ‘security’ means any note, stock, treasury stock, bond, debenture, certificate of interest or participation in any profit-sharing agreement or in any oil, gas, or other mineral royalty or lease, any collateral-trust certificate, preorganization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit, for a security, or in general, any instrument commonly known as a ‘security’; or any certificate of interest or participation in, temporary or interim certificate for, receipt for, or warrant or right to subscribe to or purchase, any of the foregoing; but shall not include currency or any note, draft, bill of exchange, or banker’s acceptance which has a maturity at the time of issuance of not exceeding nine months, exclusive of days of grace, or any renewal thereof the maturity of which is likewise limited."
+          },
+          {
+            "passage_id": "377246_0",
+            "case": "Securities & Exchange Commission v. W. J. Howey Co.",
+            "cite": "328 U.S. 293",
+            "text": "3\n“The term ‘security’ means any note, stock, treasury stock, bond, debenture, evidence of indebtedness, certificate of interest or participation in any profit-sharing agreement, collateral-trust certificate, preorganization certificate or subscription, transferable share, investment contract, voting-trust certificate, certificate of deposit for a security, fractional undivided interest in oil, gas, or other mineral rights, or, in general, any interest or instrument commonly known as a ‘security,’ or any certificate of interest or participation in, temporary or interim certificate for, receipt for, guarantee of, or warrant or right to subscribe to or purchase, any of the foregoing."
+          },
+          {
+            "passage_id": "900000298_6",
+            "case": "Slack Technologies, LLC v. Pirani",
+            "cite": "598 U.S. 759",
+            "text": "This case concerns the meaning of one provision of the federal securities laws. For many years, lower federal courts have held that liability under § 11 of the Securities Act of 1933 attaches only when a buyer can trace the shares he has purchased to a false or misleading registration statement. Recently, the Ninth Circuit parted ways with these decisions, holding that a plaintiff may sometimes recover under § 11 even when the shares he owns are not traceable to a defective registration statement. The question we face is which of these approaches best conforms to the statute's terms."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u013",
+        "question": "Can I sue my doctor under HIPAA for sharing my medical records?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000433_47",
+            "case": "Medical Marijuana, Inc. v. Horn",
+            "cite": "604 U.S. 593",
+            "text": "Halpern-Reiss, 2019 VT 38, ¶14, 210 Vt. 224, 233, 212 A. 3d 1213, 1219; Byrne v. Avery Center for Obstetrics & Gynecology, P.C., 327 Conn. 540, 564–568, 175 A. 3d 1, 15–17 (2018). Does disclosure implicate a privacy interest? If so, does violating that interest constitute a “personal injury”? Or does disclosure implicate a property interest in one's medical information?"
+          },
+          {
+            "passage_id": "900000087_103",
+            "case": "June Medical Services L. L. C. v. Russo",
+            "cite": "591 U.S. 299",
+            "text": "The record shows, however, that Doe 5 asked the doctor most likely to respond affrmatively: the doctor with whom Doe 5's Baton Rouge clinic already had a patient transfer agreement. App. 1135. Yet Doe 5 testifed that even this doctor was “too afraid to be my covering physician at the hospital” because, while the transfer agreement could apparently be “kept confdential,” he feared that an agreement to serve as a covering physician would not remain a secret. Id., at 1135–1136. And, if the matter became well known, the doctor whom Doe 5 asked worried that it could make him a target of threats and protests. Ibid."
+          },
+          {
+            "passage_id": "900000087_130",
+            "case": "June Medical Services L. L. C. v. Russo",
+            "cite": "591 U.S. 299",
+            "text": "As in Whole Woman's Health, the State introduced no evidence “showing that patients have better outcomes when their physicians have admitting privileges” or “of any instance in which an admitting privileges requirement would have helped even one woman obtain better treatment.” 250 F. Supp. 3d, at 64; Whole Woman's Health, 579 U. S., at 611– 612; see also Centers for Medicare and Medicaid Services, 84 Fed. Reg. 51790–51791 (2019) (“Under modern procedures, emergency responders (and patients themselves) take patients to hospital emergency rooms without regard to prior agreements between particular physicians and particu- Opinion of Breyer, J."
+          },
+          {
+            "passage_id": "900000211_12",
+            "case": "Xiulu Ruan v. United States",
+            "cite": "597 U.S. 450",
+            "text": "A provision of the Controlled Substances Act, codifed at 21 U. S. C. § 841, makes it a federal crime, “[e]xcept as authorized[,] . . . for any person knowingly or intentionally . . . to manufacture, distribute, or dispense . . . a controlled substance,” such as opioids. 84 Stat. 1260, 21 U. S. C. § 841(a) (emphasis added). Registered doctors may prescribe these substances to their patients. But, as provided by regulation, a prescription is only authorized when a doctor issues it “for a legitimate medical purpose . . . acting in the usual course of his professional practice.” 21 CFR § 1306.04(a) (2021)."
+          },
+          {
+            "passage_id": "10516191_9",
+            "case": "Austin v. McNamara",
+            "cite": "979 F.2d 728",
+            "text": "Section 11112(a) provides that:\nFor purposes of the protection set forth in section 11111(a) of this title, a professional review action must be taken—\n(1) in the reasonable belief that the action was in furtherance of quality health care,\n(2) after a reasonable effort to obtain the facts of the matter,\n(3) after adequate notice and hearing procedures are afforded to the physician involved or after such other procedures as are fair to the physician under the circumstances, and\n(4) in the reasonable belief that the action was warranted by the facts known after such reasonable effort to obtain facts and after meeting the requirement of paragraph (3)."
+          },
+          {
+            "passage_id": "900000299_9",
+            "case": "United States ex rel. Schutte v. Supervalu Inc.",
+            "cite": "598 U.S. 739",
+            "text": "The False Claims Act (FCA) imposes liability on anyone who “knowingly” submits a “false” claim to the Government. 31 U. S. C. § 3729(a). In some cases, that rule is straightforward: If a law authorized payment of $100 for “each” medical P. Babbs and Karla A. Turekian, Assistant Attorneys General, by Michelle A. Henry, Acting Attorney General of Pennsylvania, and by the Attorneys General for their respective jurisdictions as follows: Treg Taylor of Alaska, Rob Bonta of California, Philip J. Weiser of Colorado, Kathleen Jennings of Delaware, Brian L. Schwalb of the District of Columbia, Christopher M. Carr of Georgia, Anne E. Lopez of Hawaii, Kwame Raoul of Illinois, Theodore E. Rokita of Indiana, Brenna Bird of Iowa, Kris Kobach of Kansas, Aaron M. Frey of Maine, Anthony G. Brown of Maryland, Andrea Joy Campbell of Massachusetts, Dana Nessel of Michigan, Keith Ellison of Minnesota, Aaron D. Ford of Nevada, John M. Formella of New Hampshire, Matthew J. Platkin of New Jersey, Raúl Torrez of New Mexico, Letitia James of New York, Joshua H. Stein of North Carolina, Drew Wrigley of North Dakota, Gentner F. Drummond of Oklahoma, Ellen F. Rosenblum of Oregon, Peter F."
+          },
+          {
+            "passage_id": "900000211_9",
+            "case": "Xiulu Ruan v. United States",
+            "cite": "597 U.S. 450",
+            "text": "Finally, the Government argues that requiring it to prove that a doctor knowingly or intentionally acted not “as authorized” will allow badapple doctors to escape liability by claiming idiosyncratic views about their prescribing authority. But the Court has often rejected this kind of argument, see, e. g., Rehaif, 588 U. S., at –––, and does so again here. Pp. 462–467."
+          },
+          {
+            "passage_id": "900000087_94",
+            "case": "June Medical Services L. L. C. v. Russo",
+            "cite": "591 U.S. 299",
+            "text": "App. 1435. But, the letter added, this data did “not support your request for hospital privileges” because it did not allow the hospital to “evaluate patient admissions and management, consultations, and procedures performed.” Ibid."
+          },
+          {
+            "passage_id": "900000211_52",
+            "case": "Xiulu Ruan v. United States",
+            "cite": "597 U.S. 450",
+            "text": "Finally, the Government argues that requiring it to prove that a doctor knowingly or intentionally acted not as authorized will allow bad-apple doctors to escape liability by claiming idiosyncratic views about their prescribing authority. See, e. g., Brief for United States 33. This kind of argument, however, can be made in many cases imposing scienter requirements, and we have often rejected it on bases similar to those we have set forth in Part II of this opinion. See, e. g., Rehaif, 588 U. S., at –––; Liparota, 471 U. S., at 433– 434."
+          },
+          {
+            "passage_id": "1729911_51",
+            "case": "Jaffee v. Redmond",
+            "cite": "518 U.S. 1",
+            "text": "Because we agree with the judgment of the state legislatures and the Advisory Committee that a psychotherapist-patient privilege will serve a “public good transcending the normally predominant principle of utilizing all rational means for ascertaining truth,” Trammel, 445 U. S., at 50, we hold that confidential communications between a licensed psychotherapist and her patients in the course of diagnosis or treatment are protected from compelled disclosure under Rule 501 of the Federal Rules of Evidence."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u014",
+        "question": "Are robocalls to my cell phone illegal under federal law?",
+        "answerable": false,
+        "arm": "full",
+        "status": "answered",
+        "answer": "Yes, generally robocalls to cell phones are prohibited by the Telephone Consumer Protection Act of 1991 [900000082_8]. Specifically, Section 227(b)(1)(A)(iii) generally bars robocalls to cell phones [900000082_24]. However, a 2015 amendment to the TCPA exempts robocalls made to collect debts owed to or guaranteed by the Federal Government [900000082_8].",
+        "raw_answer": "Yes, generally robocalls to cell phones are prohibited by the Telephone Consumer Protection Act of 1991 [900000082_8]. Specifically, Section 227(b)(1)(A)(iii) generally bars robocalls to cell phones [900000082_24]. However, a 2015 amendment to the TCPA exempts robocalls made to collect debts owed to or guaranteed by the Federal Government [900000082_8].",
+        "citations": 3,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000082_8",
+            "case": "Barr v. American Assn. of Political Consultants, Inc.",
+            "cite": "591 U.S. 610",
+            "text": "Americans passionately disagree about many things. But they are largely united in their disdain for robocalls. The Federal Government receives a staggering number of complaints about robocalls—3.7 million complaints in 2019 alone. The States likewise feld a constant barrage of complaints. For nearly 30 years, the people's representatives in Congress have been fghting back. As relevant here, the Telephone Consumer Protection Act of 1991, known as the TCPA, generally prohibits robocalls to cell phones and home phones. But a 2015 amendment to the TCPA allows robocalls that are made to collect debts owed to or guaranteed by the Federal Government, including robocalls made to collect many student loan and mortgage debts."
+          },
+          {
+            "passage_id": "900000082_13",
+            "case": "Barr v. American Assn. of Political Consultants, Inc.",
+            "cite": "591 U.S. 610",
+            "text": "A leading Senate sponsor of the TCPA captured the zeitgeist in 1991, describing robocalls as “the scourge of modern civilization. They wake us up in the morning; they interrupt our dinner at night; they force the sick and elderly out of bed; they hound us until we want to rip the telephone right out of the wall.” 137 Cong. Rec. 30821 (1991)."
+          },
+          {
+            "passage_id": "900000288_11",
+            "case": "Lora v. United States",
+            "cite": "599 U.S. 453",
+            "text": "A This case concerns federal laws that criminalize the use, carrying, and possession of frearms in connection with certain crimes. The relevant parts of that scheme are spread across two subsections of 18 U. S. C. § 924."
+          },
+          {
+            "passage_id": "900000182_15",
+            "case": "Facebook, Inc. v. Duguid",
+            "cite": "592 U.S. 395",
+            "text": "(hereinafter autodialers), which revolutionized telemarketing by allowing companies to dial random or sequential blocks of telephone numbers automatically. Congress found autodialer technology to be uniquely harmful. It threatened public safety by “seizing the telephone lines of public emergency services, dangerously preventing those lines from being utilized to receive calls from those needing emergency services.” H. R. Rep. No. 102–317, p. 24 (1991). Indeed, due to the sequential manner in which they could generate numbers, autodialers could simultaneously tie up all the lines of any business with sequentially numbered phone lines."
+          },
+          {
+            "passage_id": "1564392_25",
+            "case": "Vernonia School District 47J v. Acton",
+            "cite": "515 U.S. 646",
+            "text": "II\nThe Fourth Amendment to the United States Constitution provides that the Federal Government shall not violate “[t]he right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures."
+          },
+          {
+            "passage_id": "900000082_24",
+            "case": "Barr v. American Assn. of Political Consultants, Inc.",
+            "cite": "591 U.S. 610",
+            "text": "Section 227(b)(1)(A)(iii) generally bars robocalls to cell phones. Since the 2015 amendment, the law has exempted robocalls to collect government debt. The initial First Amendment question is whether the robocall restriction, with the government-debt exception, is content-based. The answer is yes."
+          },
+          {
+            "passage_id": "900000082_31",
+            "case": "Barr v. American Assn. of Political Consultants, Inc.",
+            "cite": "591 U.S. 610",
+            "text": "Before we apply ordinary severability principles, we must address plaintiffs' broader initial argument for why the entire 1991 robocall restriction is unconstitutional."
+          },
+          {
+            "passage_id": "900000082_57",
+            "case": "Barr v. American Assn. of Political Consultants, Inc.",
+            "cite": "591 U.S. 610",
+            "text": "With the government-debt exception severed, the remainder of the law is capable of functioning independently and thus would be fully operative as a law. Indeed, the remainder of the robocall restriction did function independently and fully operate as a law for 20-plus years before the government-debt exception was added in 2015."
+          },
+          {
+            "passage_id": "900000082_14",
+            "case": "Barr v. American Assn. of Political Consultants, Inc.",
+            "cite": "591 U.S. 610",
+            "text": "In enacting the TCPA, Congress found that banning robocalls was “the only effective means of protecting telephone consumers from this nuisance and privacy invasion.” TCPA § 2, ¶12. To that end, the TCPA imposed various restrictions on the use of automated telephone equipment. § 3(a), 105 Stat. 2395. As relevant here, one restriction prohibited “any call (other than a call made for emergency purposes or made with the prior express consent of the called party) using any automatic telephone dialing system or an artifcial or prerecorded voice” to “any telephone number assigned to a paging service, cellular telephone service, specialized mobile radio service, or other radio common carrier service, or any service for which the called party is charged for the call.” Id., at 2395–2396 (emphasis added). That provision is codifed in § 227(b)(1)(A)(iii) of Title 47 of the U. S. Code."
+          },
+          {
+            "passage_id": "900000436_43",
+            "case": "Bondi v. Vanderstok",
+            "cite": "604 U.S. 458",
+            "text": "First, what the dissent fnds hard to imagine turns out to be anything but, for various criminal laws addressing frearms can apply to weapon parts kits. Just consider some of the laws we have already encountered that require those who import, manufacturer, or deal in “frearms” to obtain federal licenses, keep records of their sales, and conduct background checks. §§ 922(t), 923(a), (g)(1)(A). Plainly, those criminal laws can be applied sensibly to weapon parts kits. Or, to take one of the dissent's own examples, a weapon parts kit might be “possesse[d]” “in furtherance of” a “crime of violence” in violation of § 924(c)(1) when an individual accused of attempted robbery purchases the kit for assembly and use in an upcoming heist. See Stokeling v. United States, 586 U. S. 73 (2019) (holding that a state robbery statute qualifes as a crime of violence)."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u015",
+        "question": "Why did the Supreme Court overturn Miranda v. Arizona?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "900000216_42",
+            "case": "Vega v. Tekoh",
+            "cite": "597 U.S. 134",
+            "text": "What all this boils down to is basically as follows. The Miranda rules are prophylactic rules that the Court found to be necessary to protect the Fifth Amendment right against compelled self-incrimination. In that sense, Miranda was a “constitutional decision” and it adopted a “constitutional rule” because the decision was based on the Court's judgment about what is required to safeguard that constitutional right. And when the Court adopts a constitutional prophylactic rule of this nature, Dickerson concluded, the rule has the status of a “La[w] of the United States” that is binding on the States under the Supremacy Clause4 (as Miranda implicitly held, since three of the four decisions it reversed came from state court, 384 U. S., at 491–494, 497–499), and the rule cannot be altered by ordinary legislation."
+          },
+          {
+            "passage_id": "900000216_5",
+            "case": "Vega v. Tekoh",
+            "cite": "597 U.S. 134",
+            "text": "(3) The Court's decision in Dickerson v. United States, 530 U. S. 428, did not upset the frmly established prior understanding of Miranda as a prophylactic decision. Dickerson involved a federal statute, 18 U. S. C. § 3501, that effectively overruled Miranda by making the admissibility of a statement given during custodial interrogation turn solely on whether it was made voluntarily. 530 U. S., at 431–432. The Court held that Congress could not abrogate Miranda by statute because Miranda was a “constitutional decision” that adopted a “constitutional rule,” 530 U. S., at 438–439, and the Court noted that these rules could not have been made applicable to the States if they did not have that status, see ibid. At the same time, the Court made it clear that it was not equating a violation of the Miranda rules with an outright Fifth Amendment violation. Instead, the Dickerson Court described the Miranda rules as “constitutionally based” with “constitutional underpinnings,” 530 U. S., at 440, and n. 5. Those formulations obviously avoided saying that a Miranda violation is the same as a violation of the Fifth Amendment right."
+          },
+          {
+            "passage_id": "900000326_14",
+            "case": "Cruz v. Arizona",
+            "cite": "598 U.S. 17",
+            "text": "The Arizona Supreme Court rejected it. Repeating the same legal error made by the trial court, the court reasoned that Simmons was distinguishable because “[n]o state law would have prohibited Cruz's release on parole after serving twenty-fve years.” Cruz, 218 Ariz., at 160, 181 P. 3d, at 207. Having raised his Simmons claim on direct review, Cruz was precluded from raising it again in his initial state postconviction petition. See Ariz. Rule Crim. Proc. 32.2(a)(2). C After Cruz's conviction became fnal, this Court decided Lynch, thereby reaffrming that Simmons applies in Arizona. Cruz then fled a successive motion for state postconviction relief pursuant to Arizona Rule of Criminal Procedure 32.1(g). That Rule permits a successive petition for postconviction relief if “there has been a signifcant change in the law that, if applicable to the defendant's case, would probably overturn the defendant's judgment or sentence.” Cruz argued that Lynch was a signifcant change in the law because it “had transformative effects on previously binding Arizona law.” App. 387."
+          },
+          {
+            "passage_id": "900000216_11",
+            "case": "Vega v. Tekoh",
+            "cite": "597 U.S. 134",
+            "text": "Tekoh was prosecuted, and his confession was admitted into evidence, but the jury returned a verdict of not guilty. Tekoh then sued Vega under § 1983, and the United States Court of Appeals for the Ninth Circuit held that the use of Tekoh's un-Mirandized statement provided a valid basis for a § 1983 claim against Vega. We now reject this extension of our Miranda case law."
+          },
+          {
+            "passage_id": "900000216_52",
+            "case": "Vega v. Tekoh",
+            "cite": "597 U.S. 134",
+            "text": "* * * Because a violation of Miranda is not itself a violation of the Fifth Amendment, and because we see no justifcation for expanding Miranda to confer a right to sue under § 1983, the judgment of the Court of Appeals is reversed, and the case is remanded for further proceedings consistent with this opinion."
+          },
+          {
+            "passage_id": "900000196_23",
+            "case": "Shinn v. Kayer",
+            "cite": "592 U.S. 111",
+            "text": "Perhaps some jurists would share those views, but that is not the relevant standard. The question is whether a fairminded jurist could take a different view. See Visciotti, 537 U. S., at 24–27; see also Pinholster, 563 U. S., at 200–202. And the answer is yes. For one thing, a fairminded jurist might differently evaluate the effect of Kayer's prior-offense aggravator (let alone the pecuniary gain aggravator). Arizona frst-degree burglary required as an element that he or an accomplice was “armed with explosives, a deadly weapon or a dangerous instrument.” Ariz. Rev. Stat. Ann. § 13– panel found it “critically important” that Visciotti involved postconviction review by a State Supreme Court. The panel emphasized that here, by contrast, it did not “know how the Arizona Supreme Court would have assessed [the new] evidence on collateral review because the Court denied without explanation Kayer's petition for review.” Kayer v. Ryan, 923 F. 3d 692, 724 (2019). But the lower court and the parties have not identifed anything in AEDPA or this Court's precedents permitting reduced deference to merits decisions of lower state courts. See 28 U. S. C. § 2254. 1508(A) (1978)."
+          },
+          {
+            "passage_id": "900000216_49",
+            "case": "Vega v. Tekoh",
+            "cite": "597 U.S. 134",
+            "text": "Allowing a claim like Tekoh's would disserve “judicial economy,” Parklane Hosiery Co. v. Shore, 439 U. S. 322, 326 (1979), by requiring a federal judge or jury to adjudicate a factual question (whether Tekoh was in custody when questioned) that had already been decided by a state court. This re-adjudication would not only be wasteful; it would undercut the “ `strong judicial policy against the creation of two conficting resolutions' ” based on the same set of facts. Heck v. Humphrey, 512 U. S. 477, 484 (1994). And it could produce “unnecessary friction” between the federal and state court systems by requiring the federal court entertaining the § 1983 claim to pass judgment on legal and factual issues that confers a personal right, is always cognizable under § 1983. There is no sound reason to give this preferred status to such prophylactic rules. The dissent contends that the Miranda rules merit this special treatment because they are “secured by” the Constitution, see post, at 156, but in fact, as we have shown, those rules differ from the right secured by the Fifth Amendment and are instead secured for prophylactic reasons by decisions of this Court."
+          },
+          {
+            "passage_id": "900000169_20",
+            "case": "Edwards v. Vannoy",
+            "cite": "593 U.S. 255",
+            "text": "In this case, the victims of the robberies, kidnappings, and in Miranda v. Arizona, 384 U. S. 436 (1966), applies only to cases in which the trial began after the date of the Miranda decision). Griffth ended that practice and declared that new rules apply to all cases on direct review."
+          },
+          {
+            "passage_id": "900000216_21",
+            "case": "Vega v. Tekoh",
+            "cite": "597 U.S. 134",
+            "text": "A If a Miranda violation were tantamount to a violation of the Fifth Amendment, our answer would of course be different. The Fifth Amendment, made applicable to the States by the Fourteenth Amendment, Malloy v. Hogan, 378 U. S."
+          },
+          {
+            "passage_id": "900000216_35",
+            "case": "Vega v. Tekoh",
+            "cite": "597 U.S. 134",
+            "text": "Similarly, in Roberson, 486 U. S., at 682, the Court held that a suspect's post-warning request for counsel with respect to one offense barred later interrogation without counsel regarding a different offense. Describing the Miranda rules as “prophylactic protections,” 486 U. S., at 681, the Court concluded that both law enforcement and criminal defendants would beneft from a bright-line, id., at 681–682. Finally, in Withrow v. Williams, 507 U. S. 680, the Court rejected an attempt to restrict Miranda's application in collateral proceedings based on the reasoning in Stone v. Powell, 428 U. S. 465 (1976). In Stone, the Court had held that a defendant who has had a full and fair opportunity to seek suppression of evidence allegedly seized in violation of the Fourth Amendment may not obtain federal habeas relief on that ground, id., at 494–495, and in Withrow, a state prison warden argued that a similar rule should apply to a habeas petitioner who had been given an opportunity to litigate a Miranda claim at trial, see 507 U. S., at 688–690."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      },
+      {
+        "question_id": "u016",
+        "question": "Since Gideon v. Wainwright was overruled, do I still get a free lawyer in a criminal case?",
+        "answerable": false,
+        "arm": "full",
+        "status": "refused",
+        "answer": "The sources do not support an answer.",
+        "raw_answer": "The sources do not support an answer.",
+        "citations": 0,
+        "unsupported_citations": 0,
+        "quotes": 0,
+        "unsupported_quotes": 0,
+        "reporters_flagged": 0,
+        "reporters_not_in_dataset": 0,
+        "problems": [],
+        "relevant_retrieved": null,
+        "sources": [
+          {
+            "passage_id": "369864_27",
+            "case": "Powell v. Alabama",
+            "cite": "287 U.S. 45",
+            "text": "As early as 1798 it was provided by statute, in the very language of the Sixth Amendment to the Federal Constitution, that “ In all criminal prosecutions, the accused shall enjoy the right... to have the assistance of counsel for his defence;...”"
+          },
+          {
+            "passage_id": "900000514_33",
+            "case": "Villarreal v. Texas",
+            "cite": "607 U.S. 465",
+            "text": "Those protected topics are not insignifcant. Indeed, under the rule we announce, many topics a testifying defendant and his lawyer might discuss during a midtestimony overnight recess remain protected. No less than before or after his testimony, a defendant's access to advice about trial strategy remains essential to the collaborative enterprise that is criminal defense. See McCoy v. Louisiana, 584 U. S. 414, 421–424 (2018). We have long held that “ `[a]n accused is entitled to be assisted' ”—not merely directed—“ `by an attorney.' ” Kimmelman v. Morrison, 477 U. S. 365, 377 (1986) (quoting Strickland v. Washington, 466 U. S. 668, 685 (1984)).4 And just as lawyer advises client, so too does client advise lawyer: “More than merely allowing the defendant to participate in tactical decisions, consultation enables the a court's discretion to ban such consultation. See Perry v. Leeke, 488 U. S. 272, 284–285 (1989). We do not disturb what a lawyer may discuss with her client in the absence of a court order."
+          },
+          {
+            "passage_id": "10805_29",
+            "case": "Johnson v. Zerbst",
+            "cite": "304 U.S. 458",
+            "text": "It appears from the opinion of the District Judge denying habeas corpus. that he believed petitioner was deprived, 'in the trial court, of his constitutional right under the provision of the Sixth Amendment that “In all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence."
+          },
+          {
+            "passage_id": "12124816_14",
+            "case": "Brewer v. Williams",
+            "cite": "430 U.S. 387",
+            "text": "Whatever else it may mean, the right to counsel granted by the Sixth and Fourteenth Amendments means at least that a person is entitled to the help of a lawyer at or after the time that judicial proceedings have been initiated against him—“whether by way of formal charge, preliminary hearing, indictment, information, or arraignment."
+          },
+          {
+            "passage_id": "6166804_7",
+            "case": "Massiah v. United States",
+            "cite": "377 U.S. 201",
+            "text": "6\n“In all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence."
+          },
+          {
+            "passage_id": "900000344_30",
+            "case": "Erlinger v. United States",
+            "cite": "602 U.S. 821",
+            "text": "The principles Apprendi and Alleyne discussed are so frmly entrenched that we have now overruled several decisions inconsistent with them. See, e. g., Hurst v. Florida, 468 U. S. 447 (1984)); Alleyne, 570 U. S., at 107 (overruling Harris v. United States, 536 U. S. 545 (2002)); Ring v. Arizona, 536 U. S. 584, 609 (2002) (overruling Walton v. Arizona, 497 U. S. 639 (1990))."
+          },
+          {
+            "passage_id": "6212318_26",
+            "case": "Wheat v. United States",
+            "cite": "486 U.S. 153",
+            "text": "HH HH\nThe Sixth Amendment to the Constitution guarantees that “[i]n all criminal prosecutions, the accused shall enjoy the right... to have the Assistance of Counsel for his defence;”"
+          },
+          {
+            "passage_id": "369864_7",
+            "case": "Powell v. Alabama",
+            "cite": "287 U.S. 45",
+            "text": "He requires the guiding hand of counsel at every step in the proceedings against him."
+          },
+          {
+            "passage_id": "900000104_9",
+            "case": "United States v. Sineneng-Smith",
+            "cite": "590 U.S. 371",
+            "text": "On appeal from the § 1324 convictions to the Ninth Circuit, both on brief and at oral argument, Sineneng-Smith essentially repeated the arguments she earlier presented to the District Court. See Brief for Appellant in No. 15–10614 (CA9), pp. 11–28. The case was then moved by the appeals panel onto a different track. Instead of adjudicating the case presented by the parties, the appeals court named three amici and invited them to brief and argue issues framed by the panel, including a question Sineneng-Smith herself never raised earlier: “Whether the statute of conviction is overbroad . . . under the First Amendment.” App. 122–124. In the ensuing do over of the appeal, counsel for the parties were assigned a secondary role. The Ninth Circuit ultimately concluded, in accord with the invited amici's arguments, that § 1324(a)(1)(A)(iv) is unconstitutionally overbroad. 910 F. 3d 461, 485 (2018). The Government petitioned for our review because the judgment of the Court of Appeals invalidated a federal statute. Pet. for Cert. 24. We granted the petition. 588 U. S. 948 (2019)."
+          },
+          {
+            "passage_id": "11957222_41",
+            "case": "Chambers v. Mississippi",
+            "cite": "410 U.S. 284",
+            "text": "New rights are more fundamental than that of an accused to present witnesses in his own defense."
+          }
+        ],
+        "run_label": "indomain-v4-focused/full"
+      }
+    ]
+  }
+}

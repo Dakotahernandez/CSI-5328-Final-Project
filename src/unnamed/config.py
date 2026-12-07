@@ -82,6 +82,14 @@ class RetrievalConfig(_Base):
     stopwords: list[str] = Field(default_factory=list)
     # None: the trained retriever if it exists, otherwise embedding.model.
     dense_model: str | None = None
+    # Relevance gate (2026-12-01): a cross-encoder reads the question and each retrieved
+    # passage together; passages scoring below rerank_min_score (0-1) are dropped, and
+    # a question left with none is refused. None turns the gate off.
+    rerank_model: str | None = None
+    rerank_min_score: float = Field(0.5, ge=0.0, le=1.0)
+    # Keep at most this many passages after reranking (None keeps every passage that
+    # passes). With a larger top_k this retrieves more candidates, then keeps the best.
+    rerank_keep: int | None = Field(None, gt=0)
 
 
 class GenerationConfig(_Base):
@@ -101,9 +109,12 @@ class GenerationConfig(_Base):
     top_p: float = Field(0.9, gt=0.0, le=1.0)
     # bitsandbytes is CUDA-only; `doctor` rejects this on non-CUDA devices.
     quantize_4bit: bool = False
-    # Which answering prompt to use (src/unnamed/rag/prompts.py). Training always uses
-    # "default", so the trained adapters see the prompt they were trained on.
-    prompt: Literal["default", "focused"] = "default"
+    # Which answering prompt to use (src/unnamed/rag/prompts.py). Adapters v1 to v4 were
+    # trained on "default"; train.generator.prompt sets the training prompt.
+    prompt: Literal["default", "focused", "focused2"] = "default"
+    # Self-check (2026-12-01): the model rereads its answer against the question and the
+    # passages it cites, and keeps only what directly answers the question.
+    verify: bool = False
 
 
 class CitationMarkerConfig(_Base):
@@ -205,6 +216,9 @@ class GeneratorTrainConfig(_Base):
     context_chars: int = Field(1500, gt=0)
     max_examples: int | None = None
     refusal: str = "The sources do not support an answer."
+    # The answering prompt the training examples use (src/unnamed/rag/prompts.py). v1 to v4
+    # used "default"; answer with the same prompt the adapter was trained on.
+    prompt: Literal["default", "focused", "focused2"] = "default"
     max_length: int = Field(2560, gt=0)
     # attention: the text model's attention projections (v1 to v4, round 1 students).
     # all: every linear layer of the text model, attention and MLP.

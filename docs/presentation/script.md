@@ -1,31 +1,32 @@
 # Grounded Legal QA: presentation script
 
-CSI 5328 final presentation. 11 slides, 15-minute slot.
-Target: about 11 minutes spoken, which leaves about 4 minutes for questions.
+CSI 5328 final presentation. 12 slides, 15-minute slot.
+Target: about 13:25 spoken, which leaves about 1.5 minutes for questions.
 
-**Split:** Dakota does slides 1–6 (about 5:50). Josh does slides 7–11 (about 5:10).
+**Split:** Dakota does slides 1–6 (about 6:25). Josh does slides 7–12 (about 7:00).
 
 **How to read this:**
 - Plain text is what you say, word for word.
 - *(Italics in parentheses)* are stage directions: where to point, when to click.
-- **Judged numbers:** every correctness number is from answers we judged by hand, and the script always says how many. We judged 25; that is too few to compare systems, so the script never ranks them on correctness.
+- **Database:** every answer number is from the 2026 database (35,338 passages: LePaRD through 2016 plus Supreme Court opinions Nov 2018–Nov 2026, with the overruled-case check). Retrieval Recall@10 is LePaRD's own benchmark.
+- **Graded numbers:** Dakota graded all 162 shown answers (81 per model) by hand. The script never ranks base Gemma against v4 on correctness.
 - Times on each slide are a target. The running total is in the heading.
 
 ---
 
 ## DAKOTA
 
-### Slide 1 · Title · 0:30 (running 0:30)
+### Slide 1 · Title · 0:35 (running 0:35)
 
 Hi everyone. I'm Dakota, and this is Josh. Our project is grounded legal question answering.
 
 Here's the short version. We built a system that answers legal questions from real court opinions, and tries very hard not to make anything up. It has three parts: a retriever trained to find the passage a judge would cite, a Gemma 4 model that answers only from those passages or refuses, and plain code that rejects any answer whose citations or quotes weren't in what was retrieved.
 
-We'll cover what worked, what didn't, and one failure the checks can't see.
+The lesson we keep coming back to is in the subtitle: a real source isn't always a right answer. We'll cover what worked, what didn't, and where the checks fall short.
 
 *(Click.)*
 
-### Slide 2 · The problem: invented citations · 1:05 (running 1:35)
+### Slide 2 · The problem: invented citations · 1:05 (running 1:40)
 
 So why does this matter? Language models write legal citations that look real and aren't.
 
@@ -35,41 +36,39 @@ So why does this matter? Language models write legal citations that look real an
 
 *(Right card.)* We reproduced it ourselves. With no sources, base Gemma 4 wrote 38 reporter citations, and at least 7 pointed to the wrong page or to no case at all. We looked each of those up by hand.
 
-The standard fixes are RAG, which finds sources before answering, and RAFT, which trains the model to answer from documents it's given. We use both. But *(point to the bottom line)* neither one checks that a real, retrieved source actually says what the answer claims. That gap is where most of our findings end up.
+*(Point to the bottom line.)* So our approach is simple: never take the model's word for it. It answers only from passages we found the way judges actually cite, and code checks every citation, case name and quote against those passages before anyone sees the answer. The rest of the talk is how well that works, and where it still falls short.
 
 *(Click.)*
 
-### Slide 3 · The system: find, answer, check · 1:05 (running 2:40)
+### Slide 3 · The system: find, answer, check · 1:05 (running 2:45)
 
 Here's the system, left to right.
 
-Step one: find. A retriever pulls the ten passages closest to the question, out of ten thousand from real opinions. We trained it on LePaRD, a dataset of passages judges actually quoted, so it learns what a judge would cite.
+Step one: find. A retriever pulls the ten passages closest to the question, out of about thirty-five thousand from real opinions, now including Supreme Court opinions through 2026. We trained it on LePaRD, a dataset of passages judges actually quoted, so it learns what a judge would cite.
 
 Step two: answer. Gemma 4 writes an answer using only those passages, citing each one by its id, or it refuses. We fine-tuned it with LoRA, following the RAFT recipe.
 
-Step three: check. Plain code makes sure every citation, case name and quote appears in the retrieved text. Then a small trained classifier scores whether each sentence says what its passage says. If an answer fails, the user never sees it.
+Step three: check. Plain code makes sure every citation, case name and quote appears in the retrieved text, and blocks any answer that rests on a case we know was overruled. If an answer fails, the user never sees it.
 
-*(Point to the dark box.)* Three things here are new: a retriever trained on judges' own citations, an answer model trained on its own grounded answers instead of court text, and a trained check for a real source cited for the wrong claim.
+*(Point to the dark box.)* Three things here are new: a retriever trained on judges' own citations, an answer model trained on its own grounded answers instead of court text, and checks that also block answers resting on an overruled case.
 
 *(Click.)*
 
-### Slide 4 · Data and test questions · 0:55 (running 3:35)
+### Slide 4 · Data and test questions · 1:20 (running 4:05)
 
 The data. *(Point to the left column.)*
 
-Our database is the ten thousand most-cited passages in LePaRD, from about five thousand cases, mostly Supreme Court. The newest is from 2016. Remember that date, it matters later.
+Our database has 35,338 passages. Ten thousand are the most-cited passages in LePaRD, from about five thousand cases, mostly Supreme Court, and they end in 2016. That cutoff turned out to be a real problem, as you'll see, so we added 25,338 passages from 529 Supreme Court opinions, from November 2018 through November 2026.
 
-The two million places where a later judge quoted one of those passages are the retriever's training pairs.
+The two million places where a later judge quoted a LePaRD passage are the retriever's training pairs.
 
-To test the answers, we wrote 57 plain-language questions: 43 the database can answer, 14 it can't. We split them once into dev and test, and we only picked models using dev.
+To test the answers, we wrote 57 plain-language questions, split once into dev and test, and we only picked models using dev. Then we drafted 64 more, each from a randomly chosen passage, so the answer key doesn't depend on what our retriever finds.
 
-This week we also drafted 64 more questions, 50 answerable and 14 not, each from a randomly chosen passage, so the answer key doesn't depend on what our retriever finds. We've run the systems on them, but haven't judged those answers yet.
-
-*(Point to the right box.)* Our original unanswerable questions turned out to be easy to decline, so we added three harder refusal tests: unrelated sources, a near miss where the answering cases are removed, and federal questions the database just can't answer.
+*(Point to the chart on the right.)* Our original unanswerable questions turned out to be easy to decline, so we added harder tests. With unrelated sources, both models refused all 34 questions. But in the near miss, where the answering cases are removed and the sources stay on topic, base Gemma still answered 23 of 26. And there are 16 questions about law decided after 2016. Josh will show you what happened with those.
 
 *(Click.)*
 
-### Slide 5 · Retrieval results · 1:15 (running 4:50)
+### Slide 5 · Retrieval results · 1:15 (running 5:20)
 
 This is the clearest result of the project.
 
@@ -83,17 +82,17 @@ The measure is Recall at 10: how often the passage the judge actually cited show
 
 *(Click.)*
 
-### Slide 6 · The source checks · 1:00 (running 5:50)
+### Slide 6 · The source checks · 1:05 (running 6:25)
 
 Now the checks. These are plain code. No model involved.
 
-*(Point to the bullets.)* An answer is only shown if it cites at least one retrieved passage, and every reporter citation, every case name and every quotation in it can be found in the retrieved text. Not somewhere in the full opinion. In the text the model actually saw.
+*(Point to the list.)* An answer is only shown if it cites at least one retrieved passage, and every reporter citation, every case name and every quotation in it can be found in the retrieved text. Not somewhere in the full opinion. In the text the model actually saw. The fifth rule is new: nothing it cites can come from a case on our list of 293 overruled decisions. Josh will show you why we needed it.
 
-*(Point to the table.)* We stress-tested them on three thousand sets of real passages, planting fakes. They caught every invented citation, every invented case name and every altered quote, and nearly every real case that wasn't retrieved. They wrongly rejected only 8 of three thousand genuine passages.
+*(Point to the table.)* We stress-tested the checks on three thousand sets of real passages, planting fakes. They caught every invented citation, every invented case name and every altered quote, and nearly every real case that wasn't retrieved. They wrongly rejected only 8 of three thousand genuine passages.
 
-And in our real answer tests, once Gemma had sources, it cited nothing outside them. Zero out of about 830 citations. So the checks work as a guarantee, more than as a measured improvement.
+And in our real answer tests, once Gemma had sources, it cited nothing outside them. So the checks work as a guarantee, more than as a measured improvement.
 
-But a citation being real doesn't mean the answer is right. Josh is going to show you what happened when we actually judged the answers.
+But a citation being real doesn't mean the answer is right. Josh is going to show you what happened when we graded the answers.
 
 *(Hand off to Josh. Click.)*
 
@@ -101,67 +100,83 @@ But a citation being real doesn't mean the answer is right. Josh is going to sho
 
 ## JOSH
 
-### Slide 7 · Judged answers: were they right? · 1:20 (running 7:10)
+### Slide 7 · Graded answers: were they right? · 2:00 (running 8:25)
 
 Thanks, Dakota.
 
-Passing the checks tells you the sources are real. It doesn't tell you the answer is right. So we judged answers by hand.
+Passing the checks tells you the sources are real. It doesn't tell you the answer is right. So we graded the answers by hand.
 
-We drew a random sample from the answers behind our test results, hid which system wrote each one, and judged 25 of them. The rule is strict: an answer counts as correct only if every claim in it is supported by a source it cites.
+We ran base Gemma and our fine-tuned version four on the 2026 database, over the 34 test questions, the 64 new ones and the 16 newer-law questions. Each model showed 81 answers, and Dakota graded every one against the passages it cites. The rule is strict: an answer is correct only if every claim in it is supported by a source it cites.
 
-*(Point to the left card.)* Of the 20 answers that cited retrieved passages, 19 were correct. The twentieth was partly supported.
+*(Point to the chart.)* Base Gemma had 51 fully correct, 25 partly supported and 5 wrong. Version four had 54, 21 and 6.
 
-*(Point to the right card.)* Of the 5 written with no sources, none was correct. Each made claims no source backed.
+*(Point to the top right card.)* So 37 percent of base Gemma's answers and 33 percent of version four's had a claim the sources didn't fully back. That gap is small enough to be noise at 81 answers each, so we're not claiming version four is better.
 
-*(Point to the right-hand strip.)* So grounding held up when we checked it by hand. But 25 answers over nine setups is one to five each. That's not enough to say which model or retriever is best, so we won't rank them on correctness.
+*(Point to the second card.)* Only 5 and 6 answers out of 81 were outright wrong. Every other miss was partly supported, not invented.
+
+A typical partial answer cites the right case, but never states the holding, or says a bit more than the source does.
+
+*(Point to the bottom chart.)* Could we fix the partial answers? Version four learned from base Gemma's own checked answers, so it mostly copies base Gemma. We also tried a tighter answering prompt. Dakota graded version four's held-out answers both ways: 15 of 50 had a flawed claim with the old prompt, and 13 of 46 with the new one. That's no real difference. Stronger fine-tunes, including one trained from a much larger model, did no better.
 
 *(Click.)*
 
-### Slide 8 · What the checks can't see · 1:10 (running 8:20)
+### Slide 8 · What the checks can't see · 1:30 (running 9:55)
 
 This is the finding we didn't expect.
 
-One question asks whether courts have to defer to a federal agency's reading of an unclear statute. Both models answered with Chevron deference. They cited a real passage, it was really retrieved, and the answer passed every check.
+On our original 2016 database, we asked whether courts have to defer to a federal agency's reading of an unclear statute. Both models answered with Chevron deference. They cited a real passage, it was really retrieved, and the answer passed every check.
 
-*(Pause. Point to the red text.)* But Loper Bright overruled Chevron in 2024. And our database ended in 2016.
+*(Pause. Point to the red text.)* But Loper Bright overruled Chevron in 2024.
 
 So the checks guarantee a source is real and was retrieved. They can't tell you it's still good law.
 
-*(Point to the small line at the bottom.)* So we fixed it. We added 529 Supreme Court opinions from 2018 through 2026, and a list of 293 overruled cases. The system now blocks any answer that rests on one of them, and this Chevron answer is now blocked, with Loper Bright named as the reason. It blocked three other answers too. One of those was too strict: it blocked a case that was only partly overruled.
+*(Point along the timeline.)* So we fixed it in two ways. We added 529 Supreme Court opinions from 2018 through 2026, and a list of 293 overruled cases, with a check that blocks any answer resting on one of them. On the new database, the Chevron answer is blocked for both models, with Loper Bright named as the reason. And questions about newer law now get answers from the newer cases: Dobbs on abortion, Bruen on carrying a gun, Trump v. Anderson on the ballot.
+
+*(Point to the bottom line.)* One limit remains: the list blocks a whole case even when only part of it was overruled. That happened once: it blocked an answer citing Penry for a point that is still good law.
 
 *(Click.)*
 
-### Slide 9 · What it costs to train and to run · 0:40 (running 9:00)
+### Slide 9 · Would a bigger model fix it? · 0:45 (running 10:40)
+
+One question we expected: would a much bigger model fix this? So we swapped Gemma for Llama 3.3 70B, about eighteen times the size, on the same 66 held-out questions. *(Point to the red label.)* These were screened by an AI grader, not graded by hand.
+
+*(Point to the chart.)* With the tighter prompt, it handled 57 of 66, against 53 for Gemma. That's not significant. *(Point to the cards.)* It mostly declined fewer questions, and it made just as many wrong claims, 7 against 6. And it still stated Chevron.
+
+*(Point to the bottom strip.)* With the default prompt, the big model did worse than Gemma, 49. So the prompt mattered more than size.
+
+*(Click.)*
+
+### Slide 10 · What it costs to train and to run · 0:40 (running 11:20)
 
 Quickly, on cost. Everything here is cheap.
 
 *(Point down the table.)* The retriever trained in 24 minutes. Each Gemma version in under 40. LoRA trains just 9.1 million parameters, a 35 megabyte adapter, and every GPU session cost one to three dollars.
 
-At run time, searching ten thousand passages takes 31 milliseconds on a laptop. Writing the answer is the slow part, about 4 seconds. And all the checks together take under a tenth of a second. Verifying an answer adds about 2 percent to the time.
+*(Point to the chart on the right.)* At run time, searching ten thousand passages takes 31 milliseconds on a laptop. On our own Mac, an M5 with 16 gigabytes, a 4-bit Gemma writes about 1,900 tokens a minute. Writing the answer is the slow part, about 4 seconds. And all the checks together take under a tenth of a second. Verifying an answer adds about 2 percent to the time.
 
 *(Click.)*
 
-### Slide 10 · Limitations · 1:00 (running 10:00)
+### Slide 11 · Limitations · 1:00 (running 12:20)
 
 We want to be direct about what these results can't support.
 
-*(Gesture across the cards.)* The test set is 34 questions with one training seed. The answer key was drafted from cases the retrievers found, so it favors them; the 64 new questions drawn from random passages are meant to fix that once their answers are judged. Overruled cases are now flagged from a list, but the list blocks a whole case even when only part of it was overruled, and we're still missing opinions from mid-2016 to 2018. And with all 3.9 million passages, recall falls eightfold.
+*(Gesture across the cards.)* The test sets are small: 34 original and 64 new questions, with one training seed. The original answer key was drafted from cases our retrievers found, which is why we added the 64 questions from random passages. Overruled law is caught only if the case is on our list, and the list works case by case. The database is about 35 thousand passages, and only Supreme Court after 2016. And with all 3.9 million LePaRD passages, recall falls eightfold.
 
-*(Point to the bottom strip.)* The biggest caveat is the judging. We judged only 25 answers by hand, one to five per setup. That's enough to show answers with sources hold up, but not to rank one system against another.
+*(Point to the bottom strip.)* The grading is one grader, 81 answers per model. That's enough to show most misses are partial rather than invented, but not to separate base Gemma from version four.
 
 *(Click.)*
 
-### Slide 11 · Conclusions and next steps · 0:55 (running 10:55)
+### Slide 12 · Conclusions and next steps · 1:05 (running 13:25)
 
 Three takeaways.
 
-*(Point to 1.)* One: retrieval was the clearest win. Training on judges' own citations raised Recall at 10 from 0.26 to 0.45 on five thousand held-out queries.
+*(Point to 1.)* One, the main lesson: passing the checks isn't the same as being right. The checks prove a source is real and retrieved, not that it's still good law. Chevron passed every check on the 2016 database. Newer opinions and a list of overruled cases now block it.
 
-*(Point to 2.)* Two: answers with sources held up when we judged them by hand. 19 of 20 that cited retrieved passages were correct, and none of the 5 written without sources was.
+*(Point to 2.)* Two: retrieval was the clearest win. Training on judges' own citations raised Recall at 10 from 0.26 to 0.45 on five thousand held-out queries.
 
-*(Point to 3.)* Three: passing the checks isn't the same as being right. The checks prove a source is real and was retrieved, not that it's still good law. The Chevron answer passed every check until we added a list of overruled cases.
+*(Point to 3.)* Three: on the 2026 database, about two in three shown answers were fully supported, 51 and 54 out of 81, and only 5 and 6 were outright wrong. Most of the rest were partly supported, and neither a tighter prompt, more fine-tuning, nor a much bigger model clearly fixed that.
 
-Next steps: judge more answers by hand so the systems can be compared, and build a check that reads the question and the passage together.
+Next steps: add lower-court opinions, record overruled law point by point instead of whole cases, and build a check that reads the question and the passage together.
 
 Thank you. We're happy to take questions.
 
@@ -170,8 +185,9 @@ Thank you. We're happy to take questions.
 ## Quick reference: likely questions
 
 - **Why not just use a bigger model?** Bigger models still invent citations. Commercial tools built on retrieval still hallucinate 17 to 33 percent of the time. The checks give a guarantee no model size gives.
-- **How did you judge answers?** By hand, from a random sample, blind to which system wrote each answer, with one strict rule: every claim must be supported by a source the answer cites. We count 25 answers.
-- **Why only 25?** Judging means reading every cited passage, about a minute an answer. We'd rather report 25 we checked properly than a bigger number we didn't.
-- **Which model was best?** We can't say from 25 judged answers. Retrieval is the one comparison we can make, because Recall@10 is measured automatically on 5,000 queries.
-- **Did you try smaller models or more fine-tuning?** Yes, we trained several versions and smaller students, but we haven't judged enough of their answers by hand to report how often they're right.
-- **Does the overruled check catch everything?** Only cases on its list of 293, and it's strict: it blocks a whole case even if only part of it was overruled.
+- **How did you grade answers?** By hand: Dakota graded all 81 answers each model showed on the 2026 database, against the passages each one cites, with one strict rule: every claim must be supported by a cited source.
+- **Is version four better than base Gemma?** Not measurably. 33 against 37 percent with a flawed claim is within noise at 81 answers each.
+- **Why did fine-tuning tie base Gemma?** v4 was trained on base Gemma's own answers that passed the checks, so it learns to copy base. Later tries (a tighter prompt, wider retrieval with reranking, v5, and v6 trained from Qwen 2.5 32B) were only screened, not hand-graded. The tighter prompt cut answers with a wrong claim by about a third, not significant; nothing beat the prompt alone, and v6 mostly learned to refuse.
+- **Where did the trained support check go?** It still exists, but its labels came from an AI judge, so its results aren't in the talk.
+- **Is the 2016 cutoff fixed?** For the Supreme Court, mostly: opinions from November 2018 to November 2026 are in, plus a list of 293 overruled cases. If asked directly: the October 2016 and 2017 terms and lower courts after 2016 aren't in yet.
+- **Does the overruled check catch everything?** Only cases on its list, and it's strict: it blocks a whole case even if only part of it was overruled.

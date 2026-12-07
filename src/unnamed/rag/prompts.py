@@ -34,7 +34,45 @@ Sources:
 Legal question or context:
 {context}"""
 
-PROMPTS = {"default": PROMPT, "focused": FOCUSED_PROMPT}
+# "focused2" (2026-12-03): focused without the forced "yes, no, or the rule" opening,
+# which on dev produced openings that contradicted the cited passage.
+FOCUSED2_PROMPT = FOCUSED_PROMPT.replace(
+    "1. Begin with a direct answer to the exact question asked (yes, no, or the rule that decides it), citing the passage that answers it.",
+    "1. Begin with the answer the passage gives to the exact question, citing that passage.",
+)
+assert FOCUSED2_PROMPT != FOCUSED_PROMPT
+
+PROMPTS = {"default": PROMPT, "focused": FOCUSED_PROMPT, "focused2": FOCUSED2_PROMPT}
+
+# Self-check: the model rereads its own draft against the question and the passages
+# the draft cites, and removes what does not directly answer the question.
+VERIFY_PROMPT = """Below are a legal question, a draft answer, and the sources the draft cites.
+Rewrite the draft so that it keeps only sentences that both
+(a) directly answer this exact question, and
+(b) are stated by a cited source as a court's holding or a statute's text (not a party's argument, a dissent, a quoted remark, a ruling the Court rejected, or background).
+Keep the citations in square brackets exactly as they are. Do not add new claims or sources.
+If no sentence survives, reply exactly: {refusal}
+Reply with the rewritten answer only.
+
+Sources:
+{sources}
+
+Legal question:
+{question}
+
+Draft answer:
+{answer}"""
+
+
+def build_verify_prompt(
+    question: str, answer: str, sources: list[SearchResult], refusal: str
+) -> str:
+    return VERIFY_PROMPT.format(
+        refusal=refusal,
+        sources="\n\n".join(format_source(source) for source in sources),
+        question=question,
+        answer=answer,
+    )
 
 # The baseline with no retrieval: nothing to cite, so it answers from memory.
 NO_SOURCES_PROMPT = """Answer this legal question. Cite the cases you rely on.
