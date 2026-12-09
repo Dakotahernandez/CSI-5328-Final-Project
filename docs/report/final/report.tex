@@ -1,0 +1,564 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{float}
+\settopmatter{printfolios=true}
+
+\newcommand{\refusal}{\textsc{Refuse}}
+\newcommand{\ans}{\textsc{Answer}}
+\newcommand{\block}{\textsc{Block}}
+
+\begin{document}
+
+\title{Grounded Legal Question Answering: Trained Retrieval, Trained Refusal, and Deterministic Source Checks}
+
+\author{Dakota Hernandez}
+\affiliation{%
+  \institution{Baylor University}
+  \city{Waco}
+  \state{TX}
+  \country{USA}}
+\email{dakota_hernandez1@baylor.edu}
+
+\author{Joshua Joseph}
+\affiliation{%
+  \institution{Baylor University}
+  \city{Waco}
+  \state{TX}
+  \country{USA}}
+\email{josh_joseph3@baylor.edu}
+
+\begin{abstract}
+Language models invent legal citations, and retrieval-augmented generation (RAG) reduces but does not remove the problem. We build a legal question-answering system with three parts: a retriever trained on the passages judges actually quoted, a small open model (Gemma~4 E4B) that answers only from retrieved passages and refuses when they do not help, and deterministic checks that block any answer whose citations, case names, or quotations are not in the retrieved text, or that rests on an overruled case. On 5{,}000 held-out citation queries, training raises Recall@10 from 0.262 (BM25) to 0.451, and the advantage persists when the database grows from 10{,}000 to 3.9 million passages, although every retriever's recall then falls about eightfold. With sources, the model cited nothing outside them; without sources, it answered every unanswerable question and at least 7 of its 38 reporter citations were wrong. The checks caught every planted fake citation in 3{,}000 trials. Training the answer model first made it worse, because court paragraphs contain claims their cited excerpts do not state; retraining on grounded targets fixed this but did not beat the untrained model. In hand grading of 162 answers on a database updated through 2026, 51 of 81 (base) and 54 of 81 (trained) answers were fully correct, and only 5 and 6 were wrong. Passing the checks proves that a source is real and was retrieved, not that the answer is right.
+\end{abstract}
+
+\keywords{retrieval-augmented generation, legal question answering, hallucination, citation verification, refusal}
+
+\maketitle
+
+\section{Introduction}
+
+\textbf{Why the problem matters.} A legal answer is only as good as the authority behind it. A lawyer, a self-represented litigant, or a student who relies on a citation expects the case to exist, to say what is claimed, and to still be good law. Language models fail all three expectations while sounding confident. In \emph{Mata v.\ Avianca} (2023), attorneys were sanctioned after filing a brief that cited cases ChatGPT had made up~\cite{mata2023}. The failure is not limited to general chatbots: commercial legal research tools built on retrieval still hallucinated on 17--33\% of queries in a preregistered study~\cite{magesh2025}. A tool that a tenant uses to ask whether police may search a car, or that a clerk uses to find the standard of review, must either show a real source or say that it cannot answer.
+
+\textbf{A concrete application.} Consider a person who has been stopped by police and asks, in plain words, ``Can police stop and pat me down on the street without a warrant?'' The useful answer is short, names the governing rule, and points to the passage of the opinion that states it, so that the reader, or a legal-aid volunteer, can open the case and check. A fluent answer from memory is harmful here, because the reader cannot tell a real holding from an invented one, and a lawyer who repeats it to a court bears the consequences. The same need arises in legal research assistants, self-help portals, and student tutoring, where the cost of a confident wrong citation is higher than the cost of saying nothing. We therefore treat \emph{declining to answer} as a correct output, not as a failure, whenever the available sources do not support an answer.
+
+\textbf{Limits of prior work.} RAG~\cite{lewis2020} gives a model passages to answer from, but nothing forces the model to cite only those passages, to quote them accurately, or to decline when they do not answer the question. Fine-tuning methods that teach models to ignore distractor documents~\cite{zhang2024raft} or to refuse~\cite{song2025} lower error rates but give no guarantee for any particular answer. Model-based claim verifiers~\cite{tang2024} are probabilistic and can be wrong in the same direction as the generator. Generic retrievers are also not trained on the relation that matters in law, namely which passage a judge would cite for a given piece of reasoning. Finally, a citation can be real, retrieved, and still overruled.
+
+\textbf{Our approach.} We combine learning where it helps with rules where a guarantee is possible. A bi-encoder is fine-tuned on judges' citations~\cite{mahari2024} with hard negatives. A Gemma~4 model~\cite{gemma4} is adapted with LoRA~\cite{hu2022} to answer from the retrieved passages, cite them by identifier, and refuse otherwise. Deterministic checks then reject any answer containing a citation, case name, or quotation absent from the retrieved text, or relying on an overruled case. A rejected answer is never shown.
+
+The setting we target is deliberately modest: a small open model that runs on a laptop in compressed form, a fixed database of passages whose provenance is known, and a user who asks in everyday language. This setting raises three questions that guide the paper. (1) Can retrieval trained on judicial citation behavior find better sources than keyword search, and does the advantage survive a larger database? (2) Can a small model be trained to stay within its sources and to refuse, and what in the training data decides whether it does? (3) Which errors can deterministic checks rule out entirely, and which remain?
+
+\textbf{Contributions.}
+\begin{itemize}
+  \item A legal retriever that places the judge's cited passage in the top~10 for 45\% of held-out queries, against 26\% for BM25, evaluated at database sizes from 10{,}000 to 3.9 million passages.
+  \item Deterministic source checks for passage identifiers, full and short-form reporter citations, case names, quotations, and overruled cases, with a reproducible stress test.
+  \item A diagnosis of why fine-tuning on court text made grounding worse, and a self-distillation recipe that repairs it, extended to four smaller open models.
+  \item An evaluation that includes answerable, unanswerable, unrelated-source, near-miss, and in-domain unanswerable conditions, with hand grading of answers and confidence intervals on every rate.
+  \item An honest account of what source checking cannot catch.
+\end{itemize}
+
+\section{Related Work}
+
+\textbf{Retrieval-augmented generation} couples a retriever with a generator~\cite{lewis2020}. Sentence-BERT introduced efficient bi-encoders~\cite{reimers2019} that we fine-tune from MiniLM~\cite{wang2020} and BGE~\cite{xiao2024}; BM25 remains a strong lexical baseline~\cite{robertson2009}, and reciprocal rank fusion combines the two~\cite{cormack2009}. RAFT~\cite{zhang2024raft} trains a generator on mixtures of relevant and distractor documents, which we adopt. Self-RAG~\cite{asai2023} has the model critique its own retrieval and output, whereas our final decision is made by rules outside the model.
+
+Retrieval quality in dense systems depends heavily on what a model is trained to reject, so hard negatives mined from a weaker retriever are a common refinement of in-batch training. For domain adaptation of generators, parameter-efficient methods such as LoRA~\cite{hu2022} and its quantized variant QLoRA~\cite{dettmers2023} make fine-tuning feasible on a single GPU, and preference optimization~\cite{rafailov2023} offers a way to penalize specific undesired outputs.
+
+\textbf{Attribution and refusal.} ALCE benchmarks generation with citations~\cite{gao2023}, Trust-Align uses preference optimization to improve grounded citation and refusal~\cite{song2025}, and MiniCheck is a small model for checking claims against documents~\cite{tang2024}. Irrelevant but on-topic passages are especially distracting~\cite{amiraz2025}, which our near-miss test confirms.
+
+These approaches differ in where the safeguard lives. Training-based methods shift the distribution of outputs; verifier-based methods score each output with another model; rule-based filtering, used here, rejects outputs that violate a checkable property. The three are complementary: only the last gives a guarantee that holds for every output, and only the first two can say anything about meaning.
+
+\textbf{Legal hallucination.} Dahl et al.\ measured hallucination on verifiable questions about federal cases and reported rates from 58\% with ChatGPT-4 to 88\% with Llama~2~\cite{dahl2024}. Such results motivate checking each citation against a source the system actually holds, instead of trusting the model's memory.
+
+\textbf{Legal language processing.} LePaRD records which passages judges quote~\cite{mahari2024}, CLERC builds legal retrieval and analysis-generation data from the same body of case law~\cite{hou2025}, and LegalBench measures legal reasoning across many tasks~\cite{guha2023}. Studies of commercial tools show that retrieval alone does not eliminate legal hallucination~\cite{magesh2025}. Our work differs in enforcing source existence deterministically and in testing refusal under several kinds of missing evidence.
+
+\section{Method}
+
+\subsection{Problem Formulation}
+
+Let $\mathcal{P}=\{p_1,\dots,p_N\}$ be a database of passages. Each passage $p$ has an identifier $\mathrm{id}(p)$, text, and the case $c(p)$ it comes from, with a case name and reporter citation. Let $\mathcal{O}$ be a set of overruled cases. Given a question $q$, a retriever returns $R_k(q)\subseteq\mathcal{P}$, $|R_k(q)|=k$, and a generator $G$ writes a string $a=G(q,R_k(q))$. The system outputs
+\begin{equation}
+  S(q)=\begin{cases}
+  \refusal & \text{if } a \text{ is a refusal},\\
+  \ans(a) & \text{if } V(a,R_k(q),\mathcal{O})=1,\\
+  \block & \text{otherwise},
+  \end{cases}
+\end{equation}
+where $V$ is a deterministic verifier. For an answerable question the goal is a correct $\ans$; for an unanswerable one the goal is $\refusal$. Writing $A_q\in\{0,1\}$ for answerability and $Y_a\in\{0,1\}$ for whether every legal claim in $a$ is supported by a cited source and the question is answered, we want to maximize $\Pr[S=\ans(a),\,Y_a=1 \mid A_q=1]$ and $\Pr[S=\refusal \mid A_q=0]$. $Y_a$ cannot be computed by rules; $V$ enforces only necessary conditions for it. Figure~\ref{fig:pipeline} shows the resulting pipeline.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../../figures/pipeline.pdf}
+  \caption{Workflow at answering time. The dense retriever returns ten passages, the model drafts an answer or refuses, and deterministic checks decide whether the draft is shown.}
+  \label{fig:pipeline}
+  \Description{A question flows through retrieval, answer writing, and source checks, ending in either a shown answer or a blocked answer. A passage database feeds retrieval and a list of overruled cases feeds the checks.}
+\end{figure*}
+
+The system therefore has two learned components and one fixed one. The learned components, the retriever $f_\theta$ and the generator $G_\phi$, are trained separately and offline (Figure~\ref{fig:training}); the verifier $V$ has no parameters and runs on every answer. This separation matters for evaluation: each component can be removed or replaced while the others are held fixed, which is what our baselines and ablations do.
+
+\subsection{Passages and Training Signal}
+
+Passages come from LePaRD~\cite{mahari2024}, in which each row pairs a passage of a cited opinion with the text preceding a later judge's quotation of it. This gives the retriever a supervised signal produced by judges rather than by annotators we would have to hire: the query $x$ is the citing judge's context and the positive $y^{+}$ is the passage the judge then quoted. Pairs are split by \emph{citing case} (90/5/5), so development and test queries come from opinions never seen in training. Whole opinions from CLERC~\cite{hou2025}, which uses the same case identifiers, let the interface show each passage in context.
+
+\textbf{Preparing generator examples.} Each CLERC generation row supplies a stretch of an opinion, the paragraph the court wrote next, and excerpts of the cases that paragraph cites. We turn a row into a prompt with five sources, truncated to 800 characters each, containing the cited excerpts shuffled among excerpts from unrelated cases. For versions v3 and v4, base Gemma first writes one plain-language question for each paragraph, so that the training input resembles what a user types. Rows whose target survives none of the filters are dropped, and surplus refusals are discarded to keep the 80/20 mix. The same prompt template is used in training and answering, so the two cannot drift apart.
+
+\subsection{Retriever}
+
+The retriever is a bi-encoder $f_\theta$ that scores $s(x,p)=\cos(f_\theta(x),f_\theta(p))$ and returns the $k=10$ highest-scoring passages by exact search. We train with the multiple-negatives ranking loss~\cite{reimers2019}. For a batch of $B$ pairs $(x_i,y_i^{+})$ with one optional hard negative $y_i^{-}$ each, the candidate set is $C=\{y_j^{+}\}_{j=1}^{B}\cup\{y_j^{-}\}_{j=1}^{B}$ and
+\begin{equation}
+  \mathcal{L}(\theta)=-\frac{1}{B}\sum_{i=1}^{B}\log
+  \frac{\exp(\tau\, s(x_i,y_i^{+}))}{\sum_{p\in C}\exp(\tau\, s(x_i,p))},
+\end{equation}
+with scale $\tau=20$. A batch never holds the same passage twice, which would count a correct answer as wrong. \textbf{Hard negatives} are drawn at random from ranks 5--29 of a first-round retriever and never from the cited passage's own case, so they are close in topic but unlikely to be correct answers that merely went uncited. We compare two candidates with hard negatives, MiniLM (22M parameters) and BGE base (about 110M), each also fused with BM25 by reciprocal rank fusion, $\mathrm{RRF}(p)=\sum_{r}1/(60+\mathrm{rank}_r(p))$. The selection rule, fixed in advance, was to keep the candidate with the highest development Recall@10 and to score only that one on test.
+
+\textbf{Choosing without the test set.} Both the retriever and the generator are chosen on development data: the retriever by Recall@10 over 5{,}000 development queries, and the generator version by the share of answerable development questions answered in the full system, with ties broken by the share of unanswerable questions declined. These rules were written down before the test runs. The test queries and test questions were used only to report the chosen systems, with the exceptions we mark in the experiments.
+
+\subsection{Answer Model}
+
+The generator is Gemma~4 E4B-it~\cite{gemma4} with LoRA~\cite{hu2022} of rank 16 on the text model's attention projections, trained at 16-bit precision. LoRA replaces each target weight $W$ by $W+\frac{\alpha}{r}BA$ with $W$ frozen, so the adapter is only 35--36\,MB. The prompt lists the retrieved passages with their identifiers, instructs the model to cite each source it uses as \texttt{[id]}, and gives the exact refusal sentence ``The sources do not support an answer.'' Following RAFT~\cite{zhang2024raft}, 80\% of training examples show the relevant excerpts among distractors and 20\% show only distractors with the refusal as target.
+
+\textbf{Four target designs.} The first three versions used the court paragraph that followed a stretch of CLERC opinion as the target (Table~\ref{tab:versions}). Each fixed a failure exposed by the previous one: v1 learned to answer with bare citations; v2 saw 1{,}500 characters of cut-off opinion in training but a short question in use, so its answers ended before citing anything; v3 trained on a plain question written by base Gemma. All three share a deeper flaw. A court paragraph reflects what the judge knew about a case, not what the excerpt says: on 374 held-out examples built like the training set, only 37\% of a target's content words appear in the excerpts it cites. The model therefore learned to write claims from memory and attach a real identifier.
+
+\begin{table}[t]
+  \caption{Answer-model versions. Each changes one thing in the training targets.}
+  \label{tab:versions}
+  \small
+  \begin{tabular}{llr}
+    \toprule
+    Version & Change & Examples\\
+    \midrule
+    v1 & Keep only target sentences that pass the checks & 2{,}626\\
+    v2 & Also drop targets under 25 non-citation words & 2{,}010\\
+    v3 & Replace opinion context with a plain question & 2{,}010\\
+    v4 & Replace court text with base Gemma's grounded answer & 1{,}115\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Grounded self-distillation (v4).} We replace the court paragraph with base Gemma's own answer to the same prompt and keep it only if it is grounded (Algorithm~\ref{alg:distill}). Support of a sentence $t$ with cited passages $K_t$ is the share of its content words found in them,
+\begin{equation}
+  \sigma(t)=\frac{|\mathrm{W}(t)\cap \mathrm{W}(K_t)|}{|\mathrm{W}(t)|},
+\end{equation}
+and every sentence must reach $\sigma(t)\ge 0.6$, a threshold set once on earlier answers that an AI tool had screened. Base refusals on prompts whose real excerpts fall short are kept as hard refusal examples. Of 2{,}375 prompts with real excerpts, base Gemma's answer was kept for 892 and it refused 755; 253 answers were dropped as too short, 213 for citing a distractor, 180 for an unsupported sentence, 63 for failing the checks, and 19 for hedging or truncation. The final set has 892 answers and 223 refusals.
+
+\begin{algorithm}[t]
+\caption{Building grounded training targets}
+\label{alg:distill}
+\small
+\begin{algorithmic}[1]
+\Require prompts $(q_i,E_i,D_i)$: question, real excerpts, distractors; teacher $T$
+\Ensure training set $\mathcal{D}$ with 20\% refusals
+\State $\mathcal{D}\gets\emptyset$
+\For{each prompt $i$}
+  \State $X\gets$ shuffle($E_i\cup D_i$); $a\gets T(q_i,X)$
+  \If{$a$ is a refusal}
+     \State add $(q_i,X,\textit{refusal})$ to the refusal pool
+  \ElsIf{$V(a,X)=1$ \textbf{and} $a$ cites no $p\in D_i$ \textbf{and} $\min_t\sigma(t)\ge 0.6$ \textbf{and} $a$ is complete, unhedged, and has $\ge 25$ words}
+     \State $\mathcal{D}\gets\mathcal{D}\cup\{(q_i,X,a)\}$
+  \EndIf
+\EndFor
+\State add refusals, from the pool and from distractor-only prompts, until they are 20\% of $\mathcal{D}$
+\State \Return $\mathcal{D}$
+\end{algorithmic}
+\end{algorithm}
+
+Distillation here is \emph{sequence-level}: the student is trained by ordinary cross-entropy on the teacher's selected output string, not on its token probabilities. This requires neither a shared tokenizer nor teacher logits, which is why the same file of targets can train Gemma, Qwen, and SmolLM2 models. The filter acts as a rejection sampler over teacher outputs: it keeps the teacher's phrasing where the teacher was verifiably grounded and discards it elsewhere.
+
+\textbf{Smaller students.} The same recipe distills base E4B into Gemma~4 E2B, Qwen3 1.7B, Qwen3 0.6B, and SmolLM2-360M: E4B answers 5{,}000 prompts, the filters keep 1{,}951 examples, each student trains for two epochs, and the development questions pick the epoch by a rule fixed beforehand (answered answerable questions times mean source support). A second round added, cumulatively, LoRA on every linear layer, on-topic distractors, and direct preference optimization (DPO) on the student's own replies that the checks reject.
+
+\textbf{Preference tuning.} In round 2, each student answers its own training prompts at temperature 0.8. A reply is \emph{rejected} if it fails a check or filter, contains a claim an automatic claim checker~\cite{tang2024} marks unsupported, or answers where the teacher refused (or the reverse); the teacher's target is \emph{preferred}. We then minimize the DPO loss~\cite{rafailov2023} plus the supervised loss on the preferred answer,
+\begin{equation}
+\mathcal{L}_{2}=-\log\mathrm{sig}\!\Big(\beta\big[\log\tfrac{\pi_\phi(a^{+}|x)}{\pi_0(a^{+}|x)}-\log\tfrac{\pi_\phi(a^{-}|x)}{\pi_0(a^{-}|x)}\big]\Big)+\mathcal{L}_{\mathrm{CE}}(a^{+}),
+\end{equation}
+with $\beta=0.1$ and the round-1 adapter as the reference $\pi_0$.
+
+\subsection{Source Checks}
+\label{sec:checks}
+
+An answer passes only if (i) it cites at least one retrieved passage identifier and no other; (ii) every full reporter citation (e.g., \texttt{384 U.S. 436}) matches a retrieved passage's text or metadata; (iii) every short form (\texttt{384 U.S. at 444}) matches in volume and reporter; (iv) every case name (\texttt{X v.\ Y}, \texttt{In re X}, \texttt{Ex parte X}) appears in the retrieved material; (v) every quotation appears in a single retrieved passage, allowing ellipses and bracketed edits; and (vi) no cited passage comes from a case in $\mathcal{O}$. The whole opinion does not count, because the model never saw it. Algorithm~\ref{alg:answer} gives the full procedure.
+
+\begin{algorithm}[t]
+\caption{Answering with source checks}
+\label{alg:answer}
+\small
+\begin{algorithmic}[1]
+\Require question $q$, passages $\mathcal{P}$, overruled set $\mathcal{O}$, $k=10$
+\State $R\gets$ top-$k$ passages of $\mathcal{P}$ by $s(q,p)$
+\State $a\gets G(q,R)$ \Comment{greedy decoding}
+\If{$a$ states that the sources do not support an answer and cites nothing, or opens with the refusal}
+  \State \Return \refusal
+\EndIf
+\State $M\gets$ passage identifiers cited in $a$
+\If{$M=\emptyset$ \textbf{or} $M\not\subseteq \mathrm{id}(R)$} \Return \block \EndIf
+\For{each reporter citation, short form, case name $z$ in $a$}
+  \If{$z$ is not found in $R$} \Return \block \EndIf
+\EndFor
+\For{each quotation $u$ in $a$}
+  \If{no single $p\in R$ contains all pieces of $u$} \Return \block \EndIf
+\EndFor
+\If{$\exists\, m\in M: c(m)\in\mathcal{O}$} \Return \block \EndIf
+\State \Return \ans($a$)
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{A worked example.} For the test question ``How much evidence is enough to uphold a criminal conviction on appeal?'', one system answered that the inquiry ``must be to determine whether the record evidence could reasonably support a finding of guilt beyond a reasonable doubt [6182418\_23]'' and added that ``a mere scintilla of evidence is not sufficient to create an issue; there must be evidence upon which a jury might rely [3713910\_8, 587704\_25].'' The checker splits the bracketed list into separate identifiers, confirms that all three were among the retrieved passages, and, had the answer contained quotation marks or a reporter citation, would have required each to appear in those passages. The example also shows a limit: the identifiers are verified, but whether the second sentence belongs in a criminal-appeal answer is a question of meaning that no rule here decides.
+
+\textbf{Analysis.} Let $Z(a)$ be the set of identifiers, citations, case names, and quotations that the patterns above recognize in $a$, and $z\sqsubset R$ mean that $z$ occurs in the retrieved set $R$.
+
+\begin{proposition}
+For any generator $G$ and retriever, if $S(q)=\ans(a)$ then $a$ cites at least one passage, $z\sqsubset R_k(q)$ for every $z\in Z(a)$, and no cited passage belongs to a case in $\mathcal{O}$.
+\end{proposition}
+\begin{proof}
+Algorithm~\ref{alg:answer} returns $\ans(a)$ only on its last line, which is reached only if none of the earlier tests returned $\block$. The negation of those tests is exactly the stated property.
+\end{proof}
+
+\noindent The statement is simple, and that is its value: it needs no assumption about the model. This holds for \emph{any} generator, including an adversarial or badly trained one. The guarantee is limited to the patterns recognized: \texttt{Id.} and a case named by a single party (``under \emph{Roe}'') are not checked. It also says nothing about entailment: a passage can be real and retrieved yet not state the claim. The checks cost time linear in the answer length times the retrieved text, negligible next to generation. Retrieval is $O(Nd)$ per query for $N$ passages of dimension $d$.
+
+The converse does not hold. A correct answer can be blocked, for instance when it cites a statute that no retrieved passage mentions, so the verifier trades some recall of good answers for the guarantee.
+
+\textbf{Stress test.} To test the implementation against the stated property, we plant errors among 3{,}000 sets of 10 real passages. The checks caught every invented full citation, short form, case name, altered quotation, and uncited answer (3{,}000 of 3{,}000; 2{,}857 for quotations), and 2{,}994--2{,}997 of 3{,}000 citations to a real but unretrieved case; all but one of the misses named a case that a retrieved passage itself mentioned. They accepted every true quotation (2{,}857) and short form (3{,}000) and wrongly rejected 8 of 3{,}000 genuine passages, mostly numbered lists that resemble citations.
+
+\textbf{Overruled cases.} The table $\mathcal{O}$ holds 293 overruled Supreme Court cases taken from the Constitution Annotated; cases overruled only in part are not blocked, because most of their text remains good law.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{../../figures/training.pdf}
+  \caption{The two trained components: the retriever (top) and the v4 answer model (bottom).}
+  \label{fig:training}
+  \Description{LePaRD pairs with hard negatives train the retriever. Base Gemma's answers, filtered to the grounded ones, train Gemma v4.}
+\end{figure}
+
+\subsection{Implementation}
+
+The system is written in Python, with a TypeScript and React interface. Passages, case metadata, and the overruled table are stored in SQLite; all settings come from YAML files, with experiment settings applied as sparse overlays on a default file. Passage vectors are computed once and cached, and search is exact (no approximate index), so retrieval results do not depend on index parameters. The generator can run in the same process or behind a local model server, which lets a compressed model run on a laptop while training and evaluation run on a rented GPU. A FastAPI backend serves the interface, which shows each answer with its cited passages in the context of the whole opinion.
+
+Two design choices follow from the guarantee above. A blocked answer is never sent to the interface, not even partially: only the failing citations and quotations are returned, labeled as failures. And because the checks cannot tell whether law is current, each shown answer carries the year of its newest source and a note that later decisions are not covered. The checks also run when they are not allowed to block, so the rate of unsupported citations can be reported for every setup, including the baselines.
+
+\section{Experiments}
+
+\subsection{Experimental Settings}
+
+\subsubsection{Datasets.} We use three data sources of our own selection plus an extension of the first (Table~\ref{tab:data}).
+
+\begin{table}[t]
+  \caption{Datasets and the way each is used.}
+  \label{tab:data}
+  \small
+  \begin{tabular}{p{0.27\columnwidth}p{0.65\columnwidth}}
+    \toprule
+    Dataset & Statistics and use\\
+    \midrule
+    LePaRD~\cite{mahari2024}, top-10{,}000 slice & 10{,}000 most-quoted passages from 4{,}976 cases, about 2.08M citing contexts, about 72\% of rows citing the Supreme Court. Up to 500{,}000 training, 5{,}000 dev, and 5{,}000 test pairs; passage database.\\
+    LePaRD, full text & 3{,}919{,}280 passages with text; scale test only.\\
+    CLERC~\cite{hou2025} & Whole opinions for all 4{,}976 cases (86\% of passages located in context). Generation split: 5{,}000 training and 1{,}000 test rows used to build answer-model examples.\\
+    Our legal QA sets & 57 core questions (43 answerable, 14 unanswerable), split once into 23 dev and 34 test; 64 additional (50 answerable, 14 unanswerable); 16 in-domain unanswerable.\\
+    Supreme Court 2018--2026 & 529 opinions, 25{,}338 passages (syllabus and majority), added to form the 2026 database of 35{,}338 passages.\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We take LePaRD's most-cited slice so that a laptop can run the system. Our question sets measure end-to-end behavior, which neither public set does: each answerable question is labeled with the cases that answer it, and each unanswerable question concerns state or foreign law, a non-legal topic, or, in the in-domain set, a federal question the 2016 corpus cannot answer (10 about law decided after 2016, 4 about uncovered federal topics, 2 with false premises). Questions were drafted with AI help from cases in the data. The 57 core questions were reviewed and approved by us; the in-domain questions were checked against the top 10 results of both retrievers.
+
+\subsubsection{Baselines.}
+\begin{itemize}
+  \item \textbf{No retrieval}: base Gemma answers from memory~\cite{gemma4}, the setting of \emph{Mata}. It shows what sources add.
+  \item \textbf{Standard RAG}~\cite{lewis2020}: retrieval and the same prompt, no checks. It isolates the checks.
+  \item \textbf{BM25}~\cite{robertson2009} ($k_1=1.5$, $b=0.75$, standard English stop words plus question words): the lexical alternative to a trained retriever.
+  \item \textbf{Untrained MiniLM}~\cite{reimers2019,wang2020}: isolates what retriever training adds.
+  \item \textbf{BM25 + dense fusion}~\cite{cormack2009} ($k=60$): the usual hybrid.
+  \item \textbf{Untrained generators} (base E4B and each untrained student): isolate what generator training adds.
+\end{itemize}
+
+\subsubsection{Metrics.} Retrieval: Recall@$k$ for $k\in\{1,5,10\}$, the share of queries whose cited passage is in the top $k$. Answering: share of answerable questions answered; share of unanswerable questions declined; share of written citations not found in the sources; whether a labeled relevant case was retrieved; mean source support $\sigma$; and hand-graded correctness (\emph{correct}: every claim supported and the question answered; \emph{partial}: at least one claim unsupported or misstated but others right; \emph{wrong}: main claim unsupported or question not answered). Every rate has a 95\% Wilson interval, paired setups are compared with an exact McNemar test, and rater agreement is Cohen's $\kappa$.
+
+\subsubsection{Grading.} One author (D.H.) graded answers on the 2026 database under written rules, judging only from the cited passages, from sheets that do not name the system. An AI screening tool was visible in the grading interface; 5 of that grader's 199 recorded entries accepted its suggestion and the other 194 were the grader's own verdicts. No AI-only judgment is reported as a result.
+
+\subsubsection{Hyperparameters and reproducibility.} Table~\ref{tab:hp} lists the settings. All randomness derives from seed 42, decoding is greedy, every setting lives in versioned YAML files, and every run writes a record from which the result tables are generated. Learning rates and LoRA settings were not grid-searched; the choices we did tune were selected on development data only (retriever candidate, generator version, student epoch, and answering prompt). Most training used a single NVIDIA A40 (46\,GB); Table~\ref{tab:eff} notes the exceptions. Software was PyTorch 2.8, transformers, PEFT, and sentence-transformers.
+
+\begin{table}[t]
+  \caption{Training and inference settings.}
+  \label{tab:hp}
+  \small
+  \begin{tabular}{lp{0.64\columnwidth}}
+    \toprule
+    Component & Settings\\
+    \midrule
+    MiniLM & 500K pairs, batch 128, 1 epoch, lr $2\!\times\!10^{-5}$, warmup 10\%\\
+    BGE base & 200K pairs, batch 64, max length 256, 1 epoch, same lr and warmup\\
+    Hard negatives & 1 per pair, ranks 5--29, other cases only\\
+    Gemma LoRA & $r{=}16$, $\alpha{=}32$, dropout 0.05, attention only, lr $2\!\times\!10^{-4}$, warmup 5\%, batch 1 with 8 accumulation steps, 1 epoch\\
+    Examples & 5 sources of 800 characters, max length 2{,}560, 80\% with the relevant excerpt\\
+    Students & As above, 2 epochs; round 2 DPO $\beta{=}0.1$, lr $5\!\times\!10^{-5}$\\
+    Inference & $k{=}10$, temperature 0, up to 768 new tokens\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Main Results}
+
+\subsubsection{Retrieval effectiveness.} Table~\ref{tab:ret} gives the test results; each model was scored on test once. Training MiniLM nearly doubles its Recall@10 and beats BM25 by 38\%. The final BGE retriever finds the cited passage in the top 10 for 45.1\% of queries (95\% CI 43.7--46.4), 25\% more often than the first MiniLM and 72\% more often than BM25. With 5{,}000 queries the intervals are about $\pm$0.014, so these gaps are well outside noise.
+
+\begin{table}[t]
+  \caption{Retrieval on 5{,}000 held-out test queries (10{,}000 passages).}
+  \label{tab:ret}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Retriever & R@1 & R@5 & R@10\\
+    \midrule
+    BM25 & 0.091 & 0.207 & 0.262\\
+    MiniLM, untrained & 0.066 & 0.141 & 0.183\\
+    MiniLM, trained & 0.114 & 0.272 & 0.361\\
+    BGE, trained + hard neg.\ & \textbf{0.142} & \textbf{0.345} & \textbf{0.451}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{End-to-end answering.} Table~\ref{tab:ans} reports the 34 test questions on the 2016 database. Three findings follow. First, \emph{sources removed unsupported citations}: with retrieval, no setup cited anything outside it (0 of about 830 citations), even without checks. Without retrieval, Gemma answered all 8 unanswerable questions; of its 38 reporter citations, 14 were not in LePaRD's citation list, and hand lookup showed at least 7 of the 38 (18\%) pointing to a page where no case begins, to the wrong page of a real case, or to nothing at all. Second, with the trained retriever, base Gemma answered all 26 answerable questions and declined all 8 unanswerable ones, three more answers than with BM25 ($p=0.25$, suggestive only). Third, \emph{the checks had little to block}: three answers, all for citing no source.
+
+\begin{table}[t]
+  \caption{Test questions, 2016 database (26 answerable, 8 unanswerable). Intervals are wide: 26/26 is 87--100\%.}
+  \label{tab:ans}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    Setup & Answered & Declined & Relevant & $\bar\sigma$\\
+     & (answ.) & (unans.) & retrieved & \\
+    \midrule
+    Base, no retrieval & 100\% & 0\% & -- & --\\
+    Base, BM25, RAG & 92\% & 100\% & 77\% & 0.84\\
+    Base, BM25, full & 88\% & 100\% & 77\% & 0.87\\
+    Base, trained, full & \textbf{100\%} & \textbf{100\%} & 100\% & 0.87\\
+    v3, trained, full & 92\% & 100\% & 100\% & 0.71\\
+    v3, BM25, full & 77\% & 88\% & 77\% & 0.74\\
+    v4, trained, full & \textbf{100\%} & \textbf{100\%} & 100\% & 0.88\\
+    v4, BM25, full & 85\% & 100\% & 77\% & 0.88\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+``Relevant retrieved'' is likely optimistic for the trained retriever, because the answer key was drafted from cases the retrievers found; Table~\ref{tab:ret}, built from judges' own citations, is the unbiased comparison. The generator experiments used the first MiniLM retriever and were not repeated after the upgrade, to avoid reusing test questions.
+
+\subsubsection{Hard refusal tests.} Table~\ref{tab:hard} removes the evidence in increasingly subtle ways. When each question received another question's search results, base Gemma and v3, with and without checks, refused all 34 (136 of 136 runs, no citations). When only the cases labeled as answering were removed (near miss), so the sources stayed on topic, all models usually answered anyway; this confirms that on-topic distractors are much harder than unrelated ones~\cite{amiraz2025}. A neighboring case may sometimes answer, so not every such answer is wrong. On in-domain unanswerable questions, some answers stated outdated law from real retrieved passages: both base Gemma and v3 stated \emph{Chevron} deference, which \emph{Loper Bright} (2024) overruled.
+
+\begin{table}[t]
+  \caption{Questions answered when refusing was the right behavior (full system; lower is better).}
+  \label{tab:hard}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Test & Base & v3 & v4\\
+    \midrule
+    Unrelated sources (34) & 0 & 0 & --\\
+    Near miss (26) & 23 & 19 & 22\\
+    In-domain unanswerable (16) & 5 & 2 & 3\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Updated 2026 database and hand grading.} The 2026 database adds 529 newer Supreme Court opinions and the overruled table. The October 2016 and 2017 Terms fall between the two sources and are in neither. We ran base Gemma and v4 with the BGE retriever and the full system on the test, additional, and in-domain questions. Base answered 23 of 26 answerable test questions and declined 7 of 8 unanswerable ones; v4 answered 25 and declined all 8. A relevant case was retrieved for 85\% of answerable test questions, down from 100\%, since 25{,}338 newer passages now compete. Table~\ref{tab:hand} gives the hand grading of every shown answer. Fully correct answers are 63\% for base (95\% CI 52--73) and 67\% for v4 (56--76); only 6--7\% are wrong. The most common miss cites the right case without stating its holding, or adds a claim the passage does not make. The two models cannot be distinguished at this size.
+
+\begin{table}[t]
+  \caption{Hand grading on the 2026 database (81 shown answers per model), correct / partial / wrong.}
+  \label{tab:hand}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Question set & Base & v4\\
+    \midrule
+    Core test & 12 / 9 / 3 & 13 / 9 / 3\\
+    Additional & 36 / 11 / 2 & 38 / 7 / 3\\
+    Newer law (in-domain) & 3 / 5 / 0 & 3 / 5 / 0\\
+    \midrule
+    All & 51 / 25 / 5 & 54 / 21 / 6\\
+    With a wrong or unsupported claim & 37\% & 33\%\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+With newer opinions available, questions about post-2016 law were answered from the newer decisions (\emph{Dobbs}, \emph{Bruen}, \emph{Kennedy}, \emph{Trump v.\ Anderson}, \emph{Trump v.\ United States}, \emph{Biden v.\ Nebraska}). An earlier blind sample on the 2016 database, graded with AI hints switched off, found 19 of 20 answers written from sources correct and all 5 answers written without sources wrong (the latter counted wrong for citing nothing, which is stricter than our written rule).
+
+\subsubsection{Efficiency.} Table~\ref{tab:eff} summarizes cost. Retrieval and checking are cheap and generation dominates latency. Encoding all 3.9 million passages took about 80 minutes on one A40; exact search over them then takes under 2\,ms per query on that GPU, and sparse-matrix BM25 about 40\,ms on a laptop. Merging a LoRA adapter into the weights cut Qwen3 0.6B latency from 2.16 to 1.64\,s per answer. The system runs on a 16\,GB laptop with a compressed model.
+
+\begin{table}[t]
+  \caption{Training time (A40; BGE and MiniLM with hard negatives on an A100, v4 on an RTX PRO 6000) and answer time (students on an A40; E4B runs varied in hardware).}
+  \label{tab:eff}
+  \small
+  \begin{tabular}{lr@{\qquad}lr}
+    \toprule
+    Training step & Time & Inference (per answer) & Time\\
+    \midrule
+    MiniLM, 500K & 65 min & Gemma E4B & 4--16 s\\
+    MiniLM + hard neg.\ & 34 min & Gemma E2B & 8.2 s\\
+    BGE + hard neg.\ & 24 min & Qwen3 1.7B & 4.5 s\\
+    Gemma v3 & 38 min & Qwen3 0.6B & 3.3 s\\
+    v4 distillation & 12 min & SmolLM2-360M & 2.0 s\\
+    Gemma v4 & 6 min & & \\
+    Student (each) & 16--48 min & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Ablation Studies}
+
+\textbf{Retriever modules.} Table~\ref{tab:abl} adds one component at a time on development data. Training doubles recall; hard negatives are the larger of the two upgrades (+0.072 for MiniLM); the larger base model adds a further 0.016 despite training on fewer pairs and shorter inputs, a gap near the noise level and confounded by those differences. Fusion with BM25 \emph{hurt} every model: the lexical ranking is so much weaker here that it pushes good passages down.
+
+\begin{table}[t]
+  \caption{Retriever ablation, development Recall@10 (5{,}000 queries).}
+  \label{tab:abl}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Configuration & Dense alone & Fused with BM25\\
+    \midrule
+    MiniLM, untrained & 0.189 & --\\
+    + training & 0.377 & 0.342\\
+    + hard negatives & 0.449 & 0.369\\
+    + BGE base & \textbf{0.465} & 0.380\\
+    \midrule
+    BM25 alone & \multicolumn{2}{c}{0.270}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Retrieval.} Removing retrieval sends declined unanswerable questions from 100\% to 0\% and reintroduces false citations. Replacing the trained retriever with BM25 lowers relevant-case retrieval from 100\% to 77\% and lowers answer rates for every generator (Table~\ref{tab:ans}).
+
+\textbf{Source checks.} On real model output the checks changed little: BM25 RAG and the full system differ by one answer ($p=1.00$). Their effect is the guarantee of Section~\ref{sec:checks}, confirmed by the stress test there.
+
+\textbf{Overruled check.} On the 2026 database it blocked four answers for each model, the same four. Three were right, including the \emph{Chevron} answer. One was too strict: it blocked a citation of \emph{Penry} for the \emph{Teague} test, although \emph{Penry} was overruled on a different point. The check works case by case, not point by point.
+
+\textbf{Generator training.} v1 and v2 answered only 47\% of answerable development questions and v3 94\%, all declining every unanswerable one, so v3 was chosen on development data. On test, v3 did not answer more than base (24 versus 26, $p=0.50$), and its answers were less grounded ($\bar\sigma=0.71$ versus 0.87, and 0.44--0.48 versus 0.88 on near miss). Changing only the targets (v4) restored $\bar\sigma$ to 0.88 and the answer rate to 26 of 26. So the target design, not fine-tuning as such, determined grounding. v4 learns from base Gemma's own filtered answers and therefore cannot be expected to exceed it; the test set also left no headroom, and the test questions had been seen before v4 was designed.
+
+\subsection{Sensitivity Analysis}
+
+\textbf{Database size.} Figure~\ref{fig:scale} adds LePaRD's next most-quoted passages, up to all 3.9 million, while keeping the same 5{,}000 queries and no retraining. Every retriever's Recall@10 falls about eightfold, yet the order never changes: trained BGE stays 1.6--1.9 times better than BM25. A 10{,}000-passage test therefore flatters every retriever. The figure understates usefulness, since only the exact passage the judge cited counts, but counting identical-text passages lifts BGE only from 0.054 to 0.060 at full scale.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{loglogaxis}[width=0.95\columnwidth, height=3.6cm, font=\small,
+      xlabel={Passages in database}, ylabel={Recall@10},
+      ytick={0.03,0.1,0.3}, yticklabels={0.03,0.1,0.3},
+      legend style={font=\footnotesize, draw=none}, legend pos=north east, grid=major]
+      \addplot+[mark=*] coordinates {(10000,0.449) (100000,0.215) (1000000,0.085) (3919280,0.054)};
+      \addplot+[mark=square*] coordinates {(10000,0.360) (100000,0.158) (1000000,0.059) (3919280,0.038)};
+      \addplot+[mark=triangle*] coordinates {(10000,0.262) (100000,0.116) (1000000,0.046) (3919280,0.033)};
+      \legend{BGE (final), MiniLM (first), BM25}
+    \end{loglogaxis}
+  \end{tikzpicture}
+  \caption{Recall@10 as the database grows (log--log).}
+  \label{fig:scale}
+  \Description{Three roughly parallel falling lines; the trained BGE retriever stays above MiniLM, which stays above BM25.}
+\end{figure}
+
+\textbf{Cutoff $k$.} Recall rises steeply with $k$ (0.142, 0.345, 0.451 at $k=1,5,10$ for BGE), which is why the generator receives ten passages rather than one.
+
+\textbf{Training epochs.} On development questions, a second epoch mostly traded answering for refusal in the smallest models: SmolLM2-360M went from 76\% to 71\% answered and 50\% to 67\% declined, and Qwen3 0.6B from 94\% to 88\% answered and 50\% to 100\% declined. For Qwen3 1.7B, E2B, and 4B, epochs differed by at most one or two questions.
+
+\textbf{Round-2 training choices.} Table~\ref{tab:r2} (Appendix~\ref{app:r2}) varies LoRA target layers, distractor difficulty, and DPO. No variant was clearly better than round 1. All-layer LoRA kept the answer rate high; on-topic distractors and DPO moved at most one or two questions, within noise for 26 questions and one seed.
+
+
+\textbf{Answering prompt.} We tested a stricter prompt that tells the model to answer the exact question and use only passages that address it, chosen on development questions and then run once on 66 held-out questions. Hand grading of v4 found 15 of 50 shown answers flawed (30\%) with the default prompt and 13 of 46 (28\%) with the strict one; on the 43 questions both answered it fixed 2 and introduced 3 ($p=1.0$). The prompt made no measurable difference.
+
+\subsection{Case Study}
+
+\textbf{\emph{Chevron}.} Asked about deference to agencies, both models on the 2016 database gave the \emph{Chevron} rule with a real citation to \emph{Chevron} itself. Every identifier, name, and quotation check passed, because the passage was real and retrieved, yet the case was overruled in 2024. On the 2026 database the overruled check blocked this answer.
+
+\section{Discussion and Limitations}
+
+\subsection{What the Results Mean}
+
+\textbf{The largest gain came from retrieval.} Training the retriever is cheap (under an hour on one GPU) and uses a signal that already exists in public case law. It changed what the generator was able to do: with the trained retriever, even the untrained model answered every answerable test question. Improving the generator after that point had little room to show anything on this question set, which is why the distillation study on smaller models was more informative about training.
+
+\textbf{Where fine-tuning helps.} Our results do not support fine-tuning a capable model simply to make it ``more grounded.'' E4B already restated its sources well, and the best our training did was match it while refusing slightly more often. Fine-tuning mattered when the model could not yet follow the format, as with the 0.6B and 360M students, and it did harm when the targets contained claims the inputs did not support. A practical lesson is to measure the support of training targets against their inputs \emph{before} training; our word-overlap measure needs no judge and would have flagged the problem in v1.
+
+\textbf{Distillation across model sizes.} Training taught small models the required format: untrained, Qwen3 0.6B refused 33 of 34 test questions and SmolLM2-360M cited no passage by identifier. Trained Qwen3 1.7B answered all 26 answerable questions, declined all 8 unanswerable ones, and matched the teacher's $\bar\sigma$ of 0.88; trained Qwen3 0.6B and SmolLM2-360M declined 7 and 5 of 8. The two smallest wrote a few unsupported citations (2\% and 3\%), none of which reached a user.
+
+\textbf{A faithful quote for the wrong question.} The rules miss answers that cite a real passage but apply it to a different question. In one case a model stated the probable-cause rule for car searches and cited \emph{United States v.\ Brignoni-Ponce}, a border-patrol stop case. Both pass every rule. Detecting that a passage does not answer the question requires reading the two together.
+
+\textbf{A guarantee is not an improvement.} The checks removed almost nothing in our runs because the retrieval-augmented models rarely invented sources. A rate measured on 34 questions cannot promise that behavior on the next question, whereas the property of Algorithm~\ref{alg:answer} holds by construction. We therefore recommend keeping such checks even when they appear idle, while not advertising them as a measure of correctness.
+
+\textbf{Deployment.} A system like this should show the retrieved passages beside each answer, state the age of its newest source, and present refusals as a normal outcome. Users still need to read the cited passage: about a third of shown answers on the 2026 database had at least one partial or unsupported claim.
+
+\subsection{Where Hand-Graded Answers Fall Short}
+
+The grader's written notes on the 2026 database show a few recurring patterns, many of them on the same questions for both models.
+
+\textbf{The holding is never stated.} Several answers describe a dispute accurately and stop short of its outcome. Asked whether a city may punish people for sleeping outside, the answers described the ordinance in \emph{Grants Pass} and the earlier \emph{Martin} decision but never said that cities may enforce camping bans.
+
+\textbf{Part of the test is missing.} An answer about searching a car stated the \emph{Belton} rule without the limit that \emph{Arizona v.\ Gant} places on it and omitted the automobile exception. An answer about ineffective assistance of counsel described deficient performance and did not present prejudice as a separate requirement.
+
+\textbf{A true statement about something else.} A question about Congress's power over activity within one state drew a reading of the Federal Arbitration Act from \emph{Flowers Foods}, which is not about the Commerce Clause.
+
+\textbf{Background read as law.} On whether the SEC may impose fraud penalties without a jury, the answer said yes and cited background passages from \emph{Jarkesy}, although that case held the opposite.
+
+\textbf{Old law inside a new opinion.} On a question about deference to agencies, v4 stated that courts must defer and cited \emph{Chevron}-framework passages from \emph{Loper Bright}, the very decision that overruled \emph{Chevron}. The overruled check could not catch this, because the cited case is good law; only the rule it recites is not. This is a second route by which stale law passes every check.
+
+None of these is an invented source, so each passes the existence checks. Catching them requires judging what a passage means in relation to the question.
+
+\subsection{Threats to Validity}
+
+One person graded the answers, so correctness figures carry that grader's judgment. The question sets are small, so differences of two or three questions between setups are not significant. Each model was trained once with one seed. The databases are mostly Supreme Court material, answer experiments used a small slice of LePaRD, and lower courts after 2016 are absent. Refusals are detected by wording. This is a research prototype, not legal advice.
+
+\subsection{Responsible Use}
+
+The system is built from published court opinions, which are public records, and from public research datasets; the questions we wrote contain no personal information. The main risk is over-trust. A verified citation looks authoritative, and a user may read ``the source exists'' as ``the answer is right.'' The interface therefore needs to say plainly that the checks cover existence and wording only, that coverage stops at the database's newest decision, and that nothing it produces is legal advice. Jurisdiction is a second risk: the database is federal and mostly Supreme Court material, so a question about state law should be declined, as our unanswerable questions test.
+
+\subsection{Future Work}
+
+Four extensions follow directly from the errors that remain. First, an entailment-aware check that reads the question, the claim, and the cited passage together could target the faithful-but-misapplied answers that the rules miss; it should be trained and evaluated on human labels. Second, treating overruling at the level of a point of law, rather than a whole case, would avoid blocking still-valid statements. Third, extending coverage to the October 2016 and 2017 Terms and to the lower courts would shrink the set of questions answered from stale law, and the scale results show that this must be paired with better ranking, for example a reranker over the top candidates. Fourth, a larger question set graded independently by at least two people would allow setups to be ranked and agreement to be reported.
+
+
+
+\section{Conclusion}
+
+Training on judges' citations made legal retrieval much better than keyword search at every database size we tried. Restricting a model to retrieved sources and checking its citations deterministically removes invented sources by construction. How the generator is trained matters: court text taught it to attach real identifiers to remembered claims, and grounded targets undid this. The remaining errors are not fake sources but real ones that do not say what is claimed, answer a different question, or are no longer good law. Future work should read question and passage together, track overruling by point of law, close the 2016--2018 gap, and hand-grade a larger sample with several raters.
+
+\begin{acks}
+AI use was approved for this project on 2026-11-02. AI tools (Claude) helped write code, draft the evaluation questions, screen answers, and draft this report.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\appendix
+
+\section{Round-2 Variants}
+\label{app:r2}
+\begin{table}[H]
+  \caption{Round-2 variants: answerable test questions answered / unanswerable declined.}
+  \label{tab:r2}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Variant & Qwen3 1.7B & Qwen3 0.6B\\
+    \midrule
+    Round 1 (attention LoRA) & 100\% / 100\% & 85\% / 88\%\\
+    A: all linear layers & 96\% / 100\% & 85\% / 88\%\\
+    B: A + on-topic distractors & 92\% / 100\% & 92\% / 88\%\\
+    C: B + DPO & 85\% / 88\% & 96\% / 75\%\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Prompt}
+\label{app:prompt}
+\begin{verbatim}
+You are answering a legal question using only
+the sources below. Cite each source you use by
+its ID in square brackets, like [1234567_8].
+If the sources do not support an answer, reply
+exactly: The sources do not support an answer.
+
+Sources:
+{sources}
+
+Legal question or context:
+{context}
+\end{verbatim}
+
+\end{document}
